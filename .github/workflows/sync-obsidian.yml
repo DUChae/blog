@@ -1,0 +1,98 @@
+name: Obsidian 글 동기화
+
+on:
+  # 필요할 때 직접 실행합니다. (Actions 탭 → Obsidian 글 동기화 → Run workflow)
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '옵시디언 볼트 브랜치'
+        required: false
+        default: main
+      dry_run:
+        description: '파일을 쓰지 않고 결과만 확인 (true/false)'
+        required: false
+        default: 'false'
+
+  # 정기 실행이 필요하면 아래 두 줄의 주석을 풀어 주세요. (매일 07:00 KST)
+  # schedule:
+  #   - cron: '0 22 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-obsidian
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Node 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: 볼트에서 공개 글 가져오기
+        env:
+          OBSIDIAN_TOKEN: ${{ secrets.OBSIDIAN_TOKEN }}
+          OBSIDIAN_REPO: ${{ vars.OBSIDIAN_REPO || 'DUChae/Obsidian' }}
+          OBSIDIAN_REF: ${{ inputs.ref || 'main' }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/sync-from-obsidian.mjs --dry-run
+          else
+            node scripts/sync-from-obsidian.mjs
+          fi
+
+      - name: 의존성 설치
+        if: ${{ inputs.dry_run != 'true' }}
+        run: npm ci --no-audit --no-fund
+
+      - name: 빌드 확인 (깨지는 글은 올리지 않습니다)
+        if: ${{ inputs.dry_run != 'true' }}
+        run: npm run build
+
+      - name: 변경 범위 확인
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "바뀐 내용이 없습니다."
+            exit 0
+          fi
+          echo "바뀐 파일:"
+          git diff --cached --name-only | sed 's/^/  /'
+
+          # 동기화가 만질 수 있는 경로는 아래 세 곳뿐입니다.
+          # 그 밖의 파일이 바뀌었다면 중단합니다.
+          bad=0
+          while IFS= read -r file; do
+            case "$file" in
+              src/content/blog/|public/images/vault/|.sync-manifest.json) ;;
+              *) echo "::error::허용되지 않은 변경: $file"; bad=1 ;;
+            esac
+          done < <(git diff --cached --name-only)
+          if [ "$bad" -ne 0 ]; then
+            git reset
+            exit 1
+          fi
+
+      - name: 커밋과 푸시
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "커밋할 내용이 없습니다."
+            exit 0
+          fi
+          count=$(git diff --cached --name-only -- 'src/content/blog/*' | wc -l | tr -d ' ')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(sync): Obsidian 공개 글 동기화 (글 ${count}개)"
+          git push
