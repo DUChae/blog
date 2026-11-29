@@ -1,7 +1,15 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, getPosts, postUrl, readingTime, tocItems, type Post } from '../../lib/posts';
+import {
+  formatDate,
+  getPosts,
+  postUrl,
+  readingTime,
+  seriesOf,
+  tocItems,
+  type Post,
+} from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -11,6 +19,7 @@ export async function getStaticPaths() {
       post,
       newer: index > 0 ? posts[index - 1] : null,
       older: index < posts.length - 1 ? posts[index + 1] : null,
+      series: seriesOf(post, posts),
     },
   }));
 }
@@ -19,13 +28,15 @@ interface Props {
   post: Post;
   newer: Post | null;
   older: Post | null;
+  series: ReturnType<typeof seriesOf>;
 }
 
-const { post, newer, older } = Astro.props;
-const { title, description, date, updatedDate, tags } = post.data;
+const { post, newer, older, series } = Astro.props;
+const { title, description, date, updatedDate, tags, category } = post.data;
 const { Content, headings } = await render(post);
 const toc = tocItems(headings);
 const minutes = readingTime(post.body ?? '');
+const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.id) : -1;
 ---
 
 <BaseLayout
@@ -47,16 +58,19 @@ const minutes = readingTime(post.body ?? '');
   >
     <article class="min-w-0">
       <header class="border-b border-line pb-7">
-        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.79rem] text-subtle">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.79rem] text-subtle">
           <time datetime={date.toISOString()}>{formatDate(date)}</time>
           <span aria-hidden="true">·</span>
           <span>{minutes}분 읽기</span>
-          {post.data.source === 'obsidian' && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span class="font-mono text-[0.72rem]">Obsidian 동기화</span>
-            </>
-          )}
+          {category && <span class="badge-category">{category}</span>}
+          {
+            post.data.source === 'obsidian' && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span class="font-mono text-[0.72rem]">Obsidian 동기화</span>
+              </>
+            )
+          }
         </div>
 
         <h1 class="mt-3 text-[1.75rem] font-bold leading-[1.25] tracking-[-0.035em] text-fg sm:text-[2.15rem]">
@@ -75,6 +89,40 @@ const minutes = readingTime(post.body ?? '');
           )
         }
       </header>
+
+      {
+        series && (
+          <section
+            aria-labelledby="series-box-heading"
+            class="mt-6 rounded-xl border border-line bg-surface p-4"
+          >
+            <p
+              class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle"
+            >
+              <span id="series-box-heading">이 시리즈의 다른 글</span>
+              <span class="normal-case tracking-normal">
+                {series.name} · {seriesIndex + 1}/{series.posts.length}
+              </span>
+            </p>
+            <ol class="mt-2.5 space-y-1">
+              {series.posts.map((item, index) => (
+                <li class="flex items-baseline gap-2 text-[0.86rem] leading-snug">
+                  <span class="shrink-0 font-mono text-[0.7rem] text-subtle">{index + 1}</span>
+                  {item.id === post.id ? (
+                    <span aria-current="page" class="font-semibold text-fg">
+                      {item.data.title}
+                    </span>
+                  ) : (
+                    <a href={postUrl(item)} class="link-quiet no-underline hover:text-fg hover:underline">
+                      {item.data.title}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
 
       {
         toc.length >= 3 && (
@@ -108,35 +156,31 @@ const minutes = readingTime(post.body ?? '');
       {
         (newer || older) && (
           <nav aria-label="이전·다음 글" class="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
-        {
-          newer ? (
-            <a
-              href={postUrl(newer)}
-              class="group rounded-xl border border-line bg-surface p-4 no-underline transition-colors hover:border-accent/40 hover:bg-surface-2"
-            >
-              <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">다음 글</span>
-              <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
-                {newer.data.title}
-              </span>
-            </a>
-          ) : (
-            <span class="hidden sm:block" />
-          )
-        }
-        {
-          older && (
-            <a
-              href={postUrl(older)}
-              class="group rounded-xl border border-line bg-surface p-4 text-right no-underline transition-colors hover:border-accent/40 hover:bg-surface-2"
-            >
-              <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">이전 글</span>
-              <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
-                {older.data.title}
-              </span>
-            </a>
-          )
-        }
-      </nav>
+            {newer ? (
+              <a
+                href={postUrl(newer)}
+                class="group rounded-xl border border-line bg-surface p-4 no-underline transition-colors hover:border-accent/40 hover:bg-surface-2"
+              >
+                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">다음 글</span>
+                <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
+                  {newer.data.title}
+                </span>
+              </a>
+            ) : (
+              <span class="hidden sm:block" />
+            )}
+            {older && (
+              <a
+                href={postUrl(older)}
+                class="group rounded-xl border border-line bg-surface p-4 text-right no-underline transition-colors hover:border-accent/40 hover:bg-surface-2"
+              >
+                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">이전 글</span>
+                <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
+                  {older.data.title}
+                </span>
+              </a>
+            )}
+          </nav>
         )
       }
     </article>

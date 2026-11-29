@@ -15,7 +15,7 @@ export async function GET(context: APIContext) {
       description: post.data.description,
       pubDate: post.data.date,
       link: `/blog/${post.id}/`,
-      categories: post.data.tags,
+      categories: [post.data.category, ...post.data.tags].filter(Boolean) as string[],
       author: SITE.author,
       customData: `<language>ko-KR</language><minutes>${readingTime(post.body ?? '')}</minutes>`,
     })),

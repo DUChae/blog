@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostListItem from '../../components/PostListItem.astro';
-import { getPosts } from '../../lib/posts';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import { getPosts, postUrl, seriesGroups } from '../../lib/posts';
 
 const posts = await getPosts();
 
@@ -14,6 +15,7 @@ const groups = posts.reduce<{ year: number; posts: typeof posts }[]>((acc, post)
   return acc;
 }, []);
 
+const series = seriesGroups(posts);
 const tagCounts = new Map<string, number>();
 for (const post of posts) {
   for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
@@ -25,13 +27,60 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeC
   <div class="container-page pt-14 pb-4">
     <h1 class="text-[1.9rem] font-bold tracking-[-0.03em] text-fg">글</h1>
     <p class="mt-2 text-[0.95rem] text-muted">
-      모두 <span class="font-semibold text-fg">{posts.length}</span>편입니다. 최근 글부터 보여 줍니다.
+      모두 <span class="font-semibold text-fg" data-filter-count>{posts.length}</span>편입니다. 최근 글부터 보여 줍니다.
     </p>
   </div>
 
   {
+    posts.some((post) => post.data.category) && (
+      <div class="container-page mt-4">
+        <CategoryFilter posts={posts} />
+      </div>
+    )
+  }
+
+  {
+    series.length > 0 && (
+      <section aria-labelledby="series-heading" class="container-page mt-10">
+        <h2
+          id="series-heading"
+          class="flex items-baseline justify-between gap-3 border-b border-line pb-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-subtle"
+        >
+          <span>시리즈</span>
+          <span class="normal-case tracking-normal">{series.length}개</span>
+        </h2>
+        <div class="mt-1 divide-y divide-line">
+          {series.map((group) => (
+            <details class="group py-3" data-series-group>
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[0.92rem] font-semibold text-fg">
+                <span class="text-subtle transition-transform group-open:rotate-90" aria-hidden="true">
+                  ›
+                </span>
+                <span class="min-w-0 truncate">{group.name}</span>
+                <span class="shrink-0 rounded-full bg-surface-2 px-1.5 py-0.5 font-mono text-[0.68rem] font-normal text-muted">
+                  {group.posts.length}편
+                </span>
+              </summary>
+              <ol class="mt-2 space-y-1.5 border-l border-line pl-4 ml-2">
+                {group.posts.map((post, index) => (
+                  <li class="flex items-baseline gap-2 text-[0.88rem]">
+                    <span class="shrink-0 font-mono text-[0.7rem] text-subtle">{index + 1}</span>
+                    <a href={postUrl(post)} class="link-quiet no-underline hover:text-fg hover:underline">
+                      {post.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
     tags.length > 0 && (
-      <div class="container-page pt-4">
+      <div class="container-page mt-8">
         <ul class="flex flex-wrap gap-1.5">
           {tags.slice(0, 12).map(([tag, count]) => (
             <li class="rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-[0.7rem] text-muted">
@@ -47,7 +96,7 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeC
     {
       groups.length > 0 ? (
         groups.map((group) => (
-          <section class="mt-2 first:mt-0">
+          <section class="mt-2 first:mt-0" data-filter-group>
             <h2 class="sticky top-14 z-10 -mx-1 border-b border-line bg-bg/90 px-1 py-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-subtle backdrop-blur-sm sm:top-16">
               {group.year}
             </h2>
@@ -62,6 +111,10 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeC
         <p class="py-16 text-center text-sm text-muted">아직 발행된 글이 없습니다.</p>
       )
     }
+
+    <p class="is-hidden py-16 text-center text-sm text-muted" data-filter-empty>
+      이 카테고리에 아직 글이 없습니다.
+    </p>
   </div>
 
   <div class="container-page mt-12">

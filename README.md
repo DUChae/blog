@@ -13,7 +13,7 @@
 | 스타일 | Tailwind CSS 4 (`@tailwindcss/vite`) |
 | 코드 하이라이트 | Shiki · 라이트/다크 듀얼 테마 |
 | 표 | GitHub Flavored Markdown |
-| 다이어그램 | Mermaid (빌드 시 원문 유지 → 브라우저에서 렌더, 테마 전환 시 다시 그림) |
+| 다이어그램 | Mermaid (브라우저에서 렌더 · CDN ESM 을 그때만 로드 · 테마 전환 시 다시 그림) |
 | 테마 | 라이트/다크 수동 전환 + `prefers-color-scheme` 기본값, 첫 페인트 전 적용 |
 | 피드·검색 | RSS(`/rss.xml`), Sitemap(`/sitemap-index.xml`), robots.txt |
 | SEO | canonical, Open Graph, Twitter Card, JSON-LD(BlogPosting) |
@@ -61,6 +61,9 @@ title: "Tailwind v4 도입 메모"   # 없으면 첫 번째 # 제목을 씁니�
 description: "한두 문장 요약"     # 없으면 첫 문단에서 만듭니다
 created: 2026-11-20              # date 가 없으면 created → updated → 커밋 날짜 순
 tags: [css, tailwind]
+category: "프론트엔드"            # 목록의 카테고리 칩 분류
+series: "CSS 다시 보기"         # 같은 시리즈 글을 묶어서 보여 줌
+seriesOrder: 1                  # 시리즈 안 순서
 publish: true                    # ★ 공개는 이 한 줄로만 결정됩니다
 ---
 ```
@@ -119,6 +122,9 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 | `tags` | | 문자열 배열 |
 | `draft` | | `true` 면 운영 빌드에서 빠짐 |
 | `source` | | `manual`(기본) / `obsidian` |
+| `category` | | 주제 분류. `/blog` 상단 칩으로 걸러 봅니다 (예: `프론트엔드`, `백엔드`, `CS·알고리즘`, `AI·도구`, `트러블슈팅·회고`) |
+| `series` | | 시리즈 이름. 같은 시리즈는 글 상단과 `/blog` 시리즈 묶음에 함께 나옵니다 |
+| `seriesOrder` | | 시리즈 안 순서(숫자, 작을수록 앞). 없으면 날짜 순 |
 
 ```bash
 node scripts/sync-from-obsidian.mjs --vault-dir ~/Obsidian --dry-run   # 로컬 볼트로 미리보기
@@ -154,4 +160,5 @@ public/                   # favicon, robots.txt, og-default, images/vault
 - `src/consts.ts` — 사이트 제목, 소개, `url`, GitHub 링크. `url` 은 `astro.config.mjs` 의 `site` 와 자동으로 연결됩니다.
 - `src/pages/about.astro` — 소개 문단과 기술 목록.
 - `public/og-default.svg` — 공유 미리보기 이미지(1200×630).
+- `src/scripts/mermaid.ts` — Mermaid 엔진 버전(`MERMAID_VERSION`, 기본 11.12.2).
 - `public/robots.txt` — Sitemap 주소.

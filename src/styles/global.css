@@ -402,6 +402,76 @@
   background: var(--surface-2);
 }
 
+/* ── 카테고리 칩 / 배지 ─────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.chip:hover {
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--fg) 22%, var(--line));
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.chip-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.55;
+}
+
+.chip[aria-pressed='true'] .chip-count {
+  opacity: 0.7;
+}
+
+.badge-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-series {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border: 1px dashed color-mix(in srgb, var(--fg) 26%, var(--line));
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
 /* ── Mermaid ───────────────────────────────────────────── */
 .mermaid {
   margin-top: 1.8em;

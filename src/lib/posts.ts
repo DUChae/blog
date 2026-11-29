@@ -48,3 +48,80 @@ export function readingTime(body: string): number {
 export function tocItems(headings: { depth: number; slug: string; text: string }[]) {
   return headings.filter((h) => h.depth === 2 || h.depth === 3);
 }
+
+/* ── 카테고리 ───────────────────────────────────────────── */
+
+/** 칩 순서를 정하는 기본 목록. 여기에 없는 카테고리도 글에 있으면 뒤에 붙습니다. */
+export const CANONICAL_CATEGORIES = [
+  '프론트엔드',
+  '백엔드',
+  'CS·알고리즘',
+  'AI·도구',
+  '트러블슈팅·회고',
+];
+
+export interface CategoryCount {
+  name: string;
+  count: number;
+}
+
+/** 글에 실제로 쓰인 카테고리와 글 수 (기본 목록 순서 우선). */
+export function categoryList(posts: Post[]): CategoryCount[] {
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    const name = post.data.category?.trim();
+    if (!name) continue;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  const rank = (name: string) => {
+    const index = CANONICAL_CATEGORIES.indexOf(name);
+    return index === -1 ? CANONICAL_CATEGORIES.length : index;
+  };
+
+  return [...counts.entries()]
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0], 'ko'))
+    .map(([name, count]) => ({ name, count }));
+}
+
+/* ── 시리즈 ─────────────────────────────────────────────── */
+
+function sortSeries(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => {
+    const orderA = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+    const orderB = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.data.date.getTime() - b.data.date.getTime();
+  });
+}
+
+export interface SeriesGroup {
+  name: string;
+  posts: Post[];
+}
+
+/** 시리즈별 묶음 (2편 이상인 시리즈만, 편수 많은 순). */
+export function seriesGroups(posts: Post[]): SeriesGroup[] {
+  const map = new Map<string, Post[]>();
+  for (const post of posts) {
+    const name = post.data.series?.trim();
+    if (!name) continue;
+    const list = map.get(name);
+    if (list) list.push(post);
+    else map.set(name, [post]);
+  }
+
+  return [...map.entries()]
+    .filter(([, list]) => list.length > 1)
+    .map(([name, list]) => ({ name, posts: sortSeries(list) }))
+    .sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
+}
+
+/** 한 글이 속한 시리즈의 다른 글 목록 (현재 글 포함). */
+export function seriesOf(post: Post, posts: Post[]): SeriesGroup | null {
+  const name = post.data.series?.trim();
+  if (!name) return null;
+  const list = posts.filter((item) => item.data.series?.trim() === name);
+  if (list.length < 2) return null;
+  return { name, posts: sortSeries(list) };
+}

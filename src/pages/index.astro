@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostListItem from '../components/PostListItem.astro';
+import CategoryFilter from '../components/CategoryFilter.astro';
 import { SITE } from '../consts';
 import { getPosts } from '../lib/posts';
 
@@ -59,6 +60,14 @@ const latest = posts.slice(0, 5);
       <h2 id="recent-posts" class="text-[0.95rem] font-semibold tracking-tight text-fg">최근 글</h2>
       <a href="/blog/" class="link-quiet text-[0.8rem] no-underline hover:underline">전체 글 {posts.length}편 →</a>
     </div>
+
+    {
+      latest.length > 0 && posts.some((post) => post.data.category) && (
+        <div class="mt-4">
+          <CategoryFilter posts={posts} mode="link" />
+        </div>
+      )
+    }
 
     {
       latest.length > 0 ? (

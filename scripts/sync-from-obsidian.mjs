@@ -255,6 +255,11 @@ function isTrue(value) {
   return value === true || value === 'true' || value === 'True' || value === 'yes';
 }
 
+function firstString(value) {
+  if (Array.isArray(value)) return String(value[0] ?? '').trim();
+  return String(value ?? '').trim();
+}
+
 function normalizeTags(value) {
   if (!value) return [];
   const list = Array.isArray(value) ? value : String(value).split(/[,;]/);
@@ -598,6 +603,12 @@ async function main() {
           body
       );
       const tags = normalizeTags(entry.data.tags ?? entry.data.tag);
+      const category = firstString(entry.data.category ?? entry.data.categories);
+      const series = firstString(entry.data.series);
+      const rawOrder = entry.data.seriesorder ?? entry.data.series_order ?? entry.data.order;
+      const seriesOrder = Number.isFinite(Number(rawOrder)) && rawOrder !== '' && rawOrder != null
+        ? Number(rawOrder)
+        : null;
 
       const frontmatter = [
         '---',
@@ -606,6 +617,9 @@ async function main() {
         `date: ${yamlDate(date)}`,
         ...(updated && updated > date ? [`updatedDate: ${yamlDate(updated)}`] : []),
         `tags: [${tags.map((tag) => yamlString(tag)).join(', ')}]`,
+        ...(category ? [`category: ${yamlString(category)}`] : []),
+        ...(series ? [`series: ${yamlString(series)}`] : []),
+        ...(seriesOrder !== null ? [`seriesOrder: ${seriesOrder}`] : []),
         'source: obsidian',
         '---',
       ].join('\n');

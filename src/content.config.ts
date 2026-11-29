@@ -19,6 +19,12 @@ const blog = defineCollection({
     source: z.enum(['obsidian', 'manual']).default('manual'),
     /** 동기화된 글의 원본 노트 이름 (표시용) */
     note: z.string().optional(),
+    /** 주제 분류. 목록에서 필터 칩으로 걸러 봅니다. */
+    category: z.string().optional(),
+    /** 같은 시리즈 글을 묶어 보여 줍니다. */
+    series: z.string().optional(),
+    /** 시리즈 안에서의 순서 (작을수록 먼저) */
+    seriesOrder: z.number().optional(),
   }),
 });
 

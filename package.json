@@ -18,8 +18,7 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.14",
     "@astrojs/sitemap": "^3.7.0",
-    "astro": "^5.16.2",
-    "mermaid": "^11.12.2"
+    "astro": "^5.16.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.17",
