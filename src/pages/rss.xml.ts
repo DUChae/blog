@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../consts';
-import { getPosts, readingTime } from '../lib/posts';
+import { getPosts, postUrl, readingTime } from '../lib/posts';
 
 export async function GET(context: APIContext) {
   const posts = await getPosts();
@@ -14,7 +14,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.date,
-      link: `/blog/${post.id}/`,
+      link: postUrl(post),
       categories: [post.data.category, ...post.data.tags].filter(Boolean) as string[],
       author: SITE.author,
       customData: `<language>ko-KR</language><minutes>${readingTime(post.body ?? '')}</minutes>`,

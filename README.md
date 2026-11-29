@@ -111,7 +111,9 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 
 ## 글 직접 쓰기
 
-`src/content/blog/<slug>.md` 에 파일을 만들면 됩니다. Obsidian 을 거치지 않아도 됩니다.
+`src/content/blog/<카테고리>/<slug>.md` 에 파일을 만들면 됩니다. Obsidian 을 거치지 않아도 됩니다.
+글은 frontmatter 의 `category` 와 같은 이름의 하위 폴더에 둡니다(예: `src/content/blog/프론트엔드/클로저.md`).
+주소는 폴더와 관계없이 `/blog/<slug>/` 로 유지됩니다 — 파일 이름만 URL 이 됩니다.
 
 | 필드 | 필수 | 설명 |
 | --- | --- | --- |
@@ -122,7 +124,7 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 | `tags` | | 문자열 배열 |
 | `draft` | | `true` 면 운영 빌드에서 빠짐 |
 | `source` | | `manual`(기본) / `obsidian` |
-| `category` | | 주제 분류. `/blog` 상단 칩으로 걸러 봅니다 (예: `프론트엔드`, `백엔드`, `CS·알고리즘`, `AI·도구`, `트러블슈팅·회고`) |
+| `category` | | 주제 분류. 글을 두는 하위 폴더 이름이 되고, `/blog` 상단 칩으로 걸러 봅니다 (예: `프론트엔드`, `백엔드`, `CS·알고리즘`, `AI·도구`, `트러블슈팅·회고`) |
 | `series` | | 시리즈 이름. 같은 시리즈는 글 상단과 `/blog` 시리즈 묶음에 함께 나옵니다 |
 | `seriesOrder` | | 시리즈 안 순서(숫자, 작을수록 앞). 없으면 날짜 순 |
 
@@ -136,7 +138,7 @@ node scripts/sync-from-obsidian.mjs --vault-dir ~/Obsidian --dry-run   # 로컬 
 src/
   consts.ts               # 사이트 이름·소개·GitHub 링크 (여기만 고치면 됨)
   content.config.ts       # 글 frontmatter 스키마
-  content/blog/           # 글 (동기화 결과 포함)
+  content/blog/           # 주제별 하위 폴더 + 글 (동기화 결과 포함)
   components/             # Header, Footer, BaseHead, PostListItem
   layouts/BaseLayout.astro
   lib/posts.ts            # 정렬·날짜·읽기 시간

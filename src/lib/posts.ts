@@ -4,17 +4,43 @@ export type Post = CollectionEntry<'blog'>;
 
 const isProd = import.meta.env.PROD;
 
+/**
+ * 글의 URL 조각(slug).
+ * 글은 `src/content/blog/<카테고리>/<slug>.md` 에 있으므로 glob 로더의 `post.id` 는
+ * `프론트엔드/closure` 처럼 폴더가 붙습니다. URL 은 폴더 없이 `/blog/<slug>/` 로
+ * 유지하기 위해 id 의 마지막 조각만 씁니다.
+ */
+export function postSlug(post: Post): string {
+  return post.id.split('/').pop() || post.id;
+}
+
 /** 발행일 내림차순 글 목록. 초안은 운영 빌드에서 제외합니다. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('blog', ({ data }) => (isProd ? !data.draft : true));
+  assertUniqueSlugs(posts);
   return posts.sort((a, b) => {
     const diff = b.data.date.getTime() - a.data.date.getTime();
-    return diff !== 0 ? diff : a.id.localeCompare(b.id);
+    return diff !== 0 ? diff : postSlug(a).localeCompare(postSlug(b));
   });
 }
 
+/** 폴더가 달라도 slug 가 같으면 URL 이 겹치므로 빌드를 멈추고 알립니다. */
+function assertUniqueSlugs(posts: Post[]): void {
+  const seen = new Map<string, string>();
+  const clashes: string[] = [];
+  for (const post of posts) {
+    const slug = postSlug(post);
+    const previous = seen.get(slug);
+    if (previous) clashes.push(`${slug} (${previous} ↔ ${post.id})`);
+    else seen.set(slug, post.id);
+  }
+  if (clashes.length > 0) {
+    throw new Error(`slug 가 겹치는 글을 찾았습니다:\n- ${clashes.join('\n- ')}`);
+  }
+}
+
 export function postUrl(post: Post): string {
-  return `/blog/${post.id}/`;
+  return `/blog/${postSlug(post)}/`;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('ko-KR', {

@@ -9,7 +9,7 @@
  *  1. `개인/Tech/` 아래의 `.md` 파일만 본다. 다른 폴더는 열지도 않는다.
  *  2. frontmatter 에 `publish: true` 가 **정확히** 있을 때만 옮긴다.
  *     값이 없거나, "true" 문자열이 아니라 boolean true 여야 한다.
- *  3. 옮길 수 있는 위치는 src/content/blog/*.md 와 public/images/vault/* 뿐이다.
+ *  3. 옮길 수 있는 위치는 src/content/blog/ (카테고리 하위 폴더 포함) 와 public/images/vault/* 뿐이다.
  *     경로가 이 밖으로 벗어나면 즉시 중단한다.
  *  4. 지우는 것은 이전에 이 스크립트가 만든 파일(manifest 기록 + source: obsidian)뿐이다.
  *     손으로 쓴 글은 절대 건드리지 않는다.
@@ -115,6 +115,23 @@ function slugify(name) {
 
 function shortHash(input) {
   return createHash('sha1').update(String(input)).digest('hex').slice(0, 8);
+}
+
+/**
+ * 카테고리 이름을 하위 폴더 이름으로 바꿉니다.
+ * 글은 `src/content/blog/<카테고리>/<slug>.md` 로 저장되므로, 폴더를 벗어나는 문자가
+ * 들어오지 않게 다듬고, 비어 있으면 `미분류/` 로 보냅니다.
+ */
+function categoryFolder(value) {
+  const name = String(value ?? '')
+    .replace(/[\\/]/g, '-')
+    .replace(/[\u0000-\u001f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '')
+    .trim()
+    .slice(0, 60);
+  return name || '미분류';
 }
 
 function yamlString(value) {
@@ -625,7 +642,8 @@ async function main() {
       ].join('\n');
 
       const output = `${frontmatter}\n\n${body}\n`;
-      const targetRel = path.posix.join('src/content/blog', `${entry.slug}.md`);
+      const folder = categoryFolder(category);
+      const targetRel = path.posix.join('src/content/blog', folder, `${entry.slug}.md`);
       const targetAbs = path.join(REPO_ROOT, ...targetRel.split('/'));
 
       // 4) 경로 안전장치
@@ -639,10 +657,10 @@ async function main() {
 
       written.push(targetRel);
       if (!DRY_RUN) {
-        await fsp.mkdir(CONTENT_DIR, { recursive: true });
+        await fsp.mkdir(path.dirname(targetAbs), { recursive: true });
         await fsp.writeFile(targetAbs, output, 'utf8');
       }
-      log(`   ✓ ${entry.slug}  ← ${VAULT_SCOPE}/${entry.relInScope}`);
+      log(`   ✓ ${folder}/${entry.slug}  ← ${VAULT_SCOPE}/${entry.relInScope}`);
     }
 
     // 5) 이미지 복사
@@ -685,6 +703,16 @@ async function main() {
         if (!fs.existsSync(abs)) continue;
         if (!DRY_RUN) await fsp.unlink(abs);
         removed.push(`public/images/vault/${stale}`);
+      }
+
+      // 카테고리가 바뀌어 비게 된 하위 폴더를 정리합니다.
+      if (!DRY_RUN && fs.existsSync(CONTENT_DIR)) {
+        for (const dirent of await fsp.readdir(CONTENT_DIR, { withFileTypes: true })) {
+          if (!dirent.isDirectory()) continue;
+          const abs = path.join(CONTENT_DIR, dirent.name);
+          if (!abs.startsWith(CONTENT_DIR + path.sep)) continue;
+          if ((await fsp.readdir(abs)).length === 0) await fsp.rmdir(abs);
+        }
       }
     }
 

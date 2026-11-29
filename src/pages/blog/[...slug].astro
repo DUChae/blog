@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDate,
   getPosts,
+  postSlug,
   postUrl,
   readingTime,
   seriesOf,
@@ -14,7 +15,7 @@ import {
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post, index) => ({
-    params: { slug: post.id },
+    params: { slug: postSlug(post) },
     props: {
       post,
       newer: index > 0 ? posts[index - 1] : null,
