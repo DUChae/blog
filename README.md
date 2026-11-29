@@ -2,7 +2,7 @@
 
 프론트엔드 개발자 채지훈의 기술 블로그입니다. **Astro** 정적 사이트이고, **Obsidian 비공개 볼트**에서 공개할 글만 골라 옮겨 발행합니다.
 
-- 사이트: <https://duchae-blog.pages.dev>
+- 사이트: <https://blog-bvb.pages.dev>
 - 볼트: `DUChae/Obsidian` (비공개) — 이 저장소와 완전히 분리되어 있습니다.
 
 ## 무엇이 들어 있나
@@ -43,7 +43,7 @@ npm run preview   # 빌드 결과 미리보기
 
 3. **Save and Deploy** 를 누릅니다. 이후 `main` 브랜치에 푸시할 때마다 자동으로 다시 배포됩니다.
 
-> 첫 배포 주소가 `https://<프로젝트이름>.pages.dev` 로 나옵니다. 주소가 `https://duchae-blog.pages.dev` 와 다르면 `src/consts.ts` 의 `url` 을 실제 주소로 바꿔 주세요. Sitemap·RSS·OG 태그가 이 값을 씁니다.
+> 첫 배포 주소가 `https://<프로젝트이름>.pages.dev` 로 나옵니다. 주소가 `https://blog-bvb.pages.dev` 와 다르면 `src/consts.ts` 의 `url` 을 실제 주소로 바꿔 주세요. Sitemap·RSS·OG 태그가 이 값을 씁니다.
 >
 > 커스텀 도메인을 붙일 때도 같은 값을 바꾸면 됩니다.
 

@@ -8,7 +8,7 @@ export const SITE = {
   description:
     '프론트엔드 개발자 채지훈의 기술 블로그입니다. 웹 UI 구현, 성능, 개발 도구와 AI 에이전트 활용을 기록합니다.',
   /** 배포 도메인. Cloudflare Pages 또는 커스텀 도메인으로 바꾸면 astro.config.mjs 의 site 도 이 값을 씁니다. */
-  url: 'https://duchae-blog.pages.dev',
+  url: 'https://blog-bvb.pages.dev',
   author: '채지훈',
   role: 'Frontend Developer',
   github: 'https://github.com/DUChae',
