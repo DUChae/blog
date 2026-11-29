@@ -54,6 +54,20 @@ export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }
 
+/** 목록 왼쪽 레일에 쓰는 짧은 날짜 (2026.11.27). */
+const shortFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Seoul',
+});
+
+export function formatDateShort(date: Date): string {
+  const parts = shortFormatter.formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}.${get('month')}.${get('day')}`;
+}
+
 export function toISODate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

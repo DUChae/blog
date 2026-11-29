@@ -1,0 +1,134 @@
+---
+/**
+ * 홈 히어로의 인터랙티브 코드 카드.
+ * - 마우스가 가까이 오면 카드가 살짝 기울고, 커서 자리에 빛이 번집니다.
+ * - 아래 프롬프트 줄은 명령을 한 글자씩 타이핑합니다.
+ * - 색은 전부 CSS 변수(--accent, --surface …)라서 테마를 바꾸면 그대로 따라갑니다.
+ * - prefers-reduced-motion 이면 기울기·타이핑·글로우 애니메이션을 모두 끕니다.
+ */
+interface Props {
+  /** 발행된 글 수 (카드 하단 표시) */
+  postCount: number;
+  /** 가장 오래된 글의 연도 */
+  since: number;
+}
+
+const { postCount, since } = Astro.props;
+const thisYear = new Date().getFullYear();
+const sinceLabel = since === thisYear ? `${since}` : `${since}–${thisYear}`;
+---
+
+<div class="rise" style="animation-delay: 120ms">
+  <div class="hero-visual" data-hero-visual aria-hidden="true">
+    <div class="code-card" data-hero-card>
+      <div class="code-card__chrome">
+        <span class="code-card__dot"></span>
+        <span class="code-card__dot"></span>
+        <span class="code-card__dot"></span>
+        <span class="code-card__file">profile.ts</span>
+        <span class="code-card__live">live</span>
+      </div>
+
+      <pre class="code-card__code"><code><span class="code-line" style="--i:0"><span class="tok-key">type</span> Engineer <span class="tok-punc">= {</span></span><span class="code-line" style="--i:1">  name<span class="tok-punc">:</span> <span class="tok-str">'DU'</span></span><span class="code-line" style="--i:2">  role<span class="tok-punc">:</span> <span class="tok-str">'Product Engineer'</span></span><span class="code-line" style="--i:3">  edge<span class="tok-punc">:</span> [<span class="tok-str">'web'</span><span class="tok-punc">,</span> <span class="tok-str">'api'</span><span class="tok-punc">,</span> <span class="tok-str">'agents'</span>]</span><span class="code-line" style="--i:4">  shipping<span class="tok-punc">:</span> <span class="tok-num">true</span></span><span class="code-line" style="--i:5"><span class="tok-punc">}</span> <span class="tok-key">satisfies</span> Profile</span></code></pre>
+
+      <div class="code-card__prompt">
+        <span class="code-card__prompt-mark">❯</span>
+        <span class="code-card__typed" data-hero-typed></span>
+        <span class="caret"></span>
+      </div>
+
+      <div class="code-card__foot">
+        <span><strong>{postCount}</strong> posts</span>
+        <span aria-hidden="true">·</span>
+        <span>{sinceLabel}</span>
+        <span aria-hidden="true">·</span>
+        <span>astro + obsidian</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ── 1. 커서를 따라 기울고 빛나는 카드 ───────────────── */
+  const visual = document.querySelector<HTMLElement>('[data-hero-visual]');
+  const card = visual?.querySelector<HTMLElement>('[data-hero-card]');
+
+  if (visual && card) {
+    let frame = 0;
+    let next: { rx: number; ry: number; mx: number; my: number } | null = null;
+
+    const paint = () => {
+      frame = 0;
+      if (!next) return;
+      card.style.setProperty('--rx', `${next.rx.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${next.ry.toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${next.mx.toFixed(1)}%`);
+      card.style.setProperty('--my', `${next.my.toFixed(1)}%`);
+    };
+
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    visual.addEventListener('pointermove', (event) => {
+      if (reduceMotion.matches || event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      next = {
+        rx: (0.5 - y) * 7,
+        ry: (x - 0.5) * 9,
+        mx: x * 100,
+        my: y * 100,
+      };
+      card.style.setProperty('--spot', '1');
+      queue();
+    });
+
+    visual.addEventListener('pointerleave', () => {
+      next = { rx: 0, ry: 0, mx: 50, my: 0 };
+      card.style.setProperty('--spot', '0');
+      queue();
+    });
+  }
+
+  /* ── 2. 프롬프트에 명령을 한 글자씩 ──────────────────── */
+  const typed = document.querySelector<HTMLElement>('[data-hero-typed]');
+  const phrases = [
+    'pnpm build && pnpm preview',
+    'git push origin main',
+    'claude "이 컴포넌트 정리해줘"',
+    'astro dev --open',
+  ];
+
+  if (typed) {
+    if (reduceMotion.matches) {
+      typed.textContent = phrases[0];
+    } else {
+      let phrase = 0;
+      let index = 0;
+      let deleting = false;
+
+      const step = () => {
+        const text = phrases[phrase];
+        index += deleting ? -1 : 1;
+        typed.textContent = text.slice(0, index);
+
+        let delay = deleting ? 26 : 52 + Math.random() * 40;
+        if (!deleting && index === text.length) {
+          deleting = true;
+          delay = 2100;
+        } else if (deleting && index === 0) {
+          deleting = false;
+          phrase = (phrase + 1) % phrases.length;
+          delay = 420;
+        }
+        window.setTimeout(step, delay);
+      };
+
+      window.setTimeout(step, 900);
+    }
+  }
+</script>

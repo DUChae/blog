@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "채지훈 기술 블로그 (Astro + Obsidian)",
+  "description": "DU 기술 블로그 (Astro + Obsidian)",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

@@ -1,6 +1,6 @@
-# 채지훈 · Dev Blog
+# DU · Dev Blog
 
-프론트엔드 개발자 채지훈의 기술 블로그입니다. **Astro** 정적 사이트이고, **Obsidian 비공개 볼트**에서 공개할 글만 골라 옮겨 발행합니다.
+Product Engineer DU의 기술 블로그입니다. **Astro** 정적 사이트이고, **Obsidian 비공개 볼트**에서 공개할 글만 골라 옮겨 발행합니다.
 
 - 사이트: <https://blog-bvb.pages.dev>
 - 볼트: `DUChae/Obsidian` (비공개) — 이 저장소와 완전히 분리되어 있습니다.

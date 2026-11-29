@@ -1,16 +1,19 @@
 // 블로그 전역 정보입니다. 이 파일만 고치면 제목·소개·링크가 한 번에 바뀝니다.
 export const SITE = {
   /** 사이트 제목 (브라우저 탭, OG 태그) */
-  title: '채지훈 · Dev Blog',
+  title: 'DU · Dev Blog',
   /** 짧은 이름 (헤더 로고) */
-  shortTitle: 'DUChae.dev',
+  shortTitle: 'DU.dev',
   /** 사이트 소개 (홈·RSS·OG 설명) */
   description:
-    '프론트엔드 개발자 채지훈의 기술 블로그입니다. 웹 UI 구현, 성능, 개발 도구와 AI 에이전트 활용을 기록합니다.',
+    'Product Engineer DU의 기술 블로그입니다. 웹 UI와 백엔드, AI 에이전트를 엮어 제품을 끝까지 만드는 과정을 기록합니다.',
   /** 배포 도메인. Cloudflare Pages 또는 커스텀 도메인으로 바꾸면 astro.config.mjs 의 site 도 이 값을 씁니다. */
   url: 'https://blog-bvb.pages.dev',
-  author: '채지훈',
-  role: 'Frontend Developer',
+  /** 닉네임. 화면·RSS·구조화 데이터에 모두 이 이름을 씁니다. */
+  author: 'DU',
+  role: 'Product Engineer',
+  /** 홈 히어로에서 한 줄로 보여 주는 일의 범위 */
+  tagline: '웹 UI와 백엔드, AI 에이전트를 엮어 제품을 끝까지 만듭니다.',
   github: 'https://github.com/DUChae',
   /** 공개해도 되는 메일이 생기면 채워 주세요. 빈 값이면 화면에 나오지 않습니다. */
   email: '',
