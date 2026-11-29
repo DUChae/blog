@@ -1,0 +1,30 @@
+{
+  "name": "duchae-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "채지훈 기술 블로그 (Astro + Obsidian)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sync": "node scripts/sync-from-obsidian.mjs"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.14",
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^5.16.2",
+    "mermaid": "^11.12.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0",
+    "tailwindcss": "^4.1.17"
+  }
+}

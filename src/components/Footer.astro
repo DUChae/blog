@@ -1,0 +1,19 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-wide flex flex-col gap-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-1.5">
+      <p class="text-sm font-semibold text-fg">{SITE.author} · {SITE.role}</p>
+      <p class="text-[0.8rem] text-subtle">© {year} {SITE.author}. Astro 로 만든 개인 기술 블로그.</p>
+    </div>
+    <nav aria-label="바깥 링크" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.85rem]">
+      <a class="link-quiet" href={SITE.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
+      <a class="link-quiet" href="/rss.xml">RSS</a>
+      <a class="link-quiet" href="/sitemap-index.xml">Sitemap</a>
+      {SITE.email && <a class="link-quiet" href={`mailto:${SITE.email}`}>메일</a>}
+    </nav>
+  </div>
+</footer>

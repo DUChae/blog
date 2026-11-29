@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a0c" />
+      <stop offset="1" stop-color="#191a2e" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.8">
+      <stop offset="0" stop-color="#4a45e0" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#4a45e0" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <rect x="96" y="96" width="72" height="72" rx="18" fill="#fcfcfd" />
+  <text x="132" y="146" font-family="monospace" font-size="30" font-weight="700" fill="#17171c" text-anchor="middle">DC</text>
+  <text x="96" y="300" font-family="'Pretendard', system-ui, sans-serif" font-size="76" font-weight="700" fill="#f5f5f7" letter-spacing="-2">채지훈 · Dev Blog</text>
+  <text x="96" y="374" font-family="'Pretendard', system-ui, sans-serif" font-size="32" fill="#a2a2af">프론트엔드 개발 기록 · Astro + Obsidian</text>
+  <text x="96" y="530" font-family="monospace" font-size="24" fill="#a9b4ff">duchae-blog.pages.dev</text>
+</svg>

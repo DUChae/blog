@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+
+const stack = [
+  { group: 'Language', items: ['TypeScript', 'JavaScript', 'HTML/CSS', 'SQL'] },
+  { group: 'Frontend', items: ['React', 'Next.js', 'Vue.js', 'Astro', 'Tailwind CSS'] },
+  { group: 'Backend / Tooling', items: ['Node.js', 'Express', 'PHP', 'MySQL', 'Git'] },
+  { group: 'Workflow', items: ['Claude Code', 'Codex', 'Obsidian', 'Cloudflare'] },
+];
+
+const links = [{ label: 'GitHub', href: SITE.github }];
+---
+
+<BaseLayout
+  title="소개"
+  description="프론트엔드 개발자 채지훈의 소개입니다. 무엇을 만들고 어떻게 일하는지 정리했습니다."
+  type="website"
+>
+  <div class="container-page pt-14">
+    <p class="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-accent">{SITE.role}</p>
+    <h1 class="mt-3 text-[2rem] font-bold tracking-[-0.035em] text-fg sm:text-[2.4rem]">
+      {SITE.author}
+    </h1>
+
+    <div class="prose mt-8">
+      <p>
+        화면을 만드는 일을 합니다. 사용자가 실제로 쓰는 화면을 만들고, 그 화면이 느리지 않게
+        동작하도록 고민합니다. 기능이 돌아가는 것과, 사람이 쓸 수 있는 것은 다르다고
+        생각합니다.
+      </p>
+      <p>
+        만든 것을 문서로 남깁니다. 프로젝트마다 README, 포트폴리오용, 이력서용 기록을 따로
+        정리하고, 잘 되지 않은 부분도 함께 적어 둡니다. 이 블로그도 같은 이유로 시작했습니다.
+      </p>
+      <p>
+        요즘은 개발 도구와 AI 에이전트를 업무에 붙이는 쪽을 실험합니다. 도구가 바뀌면 일하는
+        방식도 바뀌기 때문에, 직접 써 보고 남는 것만 남깁니다.
+      </p>
+
+      <h2>다루는 것</h2>
+    </div>
+
+    <dl class="mt-4 space-y-3">
+      {
+        stack.map((row) => (
+          <div class="grid grid-cols-1 gap-1.5 border-t border-line py-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+            <dt class="font-mono text-[0.72rem] uppercase tracking-[0.1em] text-subtle">{row.group}</dt>
+            <dd class="flex flex-wrap gap-1.5">
+              {row.items.map((item) => (
+                <span class="rounded-md border border-line bg-surface px-2 py-0.5 text-[0.8rem] text-muted">
+                  {item}
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="mt-14 rounded-2xl border border-line bg-surface p-6 sm:p-7">
+      <h2 class="text-[1rem] font-semibold text-fg">연락</h2>
+      <p class="mt-2 text-[0.9rem] leading-relaxed text-muted">
+        이야기가 있으면 GitHub 로 연락 주세요.
+      </p>
+      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[0.88rem]">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="me noopener noreferrer"
+                class="text-accent no-underline hover:underline"
+              >
+                {link.label} ↗
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/rss.xml" class="text-accent no-underline hover:underline">RSS</a></li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

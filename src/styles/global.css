@@ -1,0 +1,435 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import 'tailwindcss';
+
+/* data-theme 로 다크 모드를 전환합니다. (Tailwind 의 dark: 변형) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --bg: #fcfcfd;
+  --surface: #ffffff;
+  --surface-2: #f4f4f6;
+  --fg: #17171c;
+  --fg-muted: #5f5f6b;
+  --fg-subtle: #8d8d99;
+  --line: #e7e7ec;
+  --accent: #4a45e0;
+  --accent-soft: #eeedfe;
+  --code-bg: #f7f7f9;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --surface: #111114;
+  --surface-2: #17171d;
+  --fg: #ececf1;
+  --fg-muted: #a2a2af;
+  --fg-subtle: #74747f;
+  --line: #24242b;
+  --accent: #a9b4ff;
+  --accent-soft: #17172b;
+  --code-bg: #101014;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', 'JetBrains Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}
+
+/* ── 공통 유틸 ─────────────────────────────────────────── */
+.container-page {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: 1.35rem;
+}
+
+.container-wide {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.35rem;
+}
+
+.link-quiet {
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.link-quiet:hover {
+  color: var(--fg);
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+/* 홈 히어로 뒤의 은은한 격자 */
+.grid-glow {
+  position: relative;
+  isolation: isolate;
+  /* 배경 격자는 좌우로 일부러 넓게 깔기 때문에, 넘친 부분은 여기서 잘라 냅니다. */
+  overflow: hidden;
+}
+
+.grid-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -40vw 45% -40vw;
+  z-index: -1;
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--fg) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--fg) 11%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 55% 75% at 50% 0%, #000 8%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 55% 75% at 50% 0%, #000 8%, transparent 72%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.grid-glow::after {
+  content: '';
+  position: absolute;
+  inset: -6rem 0 40% 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 45% 60% at 50% 0%,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+/* 등장 애니메이션 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise {
+    animation: none;
+  }
+}
+
+/* ── 본문(글) 타이포그래피 ─────────────────────────────── */
+.prose {
+  font-size: 1.0125rem;
+  line-height: 1.85;
+  color: var(--fg);
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: var(--fg);
+  scroll-margin-top: 5.5rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: 2.7em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--line);
+}
+
+.prose h3 {
+  font-size: 1.2rem;
+  margin-top: 2em;
+}
+
+.prose h4 {
+  font-size: 1.05rem;
+  margin-top: 1.7em;
+}
+
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.7em;
+}
+
+.prose .heading-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.prose .heading-anchor:hover {
+  color: var(--accent);
+}
+
+.prose p {
+  margin-top: 1.15em;
+}
+
+.prose strong {
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: text-decoration-color 0.15s ease;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose ul,
+.prose ol {
+  margin-top: 1.1em;
+  padding-left: 1.35em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-top: 0.45em;
+  padding-left: 0.15em;
+}
+
+.prose li::marker {
+  color: var(--fg-subtle);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.45em;
+}
+
+.prose blockquote {
+  margin-top: 1.6em;
+  padding: 0.15em 0 0.15em 1.15em;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--fg-muted);
+}
+
+.prose blockquote p {
+  margin-top: 0.5em;
+}
+
+.prose hr {
+  margin: 2.8em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.8em auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.16em 0.4em;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin-top: 1.6em;
+  padding: 1.05rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--code-bg) !important;
+  font-family: var(--font-mono);
+  font-size: 0.855rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  tab-size: 2;
+}
+
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* 좁은 화면에서 코드 블록이 본문 폭을 넘지 않도록 */
+.prose pre,
+.prose .astro-code {
+  max-width: 100%;
+}
+
+/* Shiki 듀얼 테마: 다크 모드에서 --shiki-dark* 변수로 전환 */
+:root[data-theme='dark'] .prose .astro-code,
+:root[data-theme='dark'] .prose .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+.prose .table-wrap {
+  margin-top: 1.7em;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  line-height: 1.6;
+}
+
+.prose thead {
+  background: var(--surface-2);
+}
+
+.prose th {
+  text-align: left;
+  font-weight: 650;
+  color: var(--fg);
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.prose td {
+  padding: 0.68rem 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--fg-muted);
+  vertical-align: top;
+}
+
+.prose tbody tr:first-child td {
+  border-top: 0;
+}
+
+.prose kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+/* ── Mermaid ───────────────────────────────────────────── */
+.mermaid {
+  margin-top: 1.8em;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-x: auto;
+  text-align: center;
+  line-height: 0;
+}
+
+.mermaid:not([data-processed]) {
+  line-height: 1.6;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--fg-subtle);
+  white-space: pre;
+  text-align: left;
+}
+
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+
+/* 렌더 전 잠깐 보이는 원문을 부드럽게 */
+.mermaid[data-processed] {
+  line-height: 0;
+}
