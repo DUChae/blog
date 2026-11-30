@@ -9,7 +9,9 @@
  *  1. `개인/Tech/` 아래의 `.md` 파일만 본다. 다른 폴더는 열지도 않는다.
  *  2. frontmatter 에 `publish: true` 가 **정확히** 있을 때만 옮긴다.
  *     값이 없거나, "true" 문자열이 아니라 boolean true 여야 한다.
- *  3. 옮길 수 있는 위치는 src/content/blog/ (카테고리 하위 폴더 포함) 와 public/images/vault/* 뿐이다.
+ *  3. 옮길 수 있는 위치는 src/content/blog/ (카테고리 하위 폴더 포함), src/content/translations/en/,
+ *     public/images/vault/* 뿐이다.
+ *     영어판은 원문 노트 옆의 `<노트>.en.md` 이고, 원문이 publish: true 일 때만 옮긴다.
  *     경로가 이 밖으로 벗어나면 즉시 중단한다.
  *  4. 지우는 것은 이전에 이 스크립트가 만든 파일(manifest 기록 + source: obsidian)뿐이다.
  *     손으로 쓴 글은 절대 건드리지 않는다.
@@ -40,6 +42,9 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(REPO_ROOT, 'src', 'content', 'blog');
 const IMAGE_DIR = path.join(REPO_ROOT, 'public', 'images', 'vault');
+const TRANSLATION_DIR = path.join(REPO_ROOT, 'src', 'content', 'translations', 'en');
+/** 원문 노트 옆에 두는 영어판 노트의 접미사 */
+const EN_SUFFIX = '.en.md';
 const MANIFEST_PATH = path.join(REPO_ROOT, '.sync-manifest.json');
 
 /** 이 폴더 아래만 읽습니다. 바꾸지 마세요. */
@@ -541,9 +546,18 @@ async function main() {
 
     log(`· ${VAULT_SCOPE}/ 노트 ${notes.length}개 확인 (볼트 전체 ${allFiles.length}개 파일 중)`);
 
+    // 영어판 노트(<노트>.en.md)는 글로 따로 다루지 않고, 원문 노트 경로로 찾아 씁니다.
+    const enNotes = new Map();
+    for (const absPath of notes) {
+      if (absPath.toLowerCase().endsWith(EN_SUFFIX)) {
+        enNotes.set(absPath.slice(0, -EN_SUFFIX.length) + '.md', absPath);
+      }
+    }
+
     // 1차: 공개 대상 추리기
     const candidates = [];
     for (const absPath of notes.sort()) {
+      if (absPath.toLowerCase().endsWith(EN_SUFFIX)) continue;
       const relFromVault = path.relative(vaultDir, absPath).split(path.sep).join('/');
       const raw = await fsp.readFile(absPath, 'utf8');
       const { data, body } = splitFrontmatter(raw);
@@ -628,6 +642,8 @@ async function main() {
     const written = [];
     const secretHits = [];
     const postStats = { added: 0, updated: 0, unchanged: 0 };
+    const writtenTranslations = [];
+    const translationStats = { added: 0, updated: 0, unchanged: 0 };
 
     for (const entry of entries) {
       const convert = makeConverter({
@@ -701,6 +717,53 @@ async function main() {
       if (state !== 'unchanged') {
         log(`   ${state === 'added' ? '+' : '~'} ${folder}/${entry.slug}  ← ${VAULT_SCOPE}/${entry.relInScope}`);
       }
+
+      // 영어판: 원문이 공개될 때만 함께 옮깁니다.
+      const enPath = enNotes.get(entry.absPath);
+      if (enPath) {
+        const { data: enData, body: enRaw } = splitFrontmatter(await fsp.readFile(enPath, 'utf8'));
+        const enHeading = enRaw.match(/^#\s+(.+)$/m);
+        const enTitle = (String(enData.title ?? '').trim() || (enHeading ? enHeading[1].trim() : '') || entry.title)
+          .replace(/^["']|["']$/g, '');
+        const enBody = convert(enHeading ? enRaw.replace(/^\s*#\s+[^\n]*\n?/, '') : enRaw);
+        const enDescription = firstLine(
+          String(enData.description ?? enData.summary ?? '').trim() || paragraphAfterHeading(enBody) || enBody
+        );
+        // 번역 기준 날짜: 영어판 노트에 적힌 값, 없으면 지금 원문의 날짜.
+        const translatedFrom = toDate(enData.translatedFrom) ?? (updated && updated > date ? updated : date);
+        const enOutput = [
+          '---',
+          `title: ${yamlString(enTitle)}`,
+          `description: ${yamlString(enDescription)}`,
+          `translatedFrom: ${yamlDate(translatedFrom)}`,
+          'source: obsidian',
+          '---',
+          '',
+          enBody,
+          '',
+        ].join('\n');
+
+        const enRel = path.posix.join('src/content/translations/en', `${entry.slug}.md`);
+        const enAbs = path.join(REPO_ROOT, ...enRel.split('/'));
+        if (!enAbs.startsWith(TRANSLATION_DIR + path.sep)) {
+          throw new Error(`허용되지 않은 경로: ${enAbs}`);
+        }
+        for (const pattern of SECRET_PATTERNS) {
+          if (pattern.re.test(enOutput)) secretHits.push(`${entry.slug} (en): ${pattern.label}`);
+        }
+        writtenTranslations.push(enRel);
+
+        const enCurrent = await readTextIfExists(enAbs);
+        const enState = enCurrent === null ? 'added' : enCurrent === enOutput ? 'unchanged' : 'updated';
+        translationStats[enState] += 1;
+        if (enState !== 'unchanged' && !DRY_RUN) {
+          await fsp.mkdir(TRANSLATION_DIR, { recursive: true });
+          await fsp.writeFile(enAbs, enOutput, 'utf8');
+        }
+        if (enState !== 'unchanged') {
+          log(`   ${enState === 'added' ? '+' : '~'} en/${entry.slug}  ← ${VAULT_SCOPE}/${path.relative(scopeDir, enPath).split(path.sep).join('/')}`);
+        }
+      }
     }
 
     // 5) 이미지 복사 (바이트가 같은 파일은 건너뜁니다)
@@ -741,6 +804,22 @@ async function main() {
         log(`   − ${stale} (더 이상 공개 글이 아님)`);
       }
 
+      const keepTranslations = new Set(writtenTranslations);
+      for (const stale of manifest.translations) {
+        if (keepTranslations.has(stale)) continue;
+        const abs = path.join(REPO_ROOT, ...stale.split('/'));
+        if (!abs.startsWith(TRANSLATION_DIR + path.sep)) continue;
+        if (!fs.existsSync(abs)) continue;
+        const head = (await fsp.readFile(abs, 'utf8')).slice(0, 400);
+        if (!/^---[\s\S]*source:\s*obsidian/m.test(head)) {
+          warn(`   ! 손으로 쓴 영어판 같아 지우지 않습니다: ${stale}`);
+          continue;
+        }
+        if (!DRY_RUN) await fsp.unlink(abs);
+        removed.push(stale);
+        log(`   − ${stale} (원문이 더 이상 공개 글이 아니거나 영어판 노트가 없음)`);
+      }
+
       const keepImages = new Set(copiedImages.map((image) => image.fileName));
       for (const stale of manifest.images) {
         if (keepImages.has(stale)) continue;
@@ -767,16 +846,20 @@ async function main() {
       note: 'scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.',
       syncedAt: new Date().toISOString(),
       posts: written,
+      translations: writtenTranslations,
       images: copiedImages.map((image) => image.fileName),
     };
 
-    const added = postStats.added + imageStats.added;
-    const updated = postStats.updated + imageStats.updated;
-    const unchanged = postStats.unchanged + imageStats.unchanged;
+    const added = postStats.added + translationStats.added + imageStats.added;
+    const updated = postStats.updated + translationStats.updated + imageStats.updated;
+    const unchanged = postStats.unchanged + translationStats.unchanged + imageStats.unchanged;
     const removedCount = removed.length;
     const hasChange = added + updated + removedCount > 0;
     const manifestStale =
-      !manifest.exists || !sameList(manifest.posts, nextManifest.posts) || !sameList(manifest.images, nextManifest.images);
+      !manifest.exists ||
+      !sameList(manifest.posts, nextManifest.posts) ||
+      !sameList(manifest.translations, nextManifest.translations) ||
+      !sameList(manifest.images, nextManifest.images);
 
     let manifestWritten = false;
     if (!DRY_RUN && (hasChange || manifestStale)) {
@@ -787,6 +870,7 @@ async function main() {
     log('────────────────────────────────────────────────────');
     log(`${DRY_RUN ? '[dry-run] ' : ''}추가 ${added} · 수정 ${updated} · 유지 ${unchanged} · 삭제 ${removedCount}`);
     log(`  · 글   추가 ${postStats.added} · 수정 ${postStats.updated} · 유지 ${postStats.unchanged}`);
+    log(`  · 영어판 추가 ${translationStats.added} · 수정 ${translationStats.updated} · 유지 ${translationStats.unchanged}`);
     log(`  · 이미지 추가 ${imageStats.added} · 수정 ${imageStats.updated} · 유지 ${imageStats.unchanged}`);
     if (!hasChange) {
       log(
@@ -826,10 +910,11 @@ async function readManifest() {
     return {
       exists: true,
       posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+      translations: Array.isArray(parsed.translations) ? parsed.translations : [],
       images: Array.isArray(parsed.images) ? parsed.images : [],
     };
   } catch {
-    return { exists: false, posts: [], images: [] };
+    return { exists: false, posts: [], translations: [], images: [] };
   }
 }
 

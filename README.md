@@ -112,6 +112,7 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 - `draft: true` 가 있으면 `publish: true` 여도 나가지 않습니다.
 - 폴더를 옮겨도 slug 는 파일 이름에서 만들어지고, 이름이 겹치면 `-2` 가 붙습니다.
 - 공개를 취소하려면 `publish: true` 를 지우고 동기화를 다시 돌리면 됩니다. 이전에 옮긴 글은 자동으로 지워집니다.
+- 영어판은 같은 폴더에 `<노트>.en.md` 로 둡니다(frontmatter `title`, `description`, `translatedFrom`). 원문이 공개될 때만 `src/content/translations/en/<slug>.md` 로 함께 옮겨지고, 원문 공개를 취소하면 같이 지워집니다.
 
 ### 2) 토큰 만들기 (한 번만)
 
@@ -141,7 +142,7 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 
 동기화는 **바뀐 것만 씁니다.** 글은 완성된 결과 문자열을, 이미지는 바이트를 기존 파일과 비교해서 같으면 건너뜁니다. 추가·수정·삭제가 0건인 실행은 `.sync-manifest.json` 도 다시 쓰지 않으므로, 볼트를 다시 훑기만 한 실행에서는 커밋이 생기지 않습니다. 실행 로그 마지막 줄의 `추가 N · 수정 N · 유지 N · 삭제 N` 으로 무엇이 바뀌었는지 확인할 수 있습니다.
 
-매일 자동으로 돌리고 싶으면 `.github/workflows/sync-obsidian.yml` 의 `schedule` 주석을 풀면 됩니다(기본값 매일 07:00 KST).
+매일 07:00 KST 에 자동으로 돕니다(`.github/workflows/sync-obsidian.yml` 의 `schedule`). 바로 반영하려면 Actions 탭에서 직접 실행하세요.
 
 ### 안전장치
 
