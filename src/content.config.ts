@@ -33,4 +33,18 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+/**
+ * 글의 영어판. 파일 이름은 한국어 원문 파일 이름과 같게 둡니다(같은 slug).
+ * Obsidian 동기화가 건드리지 않도록 src/content/blog 밖에 둡니다.
+ */
+const blogEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/translations/en' }),
+  schema: z.object({
+    title: z.string().max(200),
+    description: z.string().max(500).default(''),
+    /** 번역할 때 기준으로 삼은 원문의 날짜 (updatedDate, 없으면 date). 원문이 이보다 새로우면 안내를 띄웁니다. */
+    translatedFrom: z.coerce.date(),
+  }),
+});
+
+export const collections = { blog, blogEn };

@@ -1,0 +1,22 @@
+---
+// 시리즈 이름을 한/영 두 벌로 그립니다. 영어 이름이 없으면 원래 이름 하나만 씁니다.
+import { seriesLabelEn } from '../lib/i18n';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const en = seriesLabelEn(name);
+---
+
+{
+  en !== name ? (
+    <>
+      <span class="i18n-ko">{name}</span>
+      <span class="i18n-en">{en}</span>
+    </>
+  ) : (
+    name
+  )
+}

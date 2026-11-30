@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
+export type PostEn = CollectionEntry<'blogEn'>;
 
 const isProd = import.meta.env.PROD;
 
@@ -176,4 +177,26 @@ export function seriesOf(post: Post, posts: Post[]): SeriesGroup | null {
   const list = posts.filter((item) => item.data.series?.trim() === name);
   if (list.length < 2) return null;
   return { name, posts: sortSeries(list) };
+}
+
+/* ── 영어판 ─────────────────────────────────────────────── */
+
+let translations: Promise<Map<string, PostEn>> | null = null;
+
+/** slug → 영어판. 빌드 한 번에 한 번만 읽습니다. */
+export function getTranslations(): Promise<Map<string, PostEn>> {
+  translations ??= getCollection('blogEn').then(
+    (list) => new Map(list.map((entry) => [entry.id.split('/').pop() || entry.id, entry]))
+  );
+  return translations;
+}
+
+export async function translationOf(post: Post): Promise<PostEn | undefined> {
+  return (await getTranslations()).get(postSlug(post));
+}
+
+/** 원문이 번역 이후에 고쳐졌는지 */
+export function isStale(post: Post, en: PostEn): boolean {
+  const source = post.data.updatedDate ?? post.data.date;
+  return source.getTime() > en.data.translatedFrom.getTime();
 }

@@ -56,7 +56,18 @@ npm run preview   # 빌드 결과 미리보기
 
 - 버튼은 `langchange` 이벤트를 보내고, `src/lib/i18n.ts` 의 `applyLang()` 이 `html[lang]` 과 aria-label 을 맞춥니다.
 - 카테고리 칩의 영문 표기는 `src/lib/i18n.ts` 의 `CATEGORY_LABELS_EN` 에서 고칩니다.
-- 글 본문은 번역하지 않습니다. frontmatter 의 `lang`(기본 `'ko'`)이 `ko` 인 글을 EN 모드에서 열면 본문 위에 *Korean original — English translation is not available yet.* 안내가 붙습니다.
+- 글의 영어판은 `src/content/translations/en/<원문과 같은 파일 이름>.md` 에 둡니다. 있으면 EN 모드에서 제목·설명·본문·목차가 영어로 바뀝니다. Obsidian 동기화는 이 폴더를 건드리지 않습니다.
+
+  ```yaml
+  ---
+  title: "English title"
+  description: "One to three sentences."
+  translatedFrom: 2026-11-28T11:22:09.729Z # 번역 기준이 된 원문의 updatedDate (없으면 date)
+  ---
+  ```
+
+- 원문의 `updatedDate` 가 `translatedFrom` 보다 새로우면 EN 모드에서 "원문이 번역 뒤에 바뀌었다"는 안내가 붙습니다. 원문을 고친 뒤에는 영어판도 고치고 `translatedFrom` 을 맞춰 주세요.
+- 영어판이 없는 글(`lang: 'ko'`)을 EN 모드에서 열면 본문 위에 *Korean original — English translation is not available yet.* 안내가 붙습니다.
 
 ## Cloudflare Pages 연결 (3단계)
 

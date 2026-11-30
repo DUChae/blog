@@ -1,6 +1,8 @@
 ---
 import { formatDateShort, postUrl, readingTime, type Post } from '../lib/posts';
 import { categoryLabelEn } from '../lib/i18n';
+import PostText from './PostText.astro';
+import SeriesName from './SeriesName.astro';
 
 interface Props {
   post: Post;
@@ -9,7 +11,7 @@ interface Props {
 }
 
 const { post, showExcerpt = true } = Astro.props;
-const { title, description, date, category, series } = post.data;
+const { description, date, category, series } = post.data;
 const minutes = readingTime(post.body ?? '');
 ---
 
@@ -32,12 +34,12 @@ const minutes = readingTime(post.body ?? '');
 
     <div class="min-w-0">
       <h2 class="max-w-[46rem] text-xl font-bold tracking-[-0.02em] text-fg">
-        <span class="link-draw">{title}</span>
+        <span class="link-draw"><PostText post={post} /></span>
       </h2>
 
       {
         showExcerpt && description && (
-          <p class="mt-2 line-clamp-2 max-w-[44rem] text-base text-muted">{description}</p>
+          <p class="mt-2 line-clamp-2 max-w-[44rem] text-base text-muted"><PostText post={post} field="description" /></p>
         )
       }
 
@@ -57,7 +59,7 @@ const minutes = readingTime(post.body ?? '');
           series && (
             <div>
               <dt><span class="i18n-ko">시리즈</span><span class="i18n-en">Series</span></dt>
-              <dd>{series}</dd>
+              <dd><SeriesName name={series} /></dd>
             </div>
           )
         }

@@ -50,3 +50,17 @@ export const CATEGORY_LABELS_EN: Record<string, string> = {
 export function categoryLabelEn(name: string): string {
   return CATEGORY_LABELS_EN[name] ?? name;
 }
+
+/** 시리즈 이름의 영문 표기. 영어 이름이 없는 시리즈는 원래 이름을 그대로 씁니다. */
+export const SERIES_LABELS_EN: Record<string, string> = {
+  '멀티 테넌트 구축기': 'Building a multi-tenant platform',
+  'AI 코드 생성 도구, 4월부터 지금까지': 'An AI code generation tool, April to now',
+  'AI 문서 생성기 구축기': 'Building an AI document generator',
+  '미디어 최적화 서비스 구축기': 'Building a media optimization service',
+  '공공 웹사이트 구축기': 'Building a public-sector website',
+  '블로그 만들기': 'Building this blog',
+};
+
+export function seriesLabelEn(name: string): string {
+  return SERIES_LABELS_EN[name] ?? name;
+}

@@ -2,6 +2,8 @@
 // 시리즈별로 글을 묶어 보여 주는 탭 페이지
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArchiveTabs from '../components/ArchiveTabs.astro';
+import PostText from '../components/PostText.astro';
+import SeriesName from '../components/SeriesName.astro';
 import { formatDateShort, getPosts, postUrl, seriesGroups } from '../lib/posts';
 
 const posts = await getPosts();
@@ -27,7 +29,7 @@ const span = (list: typeof posts) => {
           const rest = group.posts.slice(PREVIEW);
           return (
             <section aria-label={group.name}>
-              <h2 class="font-display text-4xl text-fg">{group.name}</h2>
+              <h2 class="font-display text-4xl text-fg"><SeriesName name={group.name} /></h2>
               <dl class="billing mt-4">
                 <div>
                   <dt><span class="i18n-ko">편수</span><span class="i18n-en">Posts</span></dt>
@@ -43,7 +45,7 @@ const span = (list: typeof posts) => {
                   <li>
                     <a href={postUrl(post)} class="group grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-line py-4 no-underline">
                       <span class="font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
-                      <span class="self-center text-lg font-semibold text-fg"><span class="link-draw">{post.data.title}</span></span>
+                      <span class="self-center text-lg font-semibold text-fg"><span class="link-draw"><PostText post={post} /></span></span>
                     </a>
                   </li>
                 ))}
@@ -62,7 +64,7 @@ const span = (list: typeof posts) => {
                       <li>
                         <a href={postUrl(post)} class="group grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-line py-4 no-underline">
                           <span class="font-display text-2xl text-subtle tabular-nums">{PREVIEW + index + 1}</span>
-                          <span class="self-center text-lg font-semibold text-fg"><span class="link-draw">{post.data.title}</span></span>
+                          <span class="self-center text-lg font-semibold text-fg"><span class="link-draw"><PostText post={post} /></span></span>
                         </a>
                       </li>
                     ))}

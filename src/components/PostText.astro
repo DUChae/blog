@@ -1,0 +1,24 @@
+---
+// 글 제목·설명을 한/영 두 벌로 그립니다. 영어판이 없으면 한국어만 씁니다.
+import { translationOf, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  field?: 'title' | 'description';
+}
+
+const { post, field = 'title' } = Astro.props;
+const ko = post.data[field];
+const en = (await translationOf(post))?.data[field];
+---
+
+{
+  en ? (
+    <>
+      <span class="i18n-ko">{ko}</span>
+      <span class="i18n-en" lang="en">{en}</span>
+    </>
+  ) : (
+    ko
+  )
+}
