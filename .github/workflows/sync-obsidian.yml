@@ -13,9 +13,9 @@ on:
         required: false
         default: 'false'
 
-  # 정기 실행이 필요하면 아래 두 줄의 주석을 풀어 주세요. (매일 07:00 KST)
-  # schedule:
-  #   - cron: '0 22 * * *'
+  # 매일 07:00 KST 에 자동으로 실행합니다.
+  schedule:
+    - cron: '0 22 * * *'
 
 permissions:
   contents: write
@@ -68,12 +68,12 @@ jobs:
           echo "바뀐 파일:"
           git diff --cached --name-only | sed 's/^/  /'
 
-          # 동기화가 만질 수 있는 경로는 아래 세 곳뿐입니다.
+          # 동기화가 만질 수 있는 경로는 아래 네 곳뿐입니다.
           # 그 밖의 파일이 바뀌었다면 중단합니다.
           bad=0
           while IFS= read -r file; do
             case "$file" in
-              src/content/blog/|public/images/vault/|.sync-manifest.json) ;;
+              src/content/blog/*|src/content/translations/en/*|public/images/vault/*|.sync-manifest.json) ;;
               *) echo "::error::허용되지 않은 변경: $file"; bad=1 ;;
             esac
           done < <(git diff --cached --name-only)
