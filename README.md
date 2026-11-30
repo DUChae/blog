@@ -15,6 +15,7 @@ Product Engineer DU의 기술 블로그입니다. **Astro** 정적 사이트이�
 | 표 | GitHub Flavored Markdown |
 | 다이어그램 | Mermaid (브라우저에서 렌더 · CDN ESM 을 그때만 로드 · 테마 전환 시 다시 그림) |
 | 테마 | 라이트/다크 수동 전환 + `prefers-color-scheme` 기본값, 첫 페인트 전 적용 |
+| 언어 | KO / EN 토글 (헤더 · 선택은 `localStorage['lang']`) — 빌드 때 두 언어를 함께 그려 두고 CSS 로 한쪽만 보여 줌 |
 | 피드·검색 | RSS(`/rss.xml`), Sitemap(`/sitemap-index.xml`), robots.txt |
 | SEO | canonical, Open Graph, Twitter Card, JSON-LD(BlogPosting) |
 
@@ -28,6 +29,34 @@ npm run dev       # http://localhost:4321
 npm run build     # dist/ 생성
 npm run preview   # 빌드 결과 미리보기
 ```
+
+## 언어 (KO / EN)
+
+헤더 오른쪽의 **KO / EN** 버튼으로 화면 문구를 바꿉니다. 새로고침이 없고 깜빡이지 않습니다.
+
+- `BaseLayout.astro` 의 인라인 스크립트가 첫 페인트 전에 `localStorage['lang']` 을 읽어 `html[data-lang]` 을 정합니다.
+- 번역은 **빌드할 때 두 언어를 같이** 그려 두고, `global.css` 의 규칙으로 한쪽만 보여 줍니다.
+
+  ```css
+  [data-lang='en'] .i18n-ko { display: none !important; }
+  [data-lang='ko'] .i18n-en { display: none !important; }
+  ```
+
+- 그래서 Astro 파일에서는 두 언어를 나란한 두 `<span>` 으로 적습니다.
+
+  ```astro
+  <span class="i18n-ko">최근 글</span><span class="i18n-en">Recent posts</span>
+  ```
+
+- `aria-label` 처럼 마크업을 넣을 수 없는 속성은 두 값을 함께 두고 JS 가 골라 넣습니다.
+
+  ```astro
+  <nav data-i18n-aria-ko="주 메뉴" data-i18n-aria-en="Main menu"></nav>
+  ```
+
+- 버튼은 `langchange` 이벤트를 보내고, `src/lib/i18n.ts` 의 `applyLang()` 이 `html[lang]` 과 aria-label 을 맞춥니다.
+- 카테고리 칩의 영문 표기는 `src/lib/i18n.ts` 의 `CATEGORY_LABELS_EN` 에서 고칩니다.
+- 글 본문은 번역하지 않습니다. frontmatter 의 `lang`(기본 `'ko'`)이 `ko` 인 글을 EN 모드에서 열면 본문 위에 *Korean original — English translation is not available yet.* 안내가 붙습니다.
 
 ## Cloudflare Pages 연결 (3단계)
 
@@ -99,6 +128,8 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 3. `npm ci && npm run build` 로 **빌드가 통과하는지 먼저 확인**합니다. 깨지는 글은 커밋하지 않습니다.
 4. 바뀐 파일이 `src/content/blog/`, `public/images/vault/`, `.sync-manifest.json` 안에 있는지 검사한 뒤 커밋·푸시합니다.
 
+동기화는 **바뀐 것만 씁니다.** 글은 완성된 결과 문자열을, 이미지는 바이트를 기존 파일과 비교해서 같으면 건너뜁니다. 추가·수정·삭제가 0건인 실행은 `.sync-manifest.json` 도 다시 쓰지 않으므로, 볼트를 다시 훑기만 한 실행에서는 커밋이 생기지 않습니다. 실행 로그 마지막 줄의 `추가 N · 수정 N · 유지 N · 삭제 N` 으로 무엇이 바뀌었는지 확인할 수 있습니다.
+
 매일 자동으로 돌리고 싶으면 `.github/workflows/sync-obsidian.yml` 의 `schedule` 주석을 풀면 됩니다(기본값 매일 07:00 KST).
 
 ### 안전장치
@@ -127,6 +158,7 @@ publish: true                    # ★ 공개는 이 한 줄로만 결정됩니�
 | `category` | | 주제 분류. 글을 두는 하위 폴더 이름이 되고, `/blog` 상단 칩으로 걸러 봅니다 (예: `프론트엔드`, `백엔드`, `CS·알고리즘`, `AI·도구`, `트러블슈팅·회고`) |
 | `series` | | 시리즈 이름. 같은 시리즈는 글 상단과 `/blog` 시리즈 묶음에 함께 나옵니다 |
 | `seriesOrder` | | 시리즈 안 순서(숫자, 작을수록 앞). 없으면 날짜 순 |
+| `lang` | | 본문 언어. `ko`(기본) / `en`. EN 모드에서 `ko` 글에는 번역이 없다는 안내가 붙습니다 |
 
 ```bash
 node scripts/sync-from-obsidian.mjs --vault-dir ~/Obsidian --dry-run   # 로컬 볼트로 미리보기
@@ -142,6 +174,7 @@ src/
   components/             # Header, Footer, BaseHead, PostListItem
   layouts/BaseLayout.astro
   lib/posts.ts            # 정렬·날짜·읽기 시간
+  lib/i18n.ts             # 언어 토글 도우미, aria-label, 카테고리 영문 표기
   pages/
     index.astro           # 홈
     blog/index.astro      # 글 목록

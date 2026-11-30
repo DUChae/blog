@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDate,
+  formatDateEn,
   getPosts,
   postSlug,
   postUrl,
@@ -11,6 +12,7 @@ import {
   tocItems,
   type Post,
 } from '../../lib/posts';
+import { categoryLabelEn } from '../../lib/i18n';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -33,7 +35,7 @@ interface Props {
 }
 
 const { post, newer, older, series } = Astro.props;
-const { title, description, date, updatedDate, tags, category } = post.data;
+const { title, description, date, updatedDate, tags, category, lang } = post.data;
 const { Content, headings } = await render(post);
 const toc = tocItems(headings);
 const minutes = readingTime(post.body ?? '');
@@ -50,7 +52,8 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
 >
   <div class="container-page pt-8">
     <a href="/blog/" class="link-quiet inline-flex items-center gap-1.5 text-[0.83rem] no-underline hover:text-fg">
-      <span aria-hidden="true">←</span> 글 목록
+      <span aria-hidden="true">←</span>
+      <span class="i18n-ko">글 목록</span><span class="i18n-en">All posts</span>
     </a>
   </div>
 
@@ -60,15 +63,29 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
     <article class="min-w-0">
       <header>
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.79rem] text-subtle">
-          <time datetime={date.toISOString()} class="font-mono text-[0.76rem] tabular-nums">{formatDate(date)}</time>
+          <time datetime={date.toISOString()} class="font-mono text-[0.76rem] tabular-nums">
+            <span class="i18n-ko">{formatDate(date)}</span><span class="i18n-en">{formatDateEn(date)}</span>
+          </time>
           <span aria-hidden="true">·</span>
-          <span>{minutes}분 읽기</span>
-          {category && <span class="badge-category">{category}</span>}
+          <span>
+            <span class="i18n-ko">{minutes}분 읽기</span><span class="i18n-en">{minutes} min read</span>
+          </span>
+          {
+            category && (
+              <span class="badge-category">
+                <span class="i18n-ko">{category}</span>
+                <span class="i18n-en">{categoryLabelEn(category)}</span>
+              </span>
+            )
+          }
           {
             post.data.source === 'obsidian' && (
               <>
                 <span aria-hidden="true">·</span>
-                <span class="font-mono text-[0.72rem]">Obsidian 동기화</span>
+                <span class="font-mono text-[0.72rem]">
+                  <span class="i18n-ko">Obsidian 동기화</span>
+                  <span class="i18n-en">Synced from Obsidian</span>
+                </span>
               </>
             )
           }
@@ -104,7 +121,10 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
             class="mt-7 rounded-xl border border-line bg-surface p-4 sm:p-5"
           >
             <p class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">
-              <span id="series-box-heading">이 시리즈의 다른 글</span>
+              <span id="series-box-heading">
+                <span class="i18n-ko">이 시리즈의 다른 글</span>
+                <span class="i18n-en">More in this series</span>
+              </span>
               <span class="normal-case tracking-normal">
                 {series.name} · {seriesIndex + 1}/{series.posts.length}
               </span>
@@ -136,7 +156,8 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
               <span class="transition-transform group-open:rotate-90" aria-hidden="true">
                 ›
               </span>
-              목차 <span class="normal-case tracking-normal">· {toc.length}</span>
+              <span class="i18n-ko">목차</span><span class="i18n-en">On this page</span>
+              <span class="normal-case tracking-normal">· {toc.length}</span>
             </summary>
             <ol class="mt-2.5 space-y-0.5">
               {toc.map((item) => (
@@ -156,6 +177,12 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
         )
       }
 
+      {
+        lang === 'ko' && (
+          <p class="post-lang-note i18n-en">Korean original — English translation is not available yet.</p>
+        )
+      }
+
       <div class="prose mt-9">
         <Content />
       </div>
@@ -163,20 +190,30 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
       {
         updatedDate && (
           <p class="mt-10 text-[0.78rem] text-subtle">
-            마지막 수정: <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+            <span class="i18n-ko">마지막 수정: </span><span class="i18n-en">Last updated: </span>
+            <time datetime={updatedDate.toISOString()}>
+              <span class="i18n-ko">{formatDate(updatedDate)}</span><span class="i18n-en">{formatDateEn(updatedDate)}</span>
+            </time>
           </p>
         )
       }
 
       {
         (newer || older) && (
-          <nav aria-label="이전·다음 글" class="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+          <nav
+            aria-label="이전·다음 글"
+            data-i18n-aria-ko="이전·다음 글"
+            data-i18n-aria-en="Previous and next posts"
+            class="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2"
+          >
             {newer ? (
               <a
                 href={postUrl(newer)}
                 class="group rounded-xl border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong hover:bg-surface-2"
               >
-                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">다음 글</span>
+                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">
+                  <span class="i18n-ko">다음 글</span><span class="i18n-en">Next post</span>
+                </span>
                 <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
                   {newer.data.title}
                 </span>
@@ -189,7 +226,9 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
                 href={postUrl(older)}
                 class="group rounded-xl border border-line bg-surface p-4 text-right no-underline transition-colors hover:border-line-strong hover:bg-surface-2"
               >
-                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">이전 글</span>
+                <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">
+                  <span class="i18n-ko">이전 글</span><span class="i18n-en">Previous post</span>
+                </span>
                 <span class="mt-1.5 block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">
                   {older.data.title}
                 </span>
@@ -203,9 +242,14 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
     {
       toc.length >= 3 && (
         <aside class="hidden lg:block">
-          <nav aria-label="목차" class="sticky top-24">
+          <nav
+            aria-label="목차"
+            data-i18n-aria-ko="목차"
+            data-i18n-aria-en="On this page"
+            class="sticky top-24"
+          >
             <p class="border-b border-line pb-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-subtle">
-              목차
+              <span class="i18n-ko">목차</span><span class="i18n-en">On this page</span>
             </p>
             <ul class="mt-2.5 space-y-0.5">
               {toc.map((item) => (

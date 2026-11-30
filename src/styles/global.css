@@ -148,6 +148,80 @@
   border-color: var(--line);
 }
 
+/* ── 언어 (KO / EN) ─────────────────────────────────────
+ * html[data-lang] 만 바꾸면 정적 HTML 이 그대로 한/영으로 갈립니다.
+ * 첫 페인트 전에 BaseLayout 의 인라인 스크립트가 값을 정하므로 깜빡이지 않습니다.
+ */
+[data-lang='en'] .i18n-ko,
+[data-lang='ko'] .i18n-en {
+  display: none !important;
+}
+
+/* 헤더의 KO / EN 토글. 지금 언어를 굵게 표시합니다. */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  height: 2rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg-subtle);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.lang-toggle:hover {
+  background: var(--surface-2);
+  color: var(--fg-muted);
+}
+
+.lang-toggle__sep {
+  opacity: 0.45;
+}
+
+.lang-toggle__opt {
+  transition: color 0.15s ease;
+}
+
+[data-lang='ko'] .lang-toggle__opt[data-lang-opt='ko'],
+[data-lang='en'] .lang-toggle__opt[data-lang-opt='en'] {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* EN 모드에서 한국어 원문 글을 열었을 때의 안내 */
+.post-lang-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--fg-subtle);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.post-lang-note::before {
+  content: 'KO';
+  flex: none;
+  padding: 0.06rem 0.34rem;
+  border-radius: 0.3rem;
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
 /* 상단 라벨 (역할·섹션 이름) */
 .eyebrow {
   font-family: var(--font-mono);

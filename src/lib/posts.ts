@@ -54,6 +54,18 @@ export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }
 
+/** EN 모드에서 쓰는 같은 날짜의 영문 표기 (Nov 29, 2026). */
+const dateFormatterEn = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'Asia/Seoul',
+});
+
+export function formatDateEn(date: Date): string {
+  return dateFormatterEn.format(date);
+}
+
 /** 목록 왼쪽 레일에 쓰는 짧은 날짜 (2026.11.27). */
 const shortFormatter = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',

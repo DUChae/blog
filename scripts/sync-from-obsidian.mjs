@@ -13,6 +13,9 @@
  *     경로가 이 밖으로 벗어나면 즉시 중단한다.
  *  4. 지우는 것은 이전에 이 스크립트가 만든 파일(manifest 기록 + source: obsidian)뿐이다.
  *     손으로 쓴 글은 절대 건드리지 않는다.
+ *  5. 내용이 같은 파일은 다시 쓰지 않는다. 글은 완성된 문자열을, 이미지는 바이트를 비교한다.
+ *     바뀐 것이 0건이면 .sync-manifest.json(syncedAt)도 다시 쓰지 않는다.
+ *     그래야 볼트를 다시 훑기만 한 실행에서 Git diff 가 생기지 않는다.
  *
  * 사용법
  *   OBSIDIAN_TOKEN=ghp_xxx node scripts/sync-from-obsidian.mjs
@@ -115,6 +118,31 @@ function slugify(name) {
 
 function shortHash(input) {
   return createHash('sha1').update(String(input)).digest('hex').slice(0, 8);
+}
+
+/** 파일이 없으면 null. 읽기 실패도 null 로 보고 '없는 파일' 처럼 다룹니다. */
+async function readTextIfExists(absPath) {
+  try {
+    return await fsp.readFile(absPath, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** 두 파일의 바이트가 완전히 같은지. 없거나 크기가 다르면 false. */
+async function sameBytes(source, target) {
+  try {
+    const [sourceStat, targetStat] = await Promise.all([fsp.stat(source), fsp.stat(target)]);
+    if (!targetStat.isFile() || sourceStat.size !== targetStat.size) return false;
+    const [sourceData, targetData] = await Promise.all([fsp.readFile(source), fsp.readFile(target)]);
+    return sourceData.equals(targetData);
+  } catch {
+    return false;
+  }
+}
+
+function sameList(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
 /**
@@ -576,6 +604,8 @@ async function main() {
     }
 
     // 이미지 복사기
+    // 파일 이름은 볼트 안에서의 상대 경로로 만듭니다. 절대 경로를 쓰면
+    // Actions 처럼 매번 다른 임시 폴더에 볼트를 내려받을 때 이름이 계속 바뀝니다.
     const copiedImages = [];
     const imageNameCache = new Map();
     const resolveAttachment = (name) => {
@@ -583,7 +613,8 @@ async function main() {
       if (!source) return null;
       const ext = path.extname(source).toLowerCase();
       const base = slugify(path.basename(source, path.extname(source))).slice(0, 60);
-      const fileName = `${base}-${shortHash(source)}${ext}`;
+      const relSource = path.relative(vaultDir, source).split(path.sep).join('/');
+      const fileName = `${base}-${shortHash(relSource)}${ext}`;
       const publicUrl = `/images/vault/${fileName}`;
       if (!imageNameCache.has(fileName)) {
         imageNameCache.set(fileName, true);
@@ -592,10 +623,11 @@ async function main() {
       return publicUrl;
     };
 
-    // 3차: 변환 + 쓰기
+    // 3차: 변환 + 쓰기 (내용이 같은 파일은 건드리지 않습니다)
     const manifest = await readManifest();
     const written = [];
     const secretHits = [];
+    const postStats = { added: 0, updated: 0, unchanged: 0 };
 
     for (const entry of entries) {
       const convert = makeConverter({
@@ -656,24 +688,38 @@ async function main() {
       }
 
       written.push(targetRel);
-      if (!DRY_RUN) {
+
+      // 기존 파일과 글자 하나까지 같으면 디스크를 건드리지 않습니다.
+      const current = await readTextIfExists(targetAbs);
+      const state = current === null ? 'added' : current === output ? 'unchanged' : 'updated';
+      postStats[state] += 1;
+
+      if (state !== 'unchanged' && !DRY_RUN) {
         await fsp.mkdir(path.dirname(targetAbs), { recursive: true });
         await fsp.writeFile(targetAbs, output, 'utf8');
       }
-      log(`   ✓ ${folder}/${entry.slug}  ← ${VAULT_SCOPE}/${entry.relInScope}`);
+      if (state !== 'unchanged') {
+        log(`   ${state === 'added' ? '+' : '~'} ${folder}/${entry.slug}  ← ${VAULT_SCOPE}/${entry.relInScope}`);
+      }
     }
 
-    // 5) 이미지 복사
+    // 5) 이미지 복사 (바이트가 같은 파일은 건너뜁니다)
     if (!DRY_RUN && copiedImages.length > 0) {
       await fsp.mkdir(IMAGE_DIR, { recursive: true });
     }
+    const imageStats = { added: 0, updated: 0, unchanged: 0 };
     for (const image of copiedImages) {
       const targetAbs = path.join(IMAGE_DIR, image.fileName);
       if (!targetAbs.startsWith(IMAGE_DIR + path.sep)) {
         throw new Error(`허용되지 않은 경로: ${targetAbs}`);
       }
-      if (!DRY_RUN) await fsp.copyFile(image.source, targetAbs);
-      log(`   · 이미지 ${image.fileName}`);
+
+      const same = await sameBytes(image.source, targetAbs);
+      const state = same ? 'unchanged' : fs.existsSync(targetAbs) ? 'updated' : 'added';
+      imageStats[state] += 1;
+
+      if (!same && !DRY_RUN) await fsp.copyFile(image.source, targetAbs);
+      if (!same) log(`   ${state === 'added' ? '+' : '~'} 이미지 ${image.fileName}`);
     }
 
     // 6) 이전에 동기화한 파일 정리 (스크립트가 만든 것만)
@@ -716,21 +762,39 @@ async function main() {
       }
     }
 
-    // 7) manifest 저장
+    // 7) manifest 저장 — 바뀐 것이 없으면 syncedAt 만 바꾸려고 다시 쓰지 않습니다.
     const nextManifest = {
       note: 'scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.',
       syncedAt: new Date().toISOString(),
       posts: written,
       images: copiedImages.map((image) => image.fileName),
     };
-    if (!DRY_RUN) {
+
+    const added = postStats.added + imageStats.added;
+    const updated = postStats.updated + imageStats.updated;
+    const unchanged = postStats.unchanged + imageStats.unchanged;
+    const removedCount = removed.length;
+    const hasChange = added + updated + removedCount > 0;
+    const manifestStale =
+      !manifest.exists || !sameList(manifest.posts, nextManifest.posts) || !sameList(manifest.images, nextManifest.images);
+
+    let manifestWritten = false;
+    if (!DRY_RUN && (hasChange || manifestStale)) {
       await fsp.writeFile(MANIFEST_PATH, `${JSON.stringify(nextManifest, null, 2)}\n`, 'utf8');
+      manifestWritten = true;
     }
 
     log('────────────────────────────────────────────────────');
-    log(
-      `${DRY_RUN ? '[dry-run] ' : ''}완료: 글 ${written.length}개 · 이미지 ${copiedImages.length}개 · 정리 ${removed.length}개`
-    );
+    log(`${DRY_RUN ? '[dry-run] ' : ''}추가 ${added} · 수정 ${updated} · 유지 ${unchanged} · 삭제 ${removedCount}`);
+    log(`  · 글   추가 ${postStats.added} · 수정 ${postStats.updated} · 유지 ${postStats.unchanged}`);
+    log(`  · 이미지 추가 ${imageStats.added} · 수정 ${imageStats.updated} · 유지 ${imageStats.unchanged}`);
+    if (!hasChange) {
+      log(
+        manifestWritten
+          ? '· 바뀐 내용이 없어 .sync-manifest.json 만 새로 만들었습니다.'
+          : '· 바뀐 내용이 없어 .sync-manifest.json 도 다시 쓰지 않았습니다.'
+      );
+    }
     if (written.length === 0) {
       log(`공개할 글이 없습니다. 옵시디언 노트 frontmatter 에 \`${FLAG_KEY}: true\` 를 넣었는지 확인하세요.`);
     }
@@ -760,11 +824,12 @@ async function readManifest() {
   try {
     const parsed = JSON.parse(await fsp.readFile(MANIFEST_PATH, 'utf8'));
     return {
+      exists: true,
       posts: Array.isArray(parsed.posts) ? parsed.posts : [],
       images: Array.isArray(parsed.images) ? parsed.images : [],
     };
   } catch {
-    return { posts: [], images: [] };
+    return { exists: false, posts: [], images: [] };
   }
 }
 

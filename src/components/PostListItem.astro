@@ -1,5 +1,6 @@
 ---
 import { formatDateShort, postUrl, readingTime, type Post } from '../lib/posts';
+import { categoryLabelEn } from '../lib/i18n';
 
 interface Props {
   post: Post;
@@ -22,6 +23,8 @@ const minutes = readingTime(post.body ?? '');
     href={postUrl(post)}
     class="grid gap-y-1.5 py-6 no-underline sm:grid-cols-[9.5rem_minmax(0,1fr)_1.5rem] sm:gap-x-8 sm:py-7"
     aria-label={`${title} 글 읽기`}
+    data-i18n-aria-ko={`${title} 글 읽기`}
+    data-i18n-aria-en={`Read ${title}`}
   >
     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-col sm:items-start sm:gap-y-1.5 sm:pt-[0.2rem]">
       <time
@@ -31,8 +34,17 @@ const minutes = readingTime(post.body ?? '');
         {formatDateShort(date)}
       </time>
       <span class="text-[0.72rem] text-subtle sm:hidden" aria-hidden="true">·</span>
-      <span class="shrink-0 text-[0.74rem] text-subtle">{minutes}분</span>
-      {category && <span class="badge-category mt-0.5">{category}</span>}
+      <span class="shrink-0 text-[0.74rem] text-subtle">
+        <span class="i18n-ko">{minutes}분</span><span class="i18n-en">{minutes} min</span>
+      </span>
+      {
+        category && (
+          <span class="badge-category mt-0.5">
+            <span class="i18n-ko">{category}</span>
+            <span class="i18n-en">{categoryLabelEn(category)}</span>
+          </span>
+        )
+      }
     </div>
 
     <div class="min-w-0">
@@ -54,7 +66,8 @@ const minutes = readingTime(post.body ?? '');
         {
           series && (
             <li class="badge-series">
-              시리즈 · {series}
+              <span class="i18n-ko">시리즈 · {series}</span>
+              <span class="i18n-en">Series · {series}</span>
             </li>
           )
         }

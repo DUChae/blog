@@ -25,6 +25,11 @@ const blog = defineCollection({
     series: z.string().optional(),
     /** 시리즈 안에서의 순서 (작을수록 먼저) */
     seriesOrder: z.number().optional(),
+    /**
+     * 글 본문의 언어. 지금은 한국어 원문만 있어서 기본값이 'ko' 입니다.
+     * EN 모드에서 'ko' 글을 열면 본문 위에 번역이 없다는 안내를 보여 줍니다.
+     */
+    lang: z.enum(['ko', 'en']).default('ko'),
   }),
 });
 

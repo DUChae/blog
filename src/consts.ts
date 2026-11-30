@@ -14,6 +14,8 @@ export const SITE = {
   role: 'Product Engineer',
   /** 홈 히어로에서 한 줄로 보여 주는 일의 범위 */
   tagline: '웹 UI와 백엔드, AI 에이전트를 엮어 제품을 끝까지 만듭니다.',
+  /** 같은 문장의 영문판 (EN 모드에서 보입니다) */
+  taglineEn: 'I build products end to end, weaving web UI, backend, and AI agents together.',
   github: 'https://github.com/DUChae',
   /** 공개해도 되는 메일이 생기면 채워 주세요. 빈 값이면 화면에 나오지 않습니다. */
   email: '',
@@ -24,7 +26,7 @@ export const SITE = {
 };
 
 export const NAV = [
-  { href: '/', label: '홈' },
-  { href: '/blog/', label: '글' },
-  { href: '/about/', label: '소개' },
+  { href: '/', label: '홈', labelEn: 'Home' },
+  { href: '/blog/', label: '글', labelEn: 'Posts' },
+  { href: '/about/', label: '소개', labelEn: 'About' },
 ];

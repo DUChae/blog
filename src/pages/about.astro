@@ -21,31 +21,53 @@ const links = [{ label: 'GitHub', href: SITE.github }];
   <div class="container-page pt-12 sm:pt-16">
     <p class="eyebrow">{SITE.role}</p>
     <h1 class="mt-2 text-[2.4rem] font-bold tracking-[-0.045em] text-fg sm:text-[3rem]">DU</h1>
-    <p class="mt-3 max-w-[38rem] text-[1.02rem] leading-[1.75] text-muted">{SITE.tagline}</p>
+    <p class="mt-3 max-w-[38rem] text-[1.02rem] leading-[1.75] text-muted">
+      <span class="i18n-ko">{SITE.tagline}</span>
+      <span class="i18n-en">{SITE.taglineEn}</span>
+    </p>
   </div>
 
   <div class="container-page mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-16">
     <div>
       <div class="prose">
-        <p>
+        <p class="i18n-ko">
           웹 화면을 만드는 일에서 시작했습니다. 지금은 화면과 API, 배포와 운영을 따로 떼지 않고
           제품 하나로 붙잡습니다. 기획이 화면이 되고, 화면이 데이터를 만나고, 그 결과가 실제로
           배포되어 쓰이는 순간까지가 제 일입니다.
         </p>
-        <p>
+        <p class="i18n-ko">
           요즘은 AI 에이전트를 개발 흐름에 붙입니다. 코드 생성과 리뷰, 문서, 배포 자동화까지 직접
           써 보고 남는 것만 남깁니다. 도구가 바뀌면 일하는 방식도 바뀌기 때문입니다.
         </p>
-        <p>
+        <p class="i18n-ko">
           만든 것은 문서로 남깁니다. 프로젝트마다 README, 포트폴리오용, 이력서용 기록을 따로
           정리하고, 잘 되지 않은 부분도 함께 적습니다. 이 블로그도 같은 이유로 시작했습니다.
+        </p>
+
+        <p class="i18n-en">
+          I started by building web screens. Now I take a product as one piece instead of splitting
+          the screen, the API, and the deploy apart. My work runs from an idea becoming a screen, the
+          screen meeting data, to the result actually shipping and being used.
+        </p>
+        <p class="i18n-en">
+          These days I attach AI agents to the way I develop. I try them myself on code generation,
+          review, documentation, and deploy automation, and keep only what stays useful. When the
+          tools change, the way we work changes with them.
+        </p>
+        <p class="i18n-en">
+          I write down what I build. For each project I keep separate records for the README, the
+          portfolio, and the resume, and I write down what did not go well alongside the rest. This
+          blog started for the same reason.
         </p>
       </div>
 
       <div class="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-7">
-        <h2 class="text-[1rem] font-semibold text-fg">연락</h2>
+        <h2 class="text-[1rem] font-semibold text-fg">
+          <span class="i18n-ko">연락</span><span class="i18n-en">Contact</span>
+        </h2>
         <p class="mt-2 text-[0.92rem] leading-relaxed text-muted">
-          이야기가 있으면 GitHub 로 연락 주세요.
+          <span class="i18n-ko">이야기가 있으면 GitHub 로 연락 주세요.</span>
+          <span class="i18n-en">If you would like to talk, reach me on GitHub.</span>
         </p>
         <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[0.88rem]">
           {
@@ -72,7 +94,7 @@ const links = [{ label: 'GitHub', href: SITE.github }];
         id="stack-heading"
         class="border-b border-line pb-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-subtle"
       >
-        다루는 것
+        <span class="i18n-ko">다루는 것</span><span class="i18n-en">What I use</span>
       </h2>
       <dl class="mt-1">
         {
