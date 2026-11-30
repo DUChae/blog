@@ -1,131 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostListItem from '../components/PostListItem.astro';
-import CategoryFilter from '../components/CategoryFilter.astro';
 import HeroVisual from '../components/HeroVisual.astro';
-import { SITE } from '../consts';
-import { getPosts } from '../lib/posts';
+import { getPosts, readingTime, seriesGroups } from '../lib/posts';
 
 const posts = await getPosts();
-const latest = posts.slice(0, 5);
+const latest = posts.slice(0, 6);
 const since = posts.length > 0 ? posts[posts.length - 1].data.date.getFullYear() : new Date().getFullYear();
+const seriesCount = seriesGroups(posts).length;
+const thisYear = new Date().getFullYear();
+const yearCount = posts.filter((post) => post.data.date.getFullYear() === thisYear).length;
+const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? ''), 0);
 ---
 
 <BaseLayout type="website">
-  <section class="grid-glow">
-    <div class="container-page hero-inner">
-      <div>
-        <p class="rise eyebrow">{SITE.role}</p>
+  <HeroVisual
+    postCount={posts.length}
+    seriesCount={seriesCount}
+    since={since}
+    latestDate={posts[0]?.data.date}
+    yearCount={yearCount}
+    totalMinutes={totalMinutes}
+  />
 
-        <h1 class="rise hero-title" style="animation-delay: 40ms">
-          <span class="i18n-ko">안녕하세요,<br /><em>DU</em>입니다.</span>
-          <span class="i18n-en">Hi, I'm <em>DU</em>.</span>
-        </h1>
-
-        <p
-          class="rise mt-5 max-w-[32rem] text-[1.02rem] leading-[1.78] text-muted sm:text-[1.085rem]"
-          style="animation-delay: 80ms"
-        >
-          <span class="i18n-ko">
-            화면부터 API, 배포까지 한 흐름으로 붙잡습니다. 웹 UI와 백엔드, AI 에이전트를 엮어 제품을
-            끝까지 만드는 과정을 여기에 적습니다.
-          </span>
-          <span class="i18n-en">
-            I follow a product from the screen through the API to the deploy. Here I write down what
-            it takes to build one end to end, weaving web UI, backend, and AI agents together.
-          </span>
-        </p>
-
-        <div class="rise mt-8 flex flex-wrap items-center gap-2.5" style="animation-delay: 110ms">
-          <a
-            href="/blog/"
-            class="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-[0.875rem] font-semibold text-bg no-underline transition-transform hover:-translate-y-0.5"
-          >
-            <span class="i18n-ko">글 보기</span><span class="i18n-en">Read posts</span>
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4"></path>
-            </svg>
-          </a>
-          <a
-            href={SITE.github}
-            target="_blank"
-            rel="me noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-[0.875rem] font-medium text-fg no-underline transition-colors hover:border-line-strong hover:bg-surface-2"
-          >
-            GitHub
-            <span aria-hidden="true" class="text-subtle">↗</span>
-          </a>
-          <a
-            href="/about/"
-            class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.875rem] font-medium text-muted no-underline transition-colors hover:text-fg"
-          >
-            <span class="i18n-ko">소개</span><span class="i18n-en">About</span>
-          </a>
-        </div>
-      </div>
-
-      <HeroVisual postCount={posts.length} since={since} />
-    </div>
-  </section>
-
-  <section aria-labelledby="recent-posts" class="container-page">
-    <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-      <h2 id="recent-posts" class="text-[1rem] font-semibold tracking-tight text-fg">
-        <span class="i18n-ko">최근 글</span><span class="i18n-en">Recent posts</span>
+  <section aria-labelledby="recent-posts" class="container-page pt-16">
+    <div class="flex items-end justify-between gap-4 border-b-2 border-line-strong pb-3">
+      <h2 id="recent-posts" class="font-display text-4xl text-fg">
+        <span class="i18n-ko">최근 기록</span><span class="i18n-en">Latest posts</span>
       </h2>
-      <a href="/blog/" class="link-quiet text-[0.82rem] no-underline hover:underline">
-        <span class="i18n-ko">전체 글 {posts.length}편 →</span>
-        <span class="i18n-en">All {posts.length} posts →</span>
+      <a href="/blog/" class="group text-sm font-semibold text-fg no-underline">
+        <span class="link-draw">
+          <span class="i18n-ko">전체 {posts.length}편 보기</span>
+          <span class="i18n-en">See all {posts.length}</span>
+        </span>
       </a>
     </div>
 
     {
-      latest.length > 0 && posts.some((post) => post.data.category) && (
-        <div class="mt-4">
-          <CategoryFilter posts={posts} mode="link" />
-        </div>
-      )
-    }
-
-    {
       latest.length > 0 ? (
-        <div class="mt-2">
-          {latest.map((post) => (
-            <PostListItem post={post} />
-          ))}
-        </div>
+        latest.map((post) => <PostListItem post={post} />)
       ) : (
-        <p class="py-12 text-center text-sm text-muted">
+        <p class="py-12 text-center text-base text-muted">
           <span class="i18n-ko">아직 발행된 글이 없습니다.</span>
           <span class="i18n-en">No posts published yet.</span>
         </p>
       )
     }
-  </section>
-
-  <section class="container-page mt-16">
-    <div
-      class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
-    >
-      <div>
-        <p class="eyebrow">About</p>
-        <p class="mt-2 max-w-[38rem] text-[0.95rem] leading-relaxed text-muted">
-          <span class="i18n-ko">
-            만든 것을 문서로 남깁니다. 이 블로그는 Obsidian 노트 중 공개로 표시한 글만 Astro
-            사이트로 옮겨 발행합니다.
-          </span>
-          <span class="i18n-en">
-            I write down what I build. This blog publishes only the notes I marked as public in
-            Obsidian, moving them from the vault to an Astro site.
-          </span>
-        </p>
-      </div>
-      <a
-        href="/about/"
-        class="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-line px-4 py-2 text-[0.85rem] font-medium text-fg no-underline transition-colors hover:border-line-strong hover:bg-surface-2 sm:self-auto"
-      >
-        <span class="i18n-ko">소개 더 보기 →</span><span class="i18n-en">More about me →</span>
-      </a>
-    </div>
   </section>
 </BaseLayout>

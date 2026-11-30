@@ -66,8 +66,13 @@ const jsonLd = isArticle
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS`} href="/rss.xml" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#ece5d3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
+
+<!-- 포스터 제목 서체 (Black Han Sans, OFL). Google Fonts 가 글자 범위별로 잘라 필요한 조각만 받습니다. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
 
 <!-- Open Graph -->
 <meta property="og:type" content={isArticle ? 'article' : 'website'} />

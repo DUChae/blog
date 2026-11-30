@@ -1,134 +1,130 @@
 ---
 /**
- * 홈 히어로의 인터랙티브 코드 카드.
- * - 마우스가 가까이 오면 카드가 살짝 기울고, 커서 자리에 빛이 번집니다.
- * - 아래 프롬프트 줄은 명령을 한 글자씩 타이핑합니다.
- * - 색은 전부 CSS 변수(--accent, --surface …)라서 테마를 바꾸면 그대로 따라갑니다.
- * - prefers-reduced-motion 이면 기울기·타이핑·글로우 애니메이션을 모두 끕니다.
+ * 홈 히어로: 누아르 영화 포스터 한 장.
+ * - "DU" 와 "Product Engineer" 가 글자 뒤 바닥에 그림자를 눕히고, 커서가 조명이 되어 그림자 방향과 길이를 바꿉니다.
+ * - 첫 방문 때 한 번 조명이 넘어오며 그림자가 자리를 잡습니다(global.css 의 cast-swing).
+ * - prefers-reduced-motion 이거나 터치 입력이면 그림자는 제자리에 둡니다.
  */
+import { SITE } from '../consts';
+import { formatDateShort } from '../lib/posts';
+
 interface Props {
-  /** 발행된 글 수 (카드 하단 표시) */
   postCount: number;
+  seriesCount: number;
   /** 가장 오래된 글의 연도 */
   since: number;
+  /** 가장 최근 글의 발행일 (글이 없으면 없음) */
+  latestDate?: Date;
+  /** 올해 발행한 글 수 */
+  yearCount: number;
+  /** 모든 글의 읽는 시간 합계(분) */
+  totalMinutes: number;
 }
 
-const { postCount, since } = Astro.props;
+const { postCount, seriesCount, since, latestDate, yearCount, totalMinutes } = Astro.props;
+const totalHours = Math.round(totalMinutes / 60);
 const thisYear = new Date().getFullYear();
-const sinceLabel = since === thisYear ? `${since}` : `${since}–${thisYear}`;
+const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 ---
 
-<div class="rise" style="animation-delay: 120ms">
-  <div class="hero-visual" data-hero-visual aria-hidden="true">
-    <div class="code-card" data-hero-card>
-      <div class="code-card__chrome">
-        <span class="code-card__dot"></span>
-        <span class="code-card__dot"></span>
-        <span class="code-card__dot"></span>
-        <span class="code-card__file">profile.ts</span>
-        <span class="code-card__live">live</span>
-      </div>
+<section class="hero-poster overflow-hidden border-b-2 border-line-strong" data-hero>
+  <div class="container-page grid min-h-[calc(100svh-6.5rem)] content-end gap-y-8 pb-12 pt-16 sm:min-h-[calc(100svh-3.5rem)] lg:grid-cols-12 lg:gap-x-8">
+    <h1 class="hero-title lg:col-span-12">
+      <span class="sr-only">{SITE.author}, {SITE.role}</span>
+      <span class="cast hero-du text-fg" data-cast="DU" aria-hidden="true">DU</span>
+      <span class="hero-role text-fg" aria-hidden="true">
+        <span class="cast block" data-cast="Product">Product</span>
+        <span class="cast block" data-cast="Engineer">Engineer</span>
+      </span>
+    </h1>
 
-      <pre class="code-card__code"><code><span class="code-line" style="--i:0"><span class="tok-key">type</span> Engineer <span class="tok-punc">= {</span></span><span class="code-line" style="--i:1">  name<span class="tok-punc">:</span> <span class="tok-str">'DU'</span></span><span class="code-line" style="--i:2">  role<span class="tok-punc">:</span> <span class="tok-str">'Product Engineer'</span></span><span class="code-line" style="--i:3">  edge<span class="tok-punc">:</span> [<span class="tok-str">'web'</span><span class="tok-punc">,</span> <span class="tok-str">'api'</span><span class="tok-punc">,</span> <span class="tok-str">'agents'</span>]</span><span class="code-line" style="--i:4">  shipping<span class="tok-punc">:</span> <span class="tok-num">true</span></span><span class="code-line" style="--i:5"><span class="tok-punc">}</span> <span class="tok-key">satisfies</span> Profile</span></code></pre>
-
-      <div class="code-card__prompt">
-        <span class="code-card__prompt-mark">❯</span>
-        <span class="code-card__typed" data-hero-typed></span>
-        <span class="caret"></span>
-      </div>
-
-      <div class="code-card__foot">
-        <span><strong>{postCount}</strong> posts</span>
-        <span aria-hidden="true">·</span>
-        <span>{sinceLabel}</span>
-        <span aria-hidden="true">·</span>
-        <span>astro + obsidian</span>
+    <div class="hero-enter flex flex-col gap-6 lg:col-span-7">
+      <p class="text-2xl font-bold tracking-[-0.02em] text-fg">
+        <span class="i18n-ko">화면부터 API, 배포까지 한 흐름으로 붙잡습니다.</span>
+        <span class="i18n-en">From the screen through the API to the deploy, in one pass.</span>
+      </p>
+      <p class="text-lg text-muted">
+        <span class="i18n-ko">
+          웹 UI와 백엔드, AI 에이전트로 제품을 끝까지 만든 기록입니다. 잘 안 된 일도 같이 적습니다.
+        </span>
+        <span class="i18n-en">
+          Build logs from shipping products end to end with web UI, backend, and AI agents, including
+          what went wrong.
+        </span>
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/blog/" class="btn btn--ink">
+          <span class="i18n-ko">글 읽기</span><span class="i18n-en">Read the posts</span>
+        </a>
+        <a href="/series/" class="btn btn--line">
+          <span class="i18n-ko">시리즈 보기</span><span class="i18n-en">Browse the series</span>
+        </a>
       </div>
     </div>
+
+    <dl class="billing hero-enter lg:col-span-12">
+      <div>
+        <dt><span class="i18n-ko">기록</span><span class="i18n-en">Posts</span></dt>
+        <dd><span class="i18n-ko">{postCount}편</span><span class="i18n-en">{postCount}</span></dd>
+      </div>
+      <div>
+        <dt><span class="i18n-ko">시리즈</span><span class="i18n-en">Series</span></dt>
+        <dd><span class="i18n-ko">{seriesCount}개</span><span class="i18n-en">{seriesCount}</span></dd>
+      </div>
+      <div>
+        <dt><span class="i18n-ko">기간</span><span class="i18n-en">Years</span></dt>
+        <dd>{years}</dd>
+      </div>
+      <div>
+        <dt><span class="i18n-ko">올해 기록</span><span class="i18n-en">This year</span></dt>
+        <dd><span class="i18n-ko">{yearCount}편</span><span class="i18n-en">{yearCount}</span></dd>
+      </div>
+      <div>
+        <dt><span class="i18n-ko">총 분량</span><span class="i18n-en">Total read</span></dt>
+        <dd><span class="i18n-ko">약 {totalHours}시간</span><span class="i18n-en">~{totalHours} h</span></dd>
+      </div>
+      {
+        latestDate && (
+          <div>
+            <dt><span class="i18n-ko">최근 업데이트</span><span class="i18n-en">Last updated</span></dt>
+            <dd>
+              <time datetime={latestDate.toISOString()}>{formatDateShort(latestDate)}</time>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
   </div>
-</div>
+</section>
 
 <script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ── 1. 커서를 따라 기울고 빛나는 카드 ───────────────── */
-  const visual = document.querySelector<HTMLElement>('[data-hero-visual]');
-  const card = visual?.querySelector<HTMLElement>('[data-hero-card]');
-
-  if (visual && card) {
+  if (hero) {
     let frame = 0;
-    let next: { rx: number; ry: number; mx: number; my: number } | null = null;
+    let next: { skew: number; len: number } | null = null;
 
     const paint = () => {
       frame = 0;
       if (!next) return;
-      card.style.setProperty('--rx', `${next.rx.toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${next.ry.toFixed(2)}deg`);
-      card.style.setProperty('--mx', `${next.mx.toFixed(1)}%`);
-      card.style.setProperty('--my', `${next.my.toFixed(1)}%`);
+      hero.style.setProperty('--cast-skew', `${next.skew.toFixed(1)}deg`);
+      hero.style.setProperty('--cast-len', next.len.toFixed(3));
     };
 
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-
-    visual.addEventListener('pointermove', (event) => {
+    // 조명이 왼쪽에 있으면 그림자는 오른쪽 뒤로 눕고, 조명이 낮을수록(커서가 아래일수록) 길어집니다.
+    hero.addEventListener('pointermove', (event) => {
       if (reduceMotion.matches || event.pointerType === 'touch') return;
-      const rect = card.getBoundingClientRect();
+      const rect = hero.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
-      next = {
-        rx: (0.5 - y) * 7,
-        ry: (x - 0.5) * 9,
-        mx: x * 100,
-        my: y * 100,
-      };
-      card.style.setProperty('--spot', '1');
-      queue();
+      next = { skew: (x - 0.5) * 110, len: 0.3 + y * 0.3 };
+      if (!frame) frame = requestAnimationFrame(paint);
     });
 
-    visual.addEventListener('pointerleave', () => {
-      next = { rx: 0, ry: 0, mx: 50, my: 0 };
-      card.style.setProperty('--spot', '0');
-      queue();
+    hero.addEventListener('pointerleave', () => {
+      hero.style.removeProperty('--cast-skew');
+      hero.style.removeProperty('--cast-len');
     });
-  }
-
-  /* ── 2. 프롬프트에 명령을 한 글자씩 ──────────────────── */
-  const typed = document.querySelector<HTMLElement>('[data-hero-typed]');
-  const phrases = [
-    'pnpm build && pnpm preview',
-    'git push origin main',
-    'claude "이 컴포넌트 정리해줘"',
-    'astro dev --open',
-  ];
-
-  if (typed) {
-    if (reduceMotion.matches) {
-      typed.textContent = phrases[0];
-    } else {
-      let phrase = 0;
-      let index = 0;
-      let deleting = false;
-
-      const step = () => {
-        const text = phrases[phrase];
-        index += deleting ? -1 : 1;
-        typed.textContent = text.slice(0, index);
-
-        let delay = deleting ? 26 : 52 + Math.random() * 40;
-        if (!deleting && index === text.length) {
-          deleting = true;
-          delay = 2100;
-        } else if (deleting && index === 0) {
-          deleting = false;
-          phrase = (phrase + 1) % phrases.length;
-          delay = 420;
-        }
-        window.setTimeout(step, delay);
-      };
-
-      window.setTimeout(step, 900);
-    }
   }
 </script>

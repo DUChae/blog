@@ -18,10 +18,22 @@ const links = [{ label: 'GitHub', href: SITE.github }];
   description="Product Engineer DU의 소개입니다. 웹 UI와 백엔드, AI 에이전트를 엮어 제품을 끝까지 만드는 방식과 다루는 도구를 정리했습니다."
   type="website"
 >
-  <div class="container-page pt-12 sm:pt-16">
-    <p class="eyebrow">{SITE.role}</p>
-    <h1 class="mt-2 text-[2.4rem] font-bold tracking-[-0.045em] text-fg sm:text-[3rem]">DU</h1>
-    <p class="mt-3 max-w-[38rem] text-[1.02rem] leading-[1.75] text-muted">
+  <div class="container-page pt-24">
+    <h1>
+      <span class="sr-only">{SITE.author}, {SITE.role}</span>
+      <span class="cast block text-[clamp(7rem,22vw,14rem)] leading-[0.8] text-fg" data-cast="DU" aria-hidden="true">DU</span>
+    </h1>
+    <dl class="billing mt-8">
+      <div>
+        <dt><span class="i18n-ko">역할</span><span class="i18n-en">Role</span></dt>
+        <dd>{SITE.role}</dd>
+      </div>
+      <div>
+        <dt><span class="i18n-ko">연락</span><span class="i18n-en">Contact</span></dt>
+        <dd>GitHub</dd>
+      </div>
+    </dl>
+    <p class="mt-8 max-w-[38rem] text-2xl font-bold tracking-[-0.02em] text-fg">
       <span class="i18n-ko">{SITE.tagline}</span>
       <span class="i18n-en">{SITE.taglineEn}</span>
     </p>
@@ -61,15 +73,15 @@ const links = [{ label: 'GitHub', href: SITE.github }];
         </p>
       </div>
 
-      <div class="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-7">
-        <h2 class="text-[1rem] font-semibold text-fg">
+      <div class="mt-12 border-y-2 border-line-strong py-6">
+        <h2 class="font-display text-2xl text-fg">
           <span class="i18n-ko">연락</span><span class="i18n-en">Contact</span>
         </h2>
-        <p class="mt-2 text-[0.92rem] leading-relaxed text-muted">
+        <p class="mt-2 text-base text-muted">
           <span class="i18n-ko">이야기가 있으면 GitHub 로 연락 주세요.</span>
           <span class="i18n-en">If you would like to talk, reach me on GitHub.</span>
         </p>
-        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[0.88rem]">
+        <ul class="mt-2 flex flex-wrap gap-x-6 text-sm font-semibold">
           {
             links.map((link) => (
               <li>
@@ -77,14 +89,14 @@ const links = [{ label: 'GitHub', href: SITE.github }];
                   href={link.href}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  class="text-accent no-underline hover:underline"
+                  class="group flex min-h-11 items-center text-fg no-underline"
                 >
-                  {link.label} ↗
+                  <span class="link-draw">{link.label}</span>
                 </a>
               </li>
             ))
           }
-          <li><a href="/rss.xml" class="text-accent no-underline hover:underline">RSS</a></li>
+          <li><a href="/rss.xml" class="group flex min-h-11 items-center text-fg no-underline"><span class="link-draw">RSS</span></a></li>
         </ul>
       </div>
     </div>
@@ -92,22 +104,16 @@ const links = [{ label: 'GitHub', href: SITE.github }];
     <aside aria-labelledby="stack-heading">
       <h2
         id="stack-heading"
-        class="border-b border-line pb-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-subtle"
+        class="label border-b-2 border-line-strong pb-2"
       >
         <span class="i18n-ko">다루는 것</span><span class="i18n-en">What I use</span>
       </h2>
       <dl class="mt-1">
         {
           stack.map((row) => (
-            <div class="border-b border-line py-3.5">
-              <dt class="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-subtle">{row.group}</dt>
-              <dd class="mt-2 flex flex-wrap gap-1.5">
-                {row.items.map((item) => (
-                  <span class="rounded-md border border-line bg-surface px-2 py-0.5 text-[0.8rem] text-fg">
-                    {item}
-                  </span>
-                ))}
-              </dd>
+            <div class="border-b border-line py-3">
+              <dt class="label">{row.group}</dt>
+              <dd class="mt-1 text-base font-semibold text-fg">{row.items.join(' · ')}</dd>
             </div>
           ))
         }

@@ -6,45 +6,19 @@ const current = path.endsWith('/') ? path : `${path}/`;
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
-  <div class="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-3">
+<header class="border-b-2 border-line-strong bg-bg sm:sticky sm:top-0 sm:z-40">
+  <div class="container-page flex flex-wrap items-center justify-between gap-x-6">
     <a
       href="/"
       aria-label="DU.dev — 홈"
       data-i18n-aria-ko="DU.dev — 홈"
       data-i18n-aria-en="DU.dev — Home"
-      class="group flex items-center gap-2.5 text-[0.95rem] font-semibold tracking-tight text-fg no-underline"
+      class="group flex min-h-14 items-center font-display text-2xl text-fg no-underline"
     >
-      <span
-        class="grid size-7 place-items-center rounded-lg bg-fg text-[0.66rem] font-bold tracking-tight text-bg transition-transform duration-200 group-hover:-rotate-6"
-        aria-hidden="true">DU</span
-      >
-      {/* 모바일에서는 DU 타일만 남깁니다. (KO/EN 토글과 나란히 둘 자리를 비웁니다) */}
-      <span class="hidden sm:inline">DU<span class="text-subtle">.dev</span></span>
+      <span class="link-draw">DU<span class="text-subtle">.dev</span></span>
     </a>
 
-    <nav
-      aria-label="주 메뉴"
-      data-i18n-aria-ko="주 메뉴"
-      data-i18n-aria-en="Main menu"
-      class="flex items-center gap-0.5"
-    >
-      {
-        NAV.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class:list={[
-              'whitespace-nowrap rounded-full px-2 py-1.5 text-[0.82rem] no-underline transition-colors sm:px-3 sm:text-[0.875rem]',
-              isActive(item.href)
-                ? 'bg-surface-2 font-semibold text-fg'
-                : 'text-muted hover:bg-surface-2 hover:text-fg',
-            ]}
-          >
-            <span class="i18n-ko">{item.label}</span><span class="i18n-en">{item.labelEn}</span>
-          </a>
-        ))
-      }
+    <div class="flex items-center sm:order-last">
       <a
         href={SITE.github}
         target="_blank"
@@ -52,24 +26,25 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
         aria-label="GitHub 프로필 (새 창)"
         data-i18n-aria-ko="GitHub 프로필 (새 창)"
         data-i18n-aria-en="GitHub profile (opens in a new tab)"
-        class="ml-0.5 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+        class="grid size-11 place-items-center text-muted transition-colors hover:text-fg"
       >
-        <svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
           <path
-            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+          ></path>
         </svg>
       </a>
       <button
         type="button"
         id="theme-toggle"
-        class="ml-0.5 grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+        class="grid size-11 cursor-pointer place-items-center text-muted transition-colors hover:text-fg"
         aria-label="다크 모드로 전환"
         title="테마 전환"
       >
-        <svg class="size-[17px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="size-[18px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
         </svg>
-        <svg class="hidden size-[17px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="hidden size-[18px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4.2"></circle>
           <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M18.9 5.1l-1.4 1.4M6.5 17.5l-1.4 1.4"></path>
         </svg>
@@ -77,7 +52,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       <button
         type="button"
         id="lang-toggle"
-        class="lang-toggle ml-0.5"
+        class="lang-toggle"
         aria-label="언어 전환: English로 보기"
         data-i18n-aria-ko="언어 전환: English로 보기"
         data-i18n-aria-en="Switch language: 한국어로 보기"
@@ -87,6 +62,30 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
         <span class="lang-toggle__sep" aria-hidden="true">/</span>
         <span class="lang-toggle__opt" data-lang-opt="en" aria-hidden="true">EN</span>
       </button>
+    </div>
+
+    <nav
+      aria-label="주 메뉴"
+      data-i18n-aria-ko="주 메뉴"
+      data-i18n-aria-en="Main menu"
+      class="-mx-4 flex w-[calc(100%+2rem)] border-t border-line sm:mx-0 sm:ml-auto sm:w-auto sm:border-t-0"
+    >
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'flex min-h-11 flex-1 items-center justify-center whitespace-nowrap px-3 text-sm font-semibold no-underline transition-colors sm:min-h-14 sm:flex-none',
+              isActive(item.href)
+                ? 'bg-accent text-on-accent'
+                : 'text-muted hover:bg-surface-2 hover:text-fg',
+            ]}
+          >
+            <span class="i18n-ko">{item.label}</span><span class="i18n-en">{item.labelEn}</span>
+          </a>
+        ))
+      }
     </nav>
   </div>
 </header>
@@ -97,6 +96,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
   const root = document.documentElement;
   const button = document.getElementById('theme-toggle');
   const langButton = document.getElementById('lang-toggle');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   const label = () => {
     const en = root.dataset.lang === 'en';
@@ -110,30 +110,43 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     button.setAttribute('title', label());
   };
 
+  const readStored = () => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
+  const setTheme = (theme: string) => {
+    root.dataset.theme = theme;
+    sync();
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+  };
+
+  // 지금 보이는 테마의 반대로 바꿉니다. 바꾼 결과가 시스템 설정과 같으면 저장을 지워 다시 시스템을 따릅니다.
   button?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
+    const system = systemDark.matches ? 'dark' : 'light';
     try {
-      localStorage.setItem('theme', next);
+      if (next === system) localStorage.removeItem('theme');
+      else localStorage.setItem('theme', next);
     } catch {
       /* 저장이 막힌 환경에서는 이번 방문에만 적용 */
     }
-    sync();
-    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+    setTheme(next);
   });
 
-  // 시스템 테마가 바뀌면, 사용자가 직접 고르지 않았을 때만 따라갑니다.
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-    let stored = null;
-    try {
-      stored = localStorage.getItem('theme');
-    } catch {
-      stored = null;
-    }
-    if (stored) return;
-    root.dataset.theme = event.matches ? 'dark' : 'light';
-    sync();
-    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: root.dataset.theme } }));
+  // 시스템 테마가 바뀌면, 사용자가 직접 고른 값이 없을 때만 따라갑니다.
+  systemDark.addEventListener('change', (event) => {
+    if (readStored()) return;
+    setTheme(event.matches ? 'dark' : 'light');
+  });
+
+  // 다른 탭에서 바꾼 테마도 맞춥니다.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'theme') return;
+    setTheme(event.newValue || (systemDark.matches ? 'dark' : 'light'));
   });
 
   // ── 언어 토글 ──────────────────────────────────────────

@@ -5,52 +5,35 @@ import { categoryLabelEn } from '../lib/i18n';
 interface Props {
   /** 카테고리를 세는 데 쓰는 글 목록 (보통 전체 글) */
   posts: Post[];
-  /** filter = 이 페이지의 목록을 걸러 봄 / link = /blog 로 이동 */
-  mode?: 'filter' | 'link';
   label?: string;
 }
 
-const { posts, mode = 'filter', label = '카테고리' } = Astro.props;
+const { posts, label = '카테고리' } = Astro.props;
 const categories = categoryList(posts);
 ---
 
 {
   categories.length > 0 && (
     <div
-      class="flex flex-wrap items-center gap-1.5"
+      class="flex flex-wrap items-center gap-2"
       role="group"
       aria-label={label}
       data-i18n-aria-ko={label}
       data-i18n-aria-en="Category"
       data-filter-bar
     >
-      {mode === 'filter' ? (
-        <button type="button" class="chip" data-filter="all" aria-pressed="true">
-          <span class="i18n-ko">전체</span><span class="i18n-en">All</span>
-          <span class="chip-count">{posts.length}</span>
-        </button>
-      ) : (
-        <a class="chip" href="/blog/">
-          <span class="i18n-ko">전체</span><span class="i18n-en">All</span>
-          <span class="chip-count">{posts.length}</span>
-        </a>
-      )}
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">
+        <span class="i18n-ko">전체</span><span class="i18n-en">All</span>
+        <span class="chip-count">{posts.length}</span>
+      </button>
 
-      {categories.map((category) =>
-        mode === 'filter' ? (
-          <button type="button" class="chip" data-filter={category.name} aria-pressed="false">
-            <span class="i18n-ko">{category.name}</span>
-            <span class="i18n-en">{categoryLabelEn(category.name)}</span>
-            <span class="chip-count">{category.count}</span>
-          </button>
-        ) : (
-          <a class="chip" href={`/blog/?category=${encodeURIComponent(category.name)}`}>
-            <span class="i18n-ko">{category.name}</span>
-            <span class="i18n-en">{categoryLabelEn(category.name)}</span>
-            <span class="chip-count">{category.count}</span>
-          </a>
-        )
-      )}
+      {categories.map((category) => (
+        <button type="button" class="chip" data-filter={category.name} aria-pressed="false">
+          <span class="i18n-ko">{category.name}</span>
+          <span class="i18n-en">{categoryLabelEn(category.name)}</span>
+          <span class="chip-count">{category.count}</span>
+        </button>
+      ))}
     </div>
   )
 }

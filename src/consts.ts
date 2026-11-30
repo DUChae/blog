@@ -28,5 +28,6 @@ export const SITE = {
 export const NAV = [
   { href: '/', label: '홈', labelEn: 'Home' },
   { href: '/blog/', label: '글', labelEn: 'Posts' },
+  { href: '/series/', label: '시리즈', labelEn: 'Series' },
   { href: '/about/', label: '소개', labelEn: 'About' },
 ];

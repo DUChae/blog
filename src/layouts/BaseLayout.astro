@@ -59,7 +59,8 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex } = 
       <span class="i18n-ko">본문으로 건너뛰기</span><span class="i18n-en">Skip to content</span>
     </a>
     <Header />
-    <main id="main" class="flex-1">
+    <!-- 제목 그림자가 화면 밖으로 나가도 가로 스크롤이 생기지 않게 자릅니다. clip 은 sticky 를 깨지 않습니다. -->
+    <main id="main" class="flex-1 overflow-x-clip">
       <slot />
     </main>
     <Footer />

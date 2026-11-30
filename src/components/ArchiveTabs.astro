@@ -1,0 +1,43 @@
+---
+// 글 목록과 시리즈 목록을 오가는 탭 (두 페이지가 같은 머리를 씁니다)
+interface Props {
+  current: 'posts' | 'series';
+  postCount: number;
+  seriesCount: number;
+}
+
+const { current, postCount, seriesCount } = Astro.props;
+---
+
+<div class="container-page pt-16">
+  <h1 class="text-6xl leading-tight text-fg">
+    {
+      current === 'posts' ? (
+        <>
+          <span class="cast cast--title inline-block i18n-ko" data-cast="기록 보관소">기록 보관소</span>
+          <span class="cast cast--title inline-block i18n-en" data-cast="Archive">Archive</span>
+        </>
+      ) : (
+        <>
+          <span class="cast cast--title inline-block i18n-ko" data-cast="시리즈">시리즈</span>
+          <span class="cast cast--title inline-block i18n-en" data-cast="Series">Series</span>
+        </>
+      )
+    }
+  </h1>
+  <nav
+    class="tabs mt-8"
+    aria-label="글 보기 방식"
+    data-i18n-aria-ko="글 보기 방식"
+    data-i18n-aria-en="Browse posts by"
+  >
+    <a href="/blog/" aria-current={current === 'posts' ? 'page' : undefined}>
+      <span class="i18n-ko">최신순</span><span class="i18n-en">Latest</span>
+      <span class="count">{postCount}</span>
+    </a>
+    <a href="/series/" aria-current={current === 'series' ? 'page' : undefined}>
+      <span class="i18n-ko">시리즈</span><span class="i18n-en">Series</span>
+      <span class="count">{seriesCount}</span>
+    </a>
+  </nav>
+</div>
