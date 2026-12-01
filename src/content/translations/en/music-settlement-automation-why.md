@@ -1,7 +1,7 @@
 ---
 title: "From one person spending days in Excel to a program: how a music settlement got automated"
 description: "A music distributor's monthly YouTube settlement used to be one person downloading reports from the CMS and spending days processing them in Excel. This post covers why the client asked to…"
-translatedFrom: 2026-12-01
+translatedFrom: 2026-11-30
 source: obsidian
 ---
 

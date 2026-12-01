@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-01T00:52:22.735Z",
+  "syncedAt": "2026-12-01T01:20:19.586Z",
   "posts": [
     "src/content/blog/백엔드/music-settlement-automation-why.md",
     "src/content/blog/백엔드/settlement-bigint-decimal-no-rounding.md",
