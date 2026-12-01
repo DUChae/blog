@@ -5,7 +5,7 @@ date: 2026-11-30
 tags: ["TypeScript", "BigInt", "부동소수점", "정산"]
 category: "백엔드"
 series: "음원 정산 자동화 구축기"
-seriesOrder: 2
+seriesOrder: 3
 source: obsidian
 ---
 

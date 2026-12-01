@@ -5,7 +5,7 @@ date: 2026-11-30
 tags: ["YouTube Reporting API", "TypeScript", "데이터 결합", "정산"]
 category: "백엔드"
 series: "음원 정산 자동화 구축기"
-seriesOrder: 1
+seriesOrder: 2
 source: obsidian
 ---
 
