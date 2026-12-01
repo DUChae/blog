@@ -153,7 +153,7 @@ export interface SeriesGroup {
   posts: Post[];
 }
 
-/** 시리즈별 묶음 (2편 이상인 시리즈만, 편수 많은 순). */
+/** 시리즈별 묶음 (2편 이상인 시리즈만, 최근 글이 올라온 시리즈 순). */
 export function seriesGroups(posts: Post[]): SeriesGroup[] {
   const map = new Map<string, Post[]>();
   for (const post of posts) {
@@ -167,7 +167,11 @@ export function seriesGroups(posts: Post[]): SeriesGroup[] {
   return [...map.entries()]
     .filter(([, list]) => list.length > 1)
     .map(([name, list]) => ({ name, posts: sortSeries(list) }))
-    .sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => latest(b.posts) - latest(a.posts) || a.name.localeCompare(b.name, 'ko'));
+}
+
+function latest(posts: Post[]): number {
+  return Math.max(...posts.map((post) => post.data.date.getTime()));
 }
 
 /** 한 글이 속한 시리즈의 다른 글 목록 (현재 글 포함). */
