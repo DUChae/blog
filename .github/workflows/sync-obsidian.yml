@@ -13,9 +13,9 @@ on:
         required: false
         default: 'false'
 
-  # 매일 07:00 KST 에 자동으로 실행합니다.
+  # 매일 07:17 KST 에 자동으로 실행합니다. (정각은 GitHub 이 실행을 미루거나 건너뛰기 쉬워 피함)
   schedule:
-    - cron: '0 22 * * *'
+    - cron: '17 22 * * *'
 
 permissions:
   contents: write
