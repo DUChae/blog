@@ -954,6 +954,59 @@
   color: inherit;
 }
 
+/* 코드 복사 버튼: 감싼 상자 오른쪽 위에 고정 (pre 가 가로로 스크롤돼도 제자리) */
+.code-block {
+  position: relative;
+}
+
+/* 위 여백을 pre 대신 감싼 상자가 가져야 버튼이 코드 면 안쪽에 붙습니다. */
+.prose .code-block {
+  margin-top: 1.8em;
+}
+
+.prose .code-block > pre {
+  margin-top: 0;
+}
+
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+
+.code-block:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+
+.code-copy:hover {
+  color: var(--fg);
+}
+
+.code-copy:active {
+  transform: translateY(1px);
+}
+
+/* 마우스 호버가 없는 터치 화면에서는 늘 보이게 */
+@media (hover: none) {
+  .code-copy {
+    opacity: 1;
+  }
+}
+
 /* 좁은 화면에서 코드 블록이 본문 폭을 넘지 않도록 */
 .prose pre,
 .prose .astro-code {

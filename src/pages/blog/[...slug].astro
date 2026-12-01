@@ -321,6 +321,32 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
   <script>
     import '../../scripts/mermaid';
 
+    /* 코드 블록마다 복사 버튼을 붙입니다. 가로 스크롤과 함께 밀리지 않도록 pre 를 감싸 그 위에 둡니다. */
+    const en = () => document.documentElement.dataset.lang === 'en';
+    for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.replaceWith(wrap);
+      wrap.append(pre);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-copy';
+      button.setAttribute('aria-live', 'polite');
+      const idle = () => (en() ? 'Copy' : '복사');
+      button.textContent = idle();
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+          button.textContent = en() ? 'Copied' : '복사됨';
+        } catch {
+          button.textContent = en() ? 'Copy failed' : '복사 실패';
+        }
+        setTimeout(() => (button.textContent = idle()), 1600);
+      });
+      document.addEventListener('langchange', () => (button.textContent = idle()));
+      wrap.append(button);
+    }
 
     /* 읽는 위치에 맞춰 목차 항목을 표시합니다. */
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
