@@ -76,7 +76,7 @@ jobs:
               src/content/blog/*|src/content/translations/en/*|public/images/vault/*|.sync-manifest.json) ;;
               *) echo "::error::허용되지 않은 변경: $file"; bad=1 ;;
             esac
-          done < <(git diff --cached --name-only)
+          done < <(git -c core.quotepath=off diff --cached --name-only)  # 한글 경로를 따옴표·이스케이프 없이 받기
           if [ "$bad" -ne 0 ]; then
             git reset
             exit 1
