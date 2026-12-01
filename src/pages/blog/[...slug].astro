@@ -4,11 +4,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDate,
   formatDateEn,
+  formatDateShort,
   getPosts,
   isStale,
   postSlug,
   postUrl,
   readingTime,
+  relatedPosts,
   seriesOf,
   tagUrl,
   tocItems,
@@ -28,6 +30,7 @@ export async function getStaticPaths() {
       newer: index > 0 ? posts[index - 1] : null,
       older: index < posts.length - 1 ? posts[index + 1] : null,
       series: seriesOf(post, posts),
+      related: relatedPosts(post, posts),
     },
   }));
 }
@@ -37,9 +40,10 @@ interface Props {
   newer: Post | null;
   older: Post | null;
   series: ReturnType<typeof seriesOf>;
+  related: Post[];
 }
 
-const { post, newer, older, series } = Astro.props;
+const { post, newer, older, series, related } = Astro.props;
 const { title, description, date, updatedDate, tags, category, lang } = post.data;
 const { Content, headings } = await render(post);
 const toc = tocItems(headings);
@@ -219,6 +223,28 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
               <span class="i18n-ko">{formatDate(updatedDate)}</span><span class="i18n-en">{formatDateEn(updatedDate)}</span>
             </time>
           </p>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section aria-labelledby="related-heading" class="mt-16">
+            <h2 id="related-heading" class="label border-b-2 border-line-strong pb-2">
+              <span class="i18n-ko">함께 읽을 글</span><span class="i18n-en">Related posts</span>
+            </h2>
+            <ul>
+              {related.map((item) => (
+                <li class="border-b border-line">
+                  <a href={postUrl(item)} class="group grid gap-y-1 py-4 no-underline sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8">
+                    <time datetime={item.data.date.toISOString()} class="text-sm font-semibold text-subtle tabular-nums">
+                      {formatDateShort(item.data.date)}
+                    </time>
+                    <span class="text-base font-bold text-fg"><span class="link-draw"><PostText post={item} /></span></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )
       }
 

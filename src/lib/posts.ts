@@ -251,3 +251,24 @@ export function tagGroups(posts: Post[]): TagGroup[] {
     .sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
 }
 
+/* ── 관련 글 ────────────────────────────────────────────── */
+
+/**
+ * 겹치는 태그(개당 2점)와 같은 카테고리(1점)로 점수를 매긴 관련 글.
+ * 같은 시리즈 글은 시리즈 상자에 이미 나오므로 뺍니다. 동점이면 최신 글이 먼저입니다.
+ */
+export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
+  const tags = new Set(post.data.tags.map(tagSlug));
+  const series = post.data.series?.trim();
+  return posts
+    .filter((other) => other.id !== post.id && !(series && other.data.series?.trim() === series))
+    .map((other) => {
+      const shared = [...new Set(other.data.tags.map(tagSlug))].filter((slug) => tags.has(slug)).length;
+      const sameCategory = post.data.category && other.data.category === post.data.category ? 1 : 0;
+      return { other, score: shared * 2 + sameCategory };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || b.other.data.date.getTime() - a.other.data.date.getTime())
+    .slice(0, limit)
+    .map(({ other }) => other);
+}
