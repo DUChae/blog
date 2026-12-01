@@ -21,7 +21,13 @@ export async function getPosts(): Promise<Post[]> {
   assertUniqueSlugs(posts);
   return posts.sort((a, b) => {
     const diff = b.data.date.getTime() - a.data.date.getTime();
-    return diff !== 0 ? diff : postSlug(a).localeCompare(postSlug(b));
+    if (diff !== 0) return diff;
+    // 같은 날 같은 시리즈 글은 뒤 편이 위로 (최신순 목록과 같은 방향)
+    if (a.data.series && a.data.series === b.data.series) {
+      const order = (b.data.seriesOrder ?? 0) - (a.data.seriesOrder ?? 0);
+      if (order !== 0) return order;
+    }
+    return postSlug(a).localeCompare(postSlug(b));
   });
 }
 
