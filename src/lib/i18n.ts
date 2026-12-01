@@ -59,6 +59,7 @@ export const SERIES_LABELS_EN: Record<string, string> = {
   '미디어 최적화 서비스 구축기': 'Building a media optimization service',
   '공공 웹사이트 구축기': 'Building a public-sector website',
   '블로그 만들기': 'Building this blog',
+  '음원 정산 자동화 구축기': 'Automating music royalty settlement',
 };
 
 export function seriesLabelEn(name: string): string {
