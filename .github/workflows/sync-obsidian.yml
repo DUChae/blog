@@ -13,9 +13,9 @@ on:
         required: false
         default: 'false'
 
-  # 매일 09:01 ~ 18:31 KST 에 30분마다(:01, :31) 자동으로 실행합니다. cron 은 UTC 기준입니다.
+  # 매일 09:10 ~ 18:40 KST 에 30분마다(:10, :40) 자동으로 실행합니다. cron 은 UTC 기준입니다.
   schedule:
-    - cron: '1,31 0-9 * * *'
+    - cron: '10,40 0-9 * * *'
 
 permissions:
   contents: write
