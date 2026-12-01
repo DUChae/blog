@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostListItem from '../../components/PostListItem.astro';
 import CategoryFilter from '../../components/CategoryFilter.astro';
 import ArchiveTabs from '../../components/ArchiveTabs.astro';
-import { getPosts, seriesGroups } from '../../lib/posts';
+import { getPosts, seriesGroups, tagGroups } from '../../lib/posts';
 
 const posts = await getPosts();
 
@@ -20,7 +20,7 @@ const seriesCount = seriesGroups(posts).length;
 ---
 
 <BaseLayout title="글" description="DU의 기술 기록을 모아 둡니다. 웹 UI와 백엔드, AI 에이전트로 제품을 만든 과정을 정리합니다." type="website">
-  <ArchiveTabs current="posts" postCount={posts.length} seriesCount={seriesCount} />
+  <ArchiveTabs current="posts" postCount={posts.length} seriesCount={seriesCount} tagCount={tagGroups(posts).length} />
 
   {
     posts.some((post) => post.data.category) && (

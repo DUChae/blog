@@ -10,6 +10,7 @@ import {
   postUrl,
   readingTime,
   seriesOf,
+  tagUrl,
   tocItems,
   translationOf,
   type Post,
@@ -127,7 +128,9 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
           tags.length > 0 && (
             <ul class="label mt-4 flex flex-wrap gap-x-3 gap-y-1 normal-case tracking-normal">
               {tags.map((tag) => (
-                <li>#{tag}</li>
+                <li>
+                  <a href={tagUrl(tag)} class="link-quiet inline-flex min-h-6 items-center">#{tag}</a>
+                </li>
               ))}
             </ul>
           )
@@ -291,6 +294,7 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
 
   <script>
     import '../../scripts/mermaid';
+
 
     /* 읽는 위치에 맞춰 목차 항목을 표시합니다. */
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));

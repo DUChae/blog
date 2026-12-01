@@ -356,6 +356,40 @@
   opacity: 0.75;
 }
 
+/* 태그 칩: 탭과 같은 목소리의 테두리 버튼 */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tag-chip:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tag-chip:active {
+  transform: translateY(1px);
+}
+
+.tag-chip .count {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
 /* ── 언어 (KO / EN) ─────────────────────────────────────
  * html[data-lang] 만 바꾸면 정적 HTML 이 그대로 한/영으로 갈립니다.
  * 첫 페인트 전에 BaseLayout 의 인라인 스크립트가 값을 정하므로 깜빡이지 않습니다.

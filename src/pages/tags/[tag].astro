@@ -1,0 +1,38 @@
+---
+// 태그 하나에 묶인 글 목록 페이지
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import { getPosts, tagGroups, type TagGroup } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagGroups(posts).map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+interface Props {
+  tag: TagGroup;
+}
+
+const { tag } = Astro.props;
+---
+
+<BaseLayout title={`#${tag.name}`} description={`'${tag.name}' 태그가 붙은 DU의 글 ${tag.posts.length}편입니다.`} type="website">
+  <div class="container-page pt-8">
+    <a href="/tags/" class="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted no-underline hover:text-fg">
+      <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>
+      <span class="link-draw"><span class="i18n-ko">모든 태그</span><span class="i18n-en">All tags</span></span>
+    </a>
+  </div>
+
+  <div class="container-page mt-8">
+    <h1 class="cast cast--title text-6xl leading-tight text-fg break-words">#{tag.name}</h1>
+    <p class="mt-4 text-sm text-muted">
+      <span class="i18n-ko"><span class="font-semibold text-fg">{tag.posts.length}</span>편, 최근 글부터 보여 줍니다.</span>
+      <span class="i18n-en"><span class="font-semibold text-fg">{tag.posts.length}</span> posts, newest first.</span>
+    </p>
+  </div>
+
+  <div class="container-page mt-8 border-t-2 border-line-strong">
+    {tag.posts.map((post) => <PostListItem post={post} />)}
+  </div>
+</BaseLayout>

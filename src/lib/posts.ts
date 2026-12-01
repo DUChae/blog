@@ -210,3 +210,44 @@ export function isStale(post: Post, en: PostEn): boolean {
   const source = post.data.updatedDate ?? post.data.date;
   return source.getTime() > en.data.translatedFrom.getTime();
 }
+
+/* ── 태그 ───────────────────────────────────────────────── */
+
+/** 태그 URL 조각. 대소문자를 무시하고, 공백과 `/`(CI/CD 등)는 `-` 로 바꿉니다. */
+export function tagSlug(tag: string): string {
+  return tag.trim().toLowerCase().replace(/[\s/]+/g, '-');
+}
+
+export function tagUrl(tag: string): string {
+  return `/tags/${tagSlug(tag)}/`;
+}
+
+export interface TagGroup {
+  /** 가장 많이 쓰인 표기 (typescript / TypeScript 처럼 갈리면 많은 쪽) */
+  name: string;
+  slug: string;
+  posts: Post[];
+}
+
+/** 태그별 글 묶음 (글이 많은 태그 순). posts 의 순서(최신순)를 그대로 유지합니다. */
+export function tagGroups(posts: Post[]): TagGroup[] {
+  const map = new Map<string, { spellings: Map<string, number>; posts: Post[] }>();
+  for (const post of posts) {
+    for (const tag of new Set(post.data.tags.map((t) => t.trim()).filter(Boolean))) {
+      const slug = tagSlug(tag);
+      const entry = map.get(slug) ?? { spellings: new Map(), posts: [] };
+      entry.spellings.set(tag, (entry.spellings.get(tag) ?? 0) + 1);
+      if (!entry.posts.includes(post)) entry.posts.push(post);
+      map.set(slug, entry);
+    }
+  }
+
+  return [...map.entries()]
+    .map(([slug, { spellings, posts: list }]) => ({
+      name: [...spellings.entries()].sort((a, b) => b[1] - a[1])[0][0],
+      slug,
+      posts: list,
+    }))
+    .sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
+}
+

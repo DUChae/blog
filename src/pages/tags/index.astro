@@ -1,0 +1,35 @@
+---
+// 모든 태그를 글 수와 함께 보여 주는 탭 페이지
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchiveTabs from '../../components/ArchiveTabs.astro';
+import { getPosts, seriesGroups, tagGroups, tagUrl } from '../../lib/posts';
+
+const posts = await getPosts();
+const tags = tagGroups(posts);
+---
+
+<BaseLayout title="태그" description="DU의 기술 기록을 태그별로 모았습니다." type="website">
+  <ArchiveTabs current="tags" postCount={posts.length} seriesCount={seriesGroups(posts).length} tagCount={tags.length} />
+
+  <div class="container-page mt-12">
+    {
+      tags.length > 0 ? (
+        <ul class="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <li>
+              <a href={tagUrl(tag.name)} class="tag-chip">
+                #{tag.name}
+                <span class="count">{tag.posts.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="py-16 text-center text-base text-muted">
+          <span class="i18n-ko">아직 태그가 붙은 글이 없습니다.</span>
+          <span class="i18n-en">No tagged posts yet.</span>
+        </p>
+      )
+    }
+  </div>
+</BaseLayout>

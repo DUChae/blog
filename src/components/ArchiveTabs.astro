@@ -1,12 +1,13 @@
 ---
-// 글 목록과 시리즈 목록을 오가는 탭 (두 페이지가 같은 머리를 씁니다)
+// 글 목록·시리즈·태그 목록을 오가는 탭 (세 페이지가 같은 머리를 씁니다)
 interface Props {
-  current: 'posts' | 'series';
+  current: 'posts' | 'series' | 'tags';
   postCount: number;
   seriesCount: number;
+  tagCount: number;
 }
 
-const { current, postCount, seriesCount } = Astro.props;
+const { current, postCount, seriesCount, tagCount } = Astro.props;
 ---
 
 <div class="container-page pt-16">
@@ -17,10 +18,15 @@ const { current, postCount, seriesCount } = Astro.props;
           <span class="cast cast--title inline-block i18n-ko" data-cast="기록 보관소">기록 보관소</span>
           <span class="cast cast--title inline-block i18n-en" data-cast="Archive">Archive</span>
         </>
-      ) : (
+      ) : current === 'series' ? (
         <>
           <span class="cast cast--title inline-block i18n-ko" data-cast="시리즈">시리즈</span>
           <span class="cast cast--title inline-block i18n-en" data-cast="Series">Series</span>
+        </>
+      ) : (
+        <>
+          <span class="cast cast--title inline-block i18n-ko" data-cast="태그">태그</span>
+          <span class="cast cast--title inline-block i18n-en" data-cast="Tags">Tags</span>
         </>
       )
     }
@@ -38,6 +44,10 @@ const { current, postCount, seriesCount } = Astro.props;
     <a href="/series/" aria-current={current === 'series' ? 'page' : undefined}>
       <span class="i18n-ko">시리즈</span><span class="i18n-en">Series</span>
       <span class="count">{seriesCount}</span>
+    </a>
+    <a href="/tags/" aria-current={current === 'tags' ? 'page' : undefined}>
+      <span class="i18n-ko">태그</span><span class="i18n-en">Tags</span>
+      <span class="count">{tagCount}</span>
     </a>
   </nav>
 </div>
