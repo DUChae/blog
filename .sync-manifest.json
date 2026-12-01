@@ -1,0 +1,13 @@
+{
+  "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
+  "syncedAt": "2026-12-01T00:14:15.087Z",
+  "posts": [
+    "src/content/blog/백엔드/settlement-bigint-decimal-no-rounding.md",
+    "src/content/blog/백엔드/shorts-custom-id-asset-report-join.md"
+  ],
+  "translations": [
+    "src/content/translations/en/settlement-bigint-decimal-no-rounding.md",
+    "src/content/translations/en/shorts-custom-id-asset-report-join.md"
+  ],
+  "images": []
+}
