@@ -3,7 +3,7 @@ title: "AI가 쓴 문서를 AI 없이 검사하는 검사기를 만들었더니,
 description: "AI에게 문서 열 개를 한 번에 쓰게 하면, 문서끼리 말이 달라질 수 있어요. 한쪽은 pnpm인데 다른 쪽은 npm run을 적는 식이에요. 그래서 검사기를 만들었는데, 이번엔 검사기가 멀쩡한 줄에 경고를 띄웠습니다.\n\n> 문제: 생성된 문서끼리 스택, 명령, 기능 I"
 date: 2026-11-25T04:10:49.049Z
 updatedDate: 2026-11-28T19:36:38.310Z
-tags: ["AI", "typescript", "문서화", "정규식", "테스트"]
+tags: ["AI", "TypeScript", "문서화", "정규식", "테스트"]
 draft: false
 source: manual
 category: "AI·도구"

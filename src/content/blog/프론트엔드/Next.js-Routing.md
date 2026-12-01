@@ -3,7 +3,7 @@ title: "[Next.js] Routing"
 description: "웹프레임워크에서 가장 중요한 개념 중 하나는 Routing입니다.Routing이 무엇인지 알기 전에 용어부터 정리해봅시다.  Routing이라는 것은 path를 따라서 어떤 컨텐츠를 어떤 방식으로 보여줄 것인가를 결정하는 것을 Routing이라고 부릅니다."
 date: 2024-07-08T05:57:28.952Z
 updatedDate: 2026-11-28T02:46:54.672Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

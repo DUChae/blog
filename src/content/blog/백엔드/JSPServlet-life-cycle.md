@@ -3,7 +3,7 @@ title: "[JSP]Servlet life-cycle"
 description: "Servlet은 클라이언트의 요청을 처리하고 서버에서 동적 콘텐츠를 생성하는 Java 기반의 기술입니다. 이번 글에서는 Servlet이 동작하는 생명 주기(Life Cycle)를 단계별로 살펴보고, 각 단계에서 호출되는 메서드의 역할과 중요성을 이해하겠습니다."
 date: 2025-01-14T07:18:29.373Z
 updatedDate: 2026-11-15T11:10:50.313Z
-tags: ["jsp"]
+tags: ["JSP"]
 draft: false
 source: manual
 category: "백엔드"

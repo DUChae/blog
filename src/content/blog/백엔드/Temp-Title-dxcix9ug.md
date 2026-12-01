@@ -3,7 +3,7 @@ title: "[Python] Super"
 description: "Python의 super() 함수는 상속을 다루는 데 필수적인 기능입니다. 특히 객체 지향 프로그래밍(OOP)에서 부모 클래스의 메서드를 자식 클래스에서 호출하는 데 사용됩니다."
 date: 2024-07-24T10:22:55.389Z
 updatedDate: 2026-11-27T17:11:37.064Z
-tags: ["python"]
+tags: ["Python"]
 draft: false
 source: manual
 category: "백엔드"

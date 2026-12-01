@@ -3,7 +3,7 @@ title: "Redux 개념"
 description: "🧠 Redux의 핵심 개념\n\n🔁 1. Single Source of Truth (단일 상태 저장소)\n\nRedux는 애플리케이션의 모든 상태를 하나의 객체 트리로 만들고, 이를 하나의 store에 저장합니다. 즉, 상태는 중앙 집중식으로 관리됩니다.\n\n🔄 2. State는 읽기 전용 (Read-Only)\n\nRedux에서는 상태(state)를 직접 수정..."
 date: 2025-05-06T07:42:51.075Z
 updatedDate: 2026-11-28T06:56:07.645Z
-tags: ["redux"]
+tags: ["Redux"]
 draft: false
 source: manual
 category: "프론트엔드"

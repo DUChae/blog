@@ -3,7 +3,7 @@ title: "[Next.js] Next.js란 무엇인가?"
 description: "The React Framework for the web→React 기능을 기반으로 한 full-stack web application framework이다."
 date: 2024-07-08T05:51:20.932Z
 updatedDate: 2026-11-03T21:46:47.939Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

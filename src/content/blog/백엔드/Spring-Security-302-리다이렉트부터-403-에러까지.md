@@ -3,7 +3,7 @@ title: "Spring Security 302 리다이렉트부터 403 에러까지"
 description: "스프링 시큐리티(Spring Security)는 자바 개발자에게 필수적인 보안 프레임워크입니다. 하지만 처음 접하면 설정의 복잡성 때문에 302 Found, 403 Forbidden 같은 이해하기 어려운 오류들과 자주 마주하게 되죠."
 date: 2025-08-08T01:37:20.473Z
 updatedDate: 2026-11-05T16:42:06.202Z
-tags: ["restapi"]
+tags: ["REST API"]
 draft: false
 source: manual
 category: "백엔드"

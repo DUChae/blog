@@ -3,7 +3,7 @@ title: "Table Calculation이란? 태블로에서의 테이블 계산 이해하�
 description: "Table Calculation은 'Configurable Secondary Calculation(구성 가능한 2차 계산)'으로 볼 수 있습니다. 이는 태블로에서 시각화된 데이터에 대해 추가적인 계산을 수행할 수 있도록 해주는 기능입니다."
 date: 2024-08-09T04:02:59.228Z
 updatedDate: 2026-11-18T18:59:18.321Z
-tags: ["tableau"]
+tags: ["Tableau"]
 draft: false
 source: manual
 category: "백엔드"

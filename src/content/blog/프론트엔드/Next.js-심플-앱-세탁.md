@@ -3,7 +3,7 @@ title: "[Next.js] 심플 앱 세탁"
 description: "Next.js 실행npm run dev 를 통하여 next.js를 실행터미널에서 나오는 local host를 통하여 실행화면 접속layout.js가 웹페이지의 기본적인 골격을 구성합니다."
 date: 2024-07-08T05:52:13.364Z
 updatedDate: 2026-11-07T13:19:57.447Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

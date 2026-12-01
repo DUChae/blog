@@ -3,7 +3,7 @@ title: "[Git] 특정 파일만 커밋하기"
 description: "Git을 사용하다 보면 한 번에 여러 파일을 수정하지만, 특정 파일만 커밋하고 싶을 때가 있습니다. 이럴 때 유용한 명령어가 git add 입니다. 이번 포스팅에서는 Git에서 특정 파일만 add하는 방법을 알아보겠습니다."
 date: 2024-10-23T05:52:26.873Z
 updatedDate: 2026-11-27T07:31:39.755Z
-tags: ["git"]
+tags: ["Git"]
 draft: false
 source: manual
 category: "AI·도구"

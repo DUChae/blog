@@ -3,7 +3,7 @@ title: "[Spring Boot] 자바의 DI를 사용한 회원 서비스와 테스트\n"
 description: "이번 예제에서는 자바의 DI(Dependency Injection, 의존성 주입)를 사용하여 회원 서비스의 코드를 리팩토링하고, 이를 테스트하는 방법을 살펴보겠습니다.먼저 기존의 회원 서비스 코드를 살펴보겠습니다."
 date: 2024-07-17T10:54:31.239Z
 updatedDate: 2026-11-27T16:57:29.483Z
-tags: ["Spring boot"]
+tags: ["Spring Boot"]
 draft: false
 source: manual
 category: "백엔드"

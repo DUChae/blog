@@ -3,7 +3,7 @@ title: "상세 글의 canonical이 목록 주소였어요, 그래서 글마다 �
 description: "10월 16일에 검색 노출을 점검하다가 공지, 리서치, 아카이브 상세 글이 전부 목록 페이지를 canonical로 가리키는 것을 찾았어요. 상세 글이 몇 개든 canonical은 목록 주소 하나뿐이었어요.\n\n코드에는 이유가 주석으로 남아 있었어요. seo-meta.php가 쿼리스트링 canonical을 지원하지 않아서 목록 경로로 묶는다고요.\n\n> 문제. ..."
 date: 2026-11-09T04:04:13.028Z
 updatedDate: 2026-11-27T21:12:51.720Z
-tags: ["Canonical", "Hreflang", "php", "seo", "다국어"]
+tags: ["canonical", "hreflang", "PHP", "SEO", "다국어"]
 draft: false
 source: manual
 category: "트러블슈팅·회고"

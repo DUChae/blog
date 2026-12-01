@@ -3,7 +3,7 @@ title: "[Next.js] 필요할 때 Update, Delete 기능 보이기"
 description: "이번엔 update와 delete 기능을 구현하기 전에 사전작업을 할 예정입니다.글을 선택하고 있지 않은 상태에서는Update와 delete 버튼이 보이지 않는게 맞을 겁니다.반대로, 글을 선택하면 Update와 Delete버튼이 보여야할 것입니다."
 date: 2024-07-08T06:55:37.891Z
 updatedDate: 2026-11-16T18:58:48.436Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

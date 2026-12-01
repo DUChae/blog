@@ -3,7 +3,7 @@ title: "[Next.js] 읽기 기능 구현"
 description: "Html이나 css버튼을 클릭하였을 때 나오는 읽기 기능을 구현해보겠습니다.app/read/id/page.js를 수정해보겠습니다.이 페이지는 사용자와 상호작용하지 않습니다."
 date: 2024-07-08T06:03:08.860Z
 updatedDate: 2026-11-06T13:00:13.805Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

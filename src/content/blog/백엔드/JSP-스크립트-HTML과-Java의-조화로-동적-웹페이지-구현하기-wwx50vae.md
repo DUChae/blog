@@ -3,7 +3,7 @@ title: "[JSP]JSP 스크립트: HTML과 Java의 조화로 동적 웹페이지 구
 description: "이번 글에서는 JSP 스크립트를 이해하고, HTML에 Java 코드를 삽입하여 JSP 파일을 작성하는 방법을 단계적으로 알아보겠습니다."
 date: 2025-01-16T01:56:55.148Z
 updatedDate: 2026-11-21T20:18:49.367Z
-tags: ["jsp"]
+tags: ["JSP"]
 draft: false
 source: manual
 category: "백엔드"

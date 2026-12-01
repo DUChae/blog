@@ -3,7 +3,7 @@ title: "[Next.js] 글 수정"
 description: "글을 누르고 Update버튼을 누르면 404에러가 발생하는 상황입니다."
 date: 2024-07-08T07:03:14.867Z
 updatedDate: 2026-11-04T00:14:57.427Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

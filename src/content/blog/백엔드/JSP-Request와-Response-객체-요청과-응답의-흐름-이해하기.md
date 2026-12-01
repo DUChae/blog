@@ -3,7 +3,7 @@ title: "[JSP]Request와 Response 객체: 요청과 응답의 흐름 이해하기
 description: "이번 글에서는 `request`와 `response` 객체를 활용하는 방법과 이를 사용하는 코드를 분석해보겠습니다."
 date: 2025-01-16T08:02:24.217Z
 updatedDate: 2026-10-26T13:23:37.658Z
-tags: ["jsp"]
+tags: ["JSP"]
 draft: false
 source: manual
 category: "백엔드"

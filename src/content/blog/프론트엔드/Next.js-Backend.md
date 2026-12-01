@@ -3,7 +3,7 @@ title: "[Next.js] Backend"
 description: "Nextjs은 백엔드까지 동시에 제공하는 full stack framework입니다. Route Handlers를 사용하면 별도의 백엔드를 구축하지 않고 Nextjs API 서버까지 구축할 수 있습니다.백엔드를 구축하여 내용을 갖고와 동적으로 내용을 표시해봅시다."
 date: 2024-07-08T06:00:01.060Z
 updatedDate: 2026-10-31T18:40:34.481Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

@@ -3,7 +3,7 @@ title: "[Python] Pass"
 description: "안녕하세요! 오늘은 Python의 pass 문에 대해 알아보겠습니다. pass는 Python에서 아주 중요한 역할을 하며, 코드의 가독성을 높이고 특정 상황에서의 오류를 방지하는 데 크게 기여합니다."
 date: 2024-07-12T10:09:30.988Z
 updatedDate: 2026-11-28T18:42:08.903Z
-tags: ["python"]
+tags: ["Python"]
 draft: false
 source: manual
 category: "백엔드"

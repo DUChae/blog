@@ -3,7 +3,7 @@ title: "[Python] .format( )"
 description: "Python의 문자열 포매팅에서 매우 유용한 .format() 메서드에 대해 자세히 알아보려 합니다. 하지만 그 전에 포매팅이란 무엇인지부터 공부해 보겠습니다."
 date: 2024-07-12T06:35:40.449Z
 updatedDate: 2026-11-17T06:01:27.223Z
-tags: ["python"]
+tags: ["Python"]
 draft: false
 source: manual
 category: "백엔드"

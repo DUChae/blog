@@ -3,7 +3,7 @@ title: "[Next.js] Cache"
 description: "Create로 게시물 추가 시, 컨텐츠가 생성이 되어 db.json이 수정될 것입니다.URL로 잘 이동하는 것 또한 볼 수 있을텐데 웹페이지에는 추가가 되지 않았습니다.이 문제는 Cache와 관련되어 있습니다."
 date: 2024-07-08T06:46:14.332Z
 updatedDate: 2026-11-03T13:13:00.435Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

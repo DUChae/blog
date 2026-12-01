@@ -3,7 +3,7 @@ title: "직접 만든 정규식 대신 검증된 라이브러리로, 에디터 H
 description: "상품 상세 설명은 관리자가 에디터로 쓰고, 공개 화면에는 HTML을 그대로 출력합니다. 이 말은 관리자가 입력한 HTML이 곧 공격면이라는 뜻입니다. 지역 관리자 계정이 하나만 뚫려도, 혹은 관리자가 악의 없이 이상한 곳에서 복사해 붙여넣어도 스크립트가 섞일 수 있습니다.\n\n이 글은 그 HTML과 에디터가 올리는 이미지를 어떻게 막았는지 정리한 글입니다. ..."
 date: 2026-11-05T00:52:37.388Z
 updatedDate: 2026-11-28T11:18:33.755Z
-tags: ["NestJS", "XSS", "next.js", "sharp", "보안"]
+tags: ["NestJS", "XSS", "Next.js", "sharp", "보안"]
 draft: false
 source: manual
 category: "트러블슈팅·회고"

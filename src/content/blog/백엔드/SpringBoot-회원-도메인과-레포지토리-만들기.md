@@ -3,7 +3,7 @@ title: "[SpringBoot] 회원 도메인과 레포지토리 만들기"
 description: "Member 인터페이스입니다.\n\nMemberRespository클래스 입니다.\n\n이 코드는 MemoryMemberRepository라는 클래스로, 회원 정보를 메모리에 저장하는 저장소(repository) 역할을 합니다. 이 클래스는 MemberRepository 인터"
 date: 2024-07-16T01:52:24.009Z
 updatedDate: 2026-11-14T13:45:41.461Z
-tags: ["Spring boot"]
+tags: ["Spring Boot"]
 draft: false
 source: manual
 category: "백엔드"

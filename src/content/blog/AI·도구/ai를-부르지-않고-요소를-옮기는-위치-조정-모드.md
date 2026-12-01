@@ -3,7 +3,7 @@ title: "AI를 부르지 않고 요소를 옮기는 위치 조정 모드"
 description: "이번 글은 지금까지의 개발 상황에서 가장 최근에 만든 기능입니다. 10월 30일에 들어간 위치 조정 모드이고, 요소를 옮길 때 AI를 한 번도 부르지 않는 것이 특징입니다.\n\n왜 AI 없이 옮기게 했는가\n\n생성된 결과에서 버튼을 몇 픽셀만 왼쪽으로, 제목을 조금만 위로 옮기고 싶은 일이 자주 있습니다. 이 요청을 매번 모델에게 말로 하면 시간이 걸리고 비용..."
 date: 2026-11-05T01:21:15.172Z
 updatedDate: 2026-11-28T11:11:46.081Z
-tags: ["AI", "React", "typescript", "ux", "프론트엔드"]
+tags: ["AI", "React", "TypeScript", "UX", "프론트엔드"]
 draft: false
 source: manual
 category: "AI·도구"

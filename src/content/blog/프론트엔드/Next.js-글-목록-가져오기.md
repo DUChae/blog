@@ -3,7 +3,7 @@ title: "[Next.js] 글 목록 가져오기"
 description: "구축한 백엔드로 글 목록을 동적으로 생성해 볼 것입니다.Next.js뿐만 아니라 React 18버전부터 이렇게 Server Component가 추가되었습니다."
 date: 2024-07-08T06:02:25.274Z
 updatedDate: 2026-11-09T09:41:17.896Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

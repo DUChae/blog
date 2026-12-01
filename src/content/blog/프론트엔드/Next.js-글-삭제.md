@@ -3,7 +3,7 @@ title: "[Next.js] 글 삭제"
 description: "Delete를 누르면 글이 삭제가 되도록 코딩해보겠습니다.그러기 위해서는 Control.js에서 delete버튼 부분을 수정하면 될 것 입니다."
 date: 2024-07-08T07:04:05.458Z
 updatedDate: 2026-11-27T06:00:14.055Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

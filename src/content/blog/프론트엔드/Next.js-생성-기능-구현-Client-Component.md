@@ -3,7 +3,7 @@ title: "[Next.js] 생성 기능 구현 - Client Component"
 description: "생성 기능을 구현하기 위해서는 onSubmit과 같은 사용자와 상호작용하는 코드가 필요합니다. 이런 코드는 서버 쪽에서 실행할 수 없기 때문에 클라이언트 쪽으로 전송되어서 실행되야 합니다."
 date: 2024-07-08T06:04:29.138Z
 updatedDate: 2026-10-31T15:32:27.683Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

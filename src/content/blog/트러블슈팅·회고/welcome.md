@@ -2,7 +2,7 @@
 title: "블로그를 시작합니다"
 description: "기술 블로그를 다시 시작했습니다. 왜 만들었는지, 글은 어떻게 올라가는지, 이 사이트가 무엇으로 만들어졌는지 정리했습니다."
 date: 2026-11-29
-tags: ["회고", "astro", "obsidian"]
+tags: ["회고", "Astro", "Obsidian"]
 category: "트러블슈팅·회고"
 series: "블로그 만들기"
 seriesOrder: 1

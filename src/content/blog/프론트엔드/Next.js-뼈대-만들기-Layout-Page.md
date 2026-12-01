@@ -3,7 +3,7 @@ title: "[Next.js] 뼈대 만들기 -Layout& Page"
 description: "하고 싶은 것은 웹을 소개하는 튜토리얼 사이트를 만들고 싶습니다.첫번째로 웹을 방문하면 welcome 메시지를 보여줄 것입니다.그 컨텐츠는 page.js가 리턴하는 값이 그 컨텐츠이기에 page.js를 수정해보지만 이 컨텐츠만으로는 안될 것입니다."
 date: 2024-07-08T05:56:26.852Z
 updatedDate: 2026-11-04T00:09:49.242Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

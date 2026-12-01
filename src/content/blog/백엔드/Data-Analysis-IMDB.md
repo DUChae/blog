@@ -3,7 +3,7 @@ title: "[Data Analysis] IMDB"
 description: "IMDB 데이터 분석 및 주요 인사이트\n\n이번 프로젝트에서는 IMDB 데이터를 분석하여 영화와 TV 콘텐츠의 장르별, 연도별, 그리고 평점과 투표 수 간의 관계를 시각화한 대시보드를 제작했습니다. 이를 통해 얻은 주요 인사이트를 공유합니다."
 date: 2024-12-01T10:32:38.713Z
 updatedDate: 2026-11-14T04:19:47.093Z
-tags: ["dataanalysis"]
+tags: ["데이터 분석"]
 draft: false
 source: manual
 category: "백엔드"

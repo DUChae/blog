@@ -3,7 +3,7 @@ title: "[JSP]Servlet request & response"
 description: "Servlet은 클라이언트의 요청을 처리하고 응답을 생성하는 Java 기반의 서버 측 프로그램입니다. 이 과정에서 HttpServletRequest와 HttpServletResponse는 각각 클라이언트와 서버 간의 데이터 흐름을 담당하며 핵심 역할을 합니다."
 date: 2025-01-14T04:40:03.192Z
 updatedDate: 2026-10-28T17:30:28.189Z
-tags: ["jsp"]
+tags: ["JSP"]
 draft: false
 source: manual
 category: "백엔드"

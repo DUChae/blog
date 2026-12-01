@@ -3,7 +3,7 @@ title: "Redis 통계를 이중 집계 없이 PostgreSQL로 옮기기"
 description: "자체 서버로 옮기면서 Upstash Redis에 쌓인 통계를 PostgreSQL로 옮겨야 했습니다. 문제는 Redis에 이벤트 원본이 거의 없다는 점이었습니다. 누적 숫자와 최근 로그 100줄이 전부인데, 최근 로그를 일반 이벤트로 옮기면 이미 숫자에 들어 있는 사건을 두 번 세게 됩니다.\n\nRedis에 있던 것\n\nRedis에는 전체 기간의 건별 기록이 없..."
 date: 2026-11-05T03:02:11.545Z
 updatedDate: 2026-11-28T11:05:46.106Z
-tags: ["PostgreSQL", "next.js", "redis", "마이그레이션"]
+tags: ["PostgreSQL", "Next.js", "Redis", "마이그레이션"]
 draft: false
 source: manual
 category: "트러블슈팅·회고"

@@ -3,7 +3,7 @@ title: "[Python] 예외 처리"
 description: "Python의 예외처리는 코드 실행 중 발생할 수 있는 오류를 관리하고 처리하는 데 중요한 역할을 합니다. 예외처리를 잘 이해하면 프로그램의 안정성을 높이고, 예기치 않은 상황에서도 프로그램이 올바르게 작동하도록 할 수 있습니다."
 date: 2024-07-25T07:15:13.531Z
 updatedDate: 2026-11-01T02:58:46.465Z
-tags: ["python"]
+tags: ["Python"]
 draft: false
 source: manual
 category: "백엔드"

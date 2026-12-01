@@ -3,7 +3,7 @@ title: "[Next.js] Single Page Application "
 description: "Next.js를 사용하면 저절로 좋아지는 것이 하나 있습니다. 바로 Server Side Rendering입니다.React는 Javascript 기술이기 때문에 Js가 동작하지 않으면 페이지가 아예 rendering 되지 않습니다."
 date: 2024-07-08T05:58:38.365Z
 updatedDate: 2026-11-18T07:03:19.605Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

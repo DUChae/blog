@@ -3,7 +3,7 @@ title: "[Next.js] 빌드와 배포"
 description: "개발을 끝냈다 치고 우리가 만든 것을 사용자에게 배포는 어떻게 하는지 알아봅시다.개발자 도구에서 Network탭을 통해 resources를 확인 할 수 있는데, 이는 서버에서 클라이언트로 전송한 용량을 나타내는 것입니다."
 date: 2024-07-08T05:53:04.361Z
 updatedDate: 2026-11-03T14:19:51.445Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

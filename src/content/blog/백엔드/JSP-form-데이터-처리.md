@@ -3,7 +3,7 @@ title: "[JSP] form 데이터 처리"
 description: "웹 애플리케이션에서 사용자의 Form 데이터를 처리하는 것은 매우 중요한 작업입니다. 이번 글에서는 Form 데이터를 처리하는 Servlet의 활용 방법과 doGet() 및 doPost() 메서드의 차이를 학습한 내용을 바탕으로 설명하겠습니다."
 date: 2025-01-14T08:20:37.418Z
 updatedDate: 2026-11-06T17:41:50.326Z
-tags: ["jsp"]
+tags: ["JSP"]
 draft: false
 source: manual
 category: "백엔드"

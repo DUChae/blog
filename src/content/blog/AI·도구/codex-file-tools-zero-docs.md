@@ -3,7 +3,7 @@ title: "Codex가 \"파일을 읽을 도구가 없다\"며 문서를 0개 만든 
 description: "초안 만들기 버튼을 눌렀는데 결과가 비어 있었어요. 같은 날 세 번 돌렸고, 세 번 모두 Codex는 \"지침과 기존 문서를 읽을 로컬 파일 도구가 없어 초안을 작성하지 못했다\"는 말을 남기고 끝났어요. 이틀 전에는 같은 엔진으로 다른 프로젝트의 문서가 만들어졌어요."
 date: 2026-11-27T02:17:44.400Z
 updatedDate: 2026-11-28T23:38:58.324Z
-tags: ["claude code", "codex", "트러블슈팅", "프롬프트"]
+tags: ["Claude Code", "Codex", "트러블슈팅", "프롬프트 엔지니어링"]
 draft: false
 source: manual
 category: "AI·도구"

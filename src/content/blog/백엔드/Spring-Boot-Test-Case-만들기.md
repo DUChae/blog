@@ -3,7 +3,7 @@ title: "[Spring Boot] Test Case 만들기"
 description: "이번 포스팅에서는 MemoryMemberRepository 클래스의 기능을 검증하는 JUnit 테스트 클래스를 자세히 살펴보겠습니다. 이 코드는 회원 정보를 메모리에 저장하고, 저장된 정보를 조회하는 기능을 가지고 있습니다."
 date: 2024-07-16T07:11:19.273Z
 updatedDate: 2026-11-14T21:32:22.088Z
-tags: ["Spring boot"]
+tags: ["Spring Boot"]
 draft: false
 source: manual
 category: "백엔드"

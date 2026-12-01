@@ -3,7 +3,7 @@ title: "CI에 린트를 붙였더니 합치기 전에는 돌지 않았다"
 description: "5편에서 빌드를 CI로 옮긴 뒤, 워크플로가 하는 일은 이미지를 만들어 올리는 것 하나였습니다. 린트와 타입 검사는 CI 어디에도 없었습니다.\n\n로컬에서 npm run lint를 돌려 보니 오류 7건과 경고 162건으로 실패하고 있었습니다. CI에 린트가 없으니 이 오류가 이미지 빌드를 막을 수도 없었습니다. 이 글은 그 검사를 CI에 붙이면서 둘 곳을 두..."
 date: 2026-11-06T03:03:08.766Z
 updatedDate: 2026-11-27T18:04:28.249Z
-tags: ["CI/CD", "ESLint", "github actions", "next.js"]
+tags: ["CI/CD", "ESLint", "GitHub Actions", "Next.js"]
 draft: false
 source: manual
 category: "트러블슈팅·회고"

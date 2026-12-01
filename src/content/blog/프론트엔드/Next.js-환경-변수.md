@@ -3,7 +3,7 @@ title: "[Next.js] 환경 변수"
 description: "주소를 보면 localhost로 하드코딩되어 있는 것을 볼 수 있습니다. 개발할 때 사용하는 API와 실서버에서 사용하는 API 주소가 다를 수 있습니다. 즉, 별도로 관리하는 필요성이 생길 수 있습니다. 그럴 땐 무엇을 봐야할까요?바로 환경변수를 살펴보면 됩니다."
 date: 2024-07-08T07:06:29.060Z
 updatedDate: 2026-11-04T13:48:30.819Z
-tags: ["next.js"]
+tags: ["Next.js"]
 draft: false
 source: manual
 category: "프론트엔드"

@@ -2,7 +2,7 @@
 title: "Obsidian 노트를 블로그로 옮기는 규칙"
 description: "비공개 볼트에서 공개할 글만 골라 옮기는 동기화 규칙을 정리했습니다. publish 표시, 문법 변환, 안전장치 순서로 설명합니다."
 date: 2026-11-29
-tags: ["obsidian", "automation", "github-actions"]
+tags: ["Obsidian", "자동화", "GitHub Actions"]
 category: "AI·도구"
 series: "블로그 만들기"
 seriesOrder: 2

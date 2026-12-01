@@ -3,7 +3,7 @@ title: "API 키를 넣으면 오히려 로그인 안 된 걸로 처리하게 만
 description: "AI를 부르는 가장 쉬운 방법은 API 키예요. 그런데 이 앱은 API 키가 환경에 있으면 지우고 CLI를 실행합니다. 키로 로그인된 CLI는 아예 \"로그인 안 됨\"으로 보여 줘요.\n\n> 문제: 로컬 도구가 AI를 부르는 방법으로 API 키와 CLI 구독 로그인이 있었"
 date: 2026-11-25T04:09:42.404Z
 updatedDate: 2026-11-29T00:03:44.051Z
-tags: ["AI", "claudecode", "cli", "codex", "node.js"]
+tags: ["AI", "Claude Code", "CLI", "Codex", "Node.js"]
 draft: false
 source: manual
 category: "AI·도구"

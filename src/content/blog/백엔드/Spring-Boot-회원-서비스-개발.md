@@ -3,7 +3,7 @@ title: "[Spring Boot] 회원 서비스 개발"
 description: "이 코드는 회원 정보를 관리하는 서비스 계층의 MemberService 클래스입니다. 이 클래스는 회원가입, 중복 회원 검증, 전체 회원 조회, 특정 회원 조회 등의 기능을 제공합니다. 각 메서드의 역할과 내부 동작을 이해하기 쉽게 주석과 함께 설명하겠습니다."
 date: 2024-07-16T08:04:12.287Z
 updatedDate: 2026-11-14T20:50:58.151Z
-tags: ["Spring boot"]
+tags: ["Spring Boot"]
 draft: false
 source: manual
 category: "백엔드"
