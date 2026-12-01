@@ -13,9 +13,11 @@ interface Props {
   updatedTime?: Date;
   tags?: string[];
   noindex?: boolean;
+  /** 홈 첫 방문 때 누아르 오프닝(HeroVisual 의 .noir-intro)을 재생할지 */
+  intro?: boolean;
 }
 
-const { title, description, type, publishedTime, updatedTime, tags, noindex } = Astro.props;
+const { title, description, type, publishedTime, updatedTime, tags, noindex, intro = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,7 +32,7 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex } = 
       tags={tags}
       noindex={noindex}
     />
-    <script is:inline define:vars={{ langKey: LANG_STORAGE_KEY }}>
+    <script is:inline define:vars={{ langKey: LANG_STORAGE_KEY, intro }}>
       // 첫 페인트 전에 테마와 언어를 정해 깜빡임을 막습니다.
       (() => {
         try {
@@ -47,6 +49,20 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex } = 
           document.documentElement.lang = lang;
         } catch {
           document.documentElement.dataset.lang = 'ko';
+        }
+
+        // 오프닝은 세션당 한 번, 동작 줄이기 설정이면 건너뜁니다. 페인트 전에 정해야 본문이 먼저 비치지 않습니다.
+        try {
+          if (
+            intro &&
+            !sessionStorage.getItem('intro-seen') &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            document.documentElement.dataset.intro = '';
+            sessionStorage.setItem('intro-seen', '1');
+          }
+        } catch {
+          /* 저장소를 못 쓰면 오프닝 없이 바로 보여 줍니다. */
         }
       })();
     </script>

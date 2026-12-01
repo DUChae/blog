@@ -13,7 +13,7 @@ const yearCount = posts.filter((post) => post.data.date.getFullYear() === thisYe
 const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? ''), 0);
 ---
 
-<BaseLayout type="website">
+<BaseLayout type="website" intro>
   <HeroVisual
     postCount={posts.length}
     seriesCount={seriesCount}

@@ -4,6 +4,7 @@
  * - "DU" 와 "Product Engineer" 가 글자 뒤 바닥에 그림자를 눕히고, 커서가 조명이 되어 그림자 방향과 길이를 바꿉니다.
  * - 첫 방문 때 한 번 조명이 넘어오며 그림자가 자리를 잡습니다(global.css 의 cast-swing).
  * - prefers-reduced-motion 이거나 터치 입력이면 그림자는 제자리에 둡니다.
+ * - 세션 첫 방문이면 그 전에 누아르 오프닝(.noir-intro)이 4초 남짓 돕니다. 켤지는 BaseLayout 이 html[data-intro] 로 정합니다.
  */
 import { SITE } from '../consts';
 import { formatDateShort } from '../lib/posts';
@@ -26,6 +27,23 @@ const totalHours = Math.round(totalMinutes / 60);
 const thisYear = new Date().getFullYear();
 const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 ---
+
+<div class="noir-intro" aria-hidden="true" data-intro-overlay>
+  <div class="noir-intro__light"></div>
+  <div class="noir-intro__blinds"></div>
+  <div class="noir-intro__rain"></div>
+  <p class="noir-intro__credit">DU.dev PRESENTS</p>
+  <p class="noir-intro__title" data-cast="DU">DU</p>
+  <p class="noir-intro__role">PRODUCT ENGINEER</p>
+  <div class="noir-intro__bar"></div>
+  <div class="noir-intro__wash"></div>
+  <div class="noir-intro__vignette"></div>
+  <div class="noir-intro__grain"></div>
+  <div class="noir-intro__band noir-intro__band--top"></div>
+  <div class="noir-intro__band noir-intro__band--bottom">
+    <span class="noir-intro__skip"><span class="i18n-ko">눌러서 건너뛰기</span><span class="i18n-en">Press to skip</span></span>
+  </div>
+</div>
 
 <section class="hero-poster overflow-hidden border-b-2 border-line-strong" data-hero>
   <div class="container-page grid min-h-[calc(100svh-6.5rem)] content-end gap-y-8 pb-12 pt-16 sm:min-h-[calc(100svh-3.5rem)] lg:grid-cols-12 lg:gap-x-8">
@@ -98,6 +116,28 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 </section>
 
 <script>
+  const root = document.documentElement;
+  const intro = document.querySelector<HTMLElement>('[data-intro-overlay]');
+
+  if (intro && 'intro' in root.dataset) {
+    let done = false;
+    const finish = (skipped: boolean) => {
+      if (done) return;
+      done = true;
+      // 건너뛰면 지금 시각부터 히어로 등장 모션이 시작되게 지연을 당깁니다.
+      if (skipped) root.style.setProperty('--intro-delay', `${Math.round(Number(document.timeline.currentTime ?? 0))}ms`);
+      intro.hidden = true;
+      removeEventListener('keydown', skip);
+    };
+    const skip = () => finish(true);
+    intro.addEventListener('pointerdown', skip);
+    addEventListener('keydown', skip);
+    intro.addEventListener('animationend', (event) => {
+      if (event.target === intro) finish(false);
+    });
+    setTimeout(() => finish(false), 5500); // 애니메이션 이벤트가 안 와도 화면을 가두지 않게
+  }
+
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
