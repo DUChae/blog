@@ -1,6 +1,6 @@
 ---
 title: "[JDBC] 기본 구성 요소 및 문법"
-description: "JDBC (Java Database Connectivity) API를 사용하는 방법이 궁금하여 정리해보고자 합니다. JDBC는 Java 애플리케이션이 다양한 관계형 데이터베이스와 상호작용할 수 있도록 표준화된 방법을 제공합니다.\n\nJDBC 기본 구성 요소 및 문법\n\nJDBC를 사용하여 SQL 쿼리를 실행하려면 다음과 같은 단계를 거칩니다.\n\nJDBC 드라이..."
+description: "JDBC (Java Database Connectivity) API를 사용하는 방법이 궁금하여 정리해보고자 합니다. JDBC는 Java 애플리케이션이 다양한 관계형 데이터베이스와 상호작용할 수 있도록 표준화된 방법을 제공합니다."
 date: 2025-06-06T00:55:50.955Z
 updatedDate: 2026-10-23T00:54:13.895Z
 tags: ["JDBC"]

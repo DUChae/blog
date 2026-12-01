@@ -1,6 +1,6 @@
 ---
 title: "[Software Engineering] Software Process"
-description: "The Software Process\n\nSoftware system 을 개발하기 위해 요구되는 structured된 activities의 집합\n다양한 Software process들이 있지만 모두 밑의 것들을 포함한다.\n    Specification\n    Design and Implementation ( Development)\n    Validation..."
+description: "Software system 을 개발하기 위해 요구되는 structured된 activities의 집합 다양한 Software process들이 있지만 모두 밑의 것들을 포함한다."
 date: 2024-07-08T07:36:32.835Z
 updatedDate: 2026-11-10T14:23:30.279Z
 tags: ["Software Engineering"]

@@ -1,6 +1,6 @@
 ---
 title: "[JS] Optional"
-description: "1. Optional이란?\n\nOptional은 Java 8에서 도입된 클래스입니다. 이는 값이 존재할 수도 있고 존재하지 않을 수도 있는 컨테이너 객체를 나타냅니다."
+description: "Optional은 Java 8에서 도입된 클래스입니다. 이는 값이 존재할 수도 있고 존재하지 않을 수도 있는 컨테이너 객체를 나타냅니다."
 date: 2024-07-14T05:07:57.717Z
 updatedDate: 2026-10-31T04:15:12.101Z
 tags: ["JavaScript"]

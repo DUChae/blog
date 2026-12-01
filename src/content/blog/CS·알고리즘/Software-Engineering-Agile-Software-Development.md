@@ -1,6 +1,6 @@
 ---
 title: "[Software Engineering] Agile Software Development"
-description: "Agile Development\n\nRequirement change에 대해서 민첩하게 반응하는 model\n배경\n    Software process하는데 overhead가 너무 많다\n    Waterfall 의 경우 , 각 단계마다 끝났다는 기준은 그 단계에서 요구하는 document를 끝내야 끝난 것이다.\n    그러한 것들이 overhead ( doc..."
+description: "Requirement change에 대해서 민첩하게 반응하는 model 배경 Software process하는데 overhead가 너무 많다 Waterfall 의 경우 , 각 단계마다 끝났다는 기준은 그 단계에서 요구하는 document를 끝내야 끝난 것이다."
 date: 2024-07-08T07:38:56.484Z
 updatedDate: 2026-11-10T08:22:14.309Z
 tags: ["Software Engineering"]
