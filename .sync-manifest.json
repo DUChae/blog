@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-01T05:46:47.691Z",
+  "syncedAt": "2026-12-02T06:40:26.486Z",
   "posts": [
     "src/content/blog/백엔드/capture-timeout-stalled-load-tall-page.md",
     "src/content/blog/백엔드/headless-capture-soft-404-blank-page.md",
@@ -8,6 +8,7 @@
     "src/content/blog/백엔드/node-26-filehandle-gc-crash.md",
     "src/content/blog/백엔드/php-to-node-puppeteer-rewrite.md",
     "src/content/blog/백엔드/settlement-bigint-decimal-no-rounding.md",
+    "src/content/blog/백엔드/shared-server-bind-mount-pitfalls.md",
     "src/content/blog/백엔드/shorts-custom-id-asset-report-join.md",
     "src/content/blog/백엔드/sync-capture-api-on-async-queue.md",
     "src/content/blog/트러블슈팅·회고/pagefind-sigill-no-avx.md",
@@ -20,6 +21,7 @@
     "src/content/translations/en/node-26-filehandle-gc-crash.md",
     "src/content/translations/en/php-to-node-puppeteer-rewrite.md",
     "src/content/translations/en/settlement-bigint-decimal-no-rounding.md",
+    "src/content/translations/en/shared-server-bind-mount-pitfalls.md",
     "src/content/translations/en/shorts-custom-id-asset-report-join.md",
     "src/content/translations/en/sync-capture-api-on-async-queue.md",
     "src/content/translations/en/pagefind-sigill-no-avx.md",
