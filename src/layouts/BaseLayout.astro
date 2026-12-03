@@ -16,13 +16,18 @@ interface Props {
   /** 홈 첫 방문 때 누아르 오프닝(HeroVisual 의 .noir-intro)을 재생할지 */
   intro?: boolean;
   ogImage?: string;
+  alternates?: { hreflang: string; href: string }[];
+  /** 주소 자체가 한 언어를 뜻할 때(/en/...) 저장된 언어 설정보다 먼저 씁니다. */
+  lang?: 'ko' | 'en';
 }
 
-const { title, description, type, publishedTime, updatedTime, tags, noindex, intro = false, ogImage } = Astro.props;
+const { title, description, type, publishedTime, updatedTime, tags, noindex, intro = false, ogImage, alternates, lang } =
+  Astro.props;
+const htmlLang = lang ?? 'ko';
 ---
 
 <!doctype html>
-<html lang="ko" data-theme="light" data-lang="ko">
+<html lang={htmlLang} data-theme="light" data-lang={htmlLang}>
   <head>
     <BaseHead
       title={title}
@@ -33,8 +38,10 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex, int
       tags={tags}
       noindex={noindex}
       ogImage={ogImage}
+      alternates={alternates}
+      lang={lang}
     />
-    <script is:inline define:vars={{ langKey: LANG_STORAGE_KEY, intro }}>
+    <script is:inline define:vars={{ langKey: LANG_STORAGE_KEY, intro, forcedLang: lang ?? null }}>
       // 첫 페인트 전에 테마와 언어를 정해 깜빡임을 막습니다.
       (() => {
         try {
@@ -46,11 +53,13 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex, int
         }
 
         try {
-          const lang = localStorage.getItem(langKey) === 'en' ? 'en' : 'ko';
+          const lang = forcedLang || (localStorage.getItem(langKey) === 'en' ? 'en' : 'ko');
+          // EN 주소로 들어온 사람은 다음 글(한국어 주소)에서도 영어로 보도록 설정을 맞춥니다.
+          if (forcedLang) localStorage.setItem(langKey, forcedLang);
           document.documentElement.dataset.lang = lang;
           document.documentElement.lang = lang;
         } catch {
-          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.dataset.lang = forcedLang || 'ko';
         }
 
         // 오프닝은 세션당 한 번, 동작 줄이기 설정이면 건너뜁니다. 페인트 전에 정해야 본문이 먼저 비치지 않습니다.

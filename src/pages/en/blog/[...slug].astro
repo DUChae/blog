@@ -1,0 +1,13 @@
+---
+// 영어판이 있는 글을 /en/blog/<slug>/ 주소로 따로 내는 페이지. 화면은 한국어 글 페이지를 그대로 쓰고 언어만 EN 으로 고정합니다.
+import PostPage, { getStaticPaths as getPostPaths } from '../../blog/[...slug].astro';
+import { translationOf } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const paths = await getPostPaths();
+  const translated = await Promise.all(paths.map(async (path) => Boolean(await translationOf(path.props.post))));
+  return paths.filter((_, index) => translated[index]);
+}
+---
+
+<PostPage {...Astro.props} lang="en" />

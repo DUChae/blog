@@ -68,6 +68,7 @@ npm run preview   # 빌드 결과 미리보기
 
 - 원문의 `updatedDate` 가 `translatedFrom` 보다 새로우면 EN 모드에서 "원문이 번역 뒤에 바뀌었다"는 안내가 붙습니다. 원문을 고친 뒤에는 영어판도 고치고 `translatedFrom` 을 맞춰 주세요.
 - 영어판이 없는 글(`lang: 'ko'`)을 EN 모드에서 열면 본문 위에 *Korean original — English translation is not available yet.* 안내가 붙습니다.
+- 영어판이 있는 글은 `/en/blog/<slug>/` 주소로도 나갑니다(`src/pages/en/blog/[...slug].astro`). 이 주소는 언어를 EN으로 고정해 열고, 두 주소가 `hreflang`으로 서로를 가리킵니다. 검색(Pagefind) 색인에는 한국어 주소만 들어갑니다.
 
 ## Cloudflare Pages 연결 (3단계)
 

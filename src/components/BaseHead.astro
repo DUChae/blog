@@ -12,6 +12,10 @@ interface Props {
   noindex?: boolean;
   /** 사이트 기준 경로. 없으면 공용 미리보기 이미지를 씁니다. */
   ogImage?: string;
+  /** 같은 글의 언어별 주소 (hreflang) */
+  alternates?: { hreflang: string; href: string }[];
+  /** 이 주소가 담은 언어. EN 주소에서만 'en' 입니다. */
+  lang?: 'ko' | 'en';
 }
 
 const {
@@ -23,6 +27,8 @@ const {
   tags = [],
   noindex = false,
   ogImage: ogPath = '/og-default.png',
+  alternates = [],
+  lang = 'ko',
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.role}`;
@@ -30,6 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
 const origin = (Astro.site ?? SITE.url).href.replace(/\/$/, '');
 // 기본값은 홈 히어로를 1200x630으로 찍은 PNG, 글은 제목을 넣은 PNG입니다. 카카오톡·X·페이스북 미리보기는 SVG를 못 읽습니다.
 const ogImage = new URL(ogPath, origin).href;
+const inLanguage = lang === 'en' ? 'en-US' : 'ko-KR';
 const isArticle = type === 'article';
 
 const jsonLd = isArticle
@@ -40,7 +47,7 @@ const jsonLd = isArticle
       description,
       datePublished: publishedTime?.toISOString(),
       dateModified: (updatedTime ?? publishedTime)?.toISOString(),
-      inLanguage: 'ko-KR',
+      inLanguage,
       author: { '@type': 'Person', name: SITE.author, url: SITE.github },
       publisher: { '@type': 'Person', name: SITE.author, url: SITE.github },
       mainEntityOfPage: canonical,
@@ -65,6 +72,7 @@ const jsonLd = isArticle
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.href, origin).href} />)}
 <meta name="author" content={SITE.author} />
 <meta name="google-site-verification" content="27vuLREcGBPhv7kai7D5cRtnkVlQLu8cVHQqP1g3FH4" />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -89,7 +97,7 @@ const jsonLd = isArticle
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:locale" content={SITE.locale} />
+<meta property="og:locale" content={lang === 'en' ? 'en_US' : SITE.locale} />
 {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 {updatedTime && <meta property="article:modified_time" content={updatedTime.toISOString()} />}
 {tags.map((tag) => <meta property="article:tag" content={tag} />)}
