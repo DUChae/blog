@@ -25,6 +25,8 @@
     "pagefind": "1.5.2",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
+    "satori": "^0.64.3",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.1.17"
   }
 }

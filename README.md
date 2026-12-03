@@ -206,6 +206,7 @@ public/                   # favicon, robots.txt, og-default, images/vault
 
 - `src/consts.ts` — 사이트 제목, 소개, `url`, GitHub 링크. `url` 은 `astro.config.mjs` 의 `site` 와 자동으로 연결됩니다.
 - `src/pages/about.astro` — 소개 문단과 기술 목록.
-- `public/og-default.png` — 공유 미리보기 이미지(1200×630). 홈 히어로에서 메뉴·버튼·통계를 숨기고 찍은 화면이라, 히어로를 바꾸면 다시 찍어야 합니다.
+- `public/og-default.png` — 홈·목록 페이지의 공유 미리보기 이미지(1200×630). 홈 히어로에서 메뉴·버튼·통계를 숨기고 찍은 화면이라, 히어로를 바꾸면 다시 찍어야 합니다.
+- 글 페이지의 미리보기는 빌드 때 `src/pages/og/[lang]/[slug].png.ts` 가 satori + sharp 로 제목을 넣어 만듭니다(`/og/ko/<slug>.png`, 영어판은 `/og/en/<slug>.png`). 서체는 `src/assets/fonts/BlackHanSans-Regular.ttf`(OFL)이고, 이 서체에 없는 `·`·`–`·이모지는 바꾸거나 뺍니다.
 - `src/scripts/mermaid.ts` — Mermaid 엔진 버전(`MERMAID_VERSION`, 기본 11.12.2).
 - `public/robots.txt` — Sitemap 주소.

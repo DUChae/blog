@@ -15,9 +15,10 @@ interface Props {
   noindex?: boolean;
   /** 홈 첫 방문 때 누아르 오프닝(HeroVisual 의 .noir-intro)을 재생할지 */
   intro?: boolean;
+  ogImage?: string;
 }
 
-const { title, description, type, publishedTime, updatedTime, tags, noindex, intro = false } = Astro.props;
+const { title, description, type, publishedTime, updatedTime, tags, noindex, intro = false, ogImage } = Astro.props;
 ---
 
 <!doctype html>
@@ -31,6 +32,7 @@ const { title, description, type, publishedTime, updatedTime, tags, noindex, int
       updatedTime={updatedTime}
       tags={tags}
       noindex={noindex}
+      ogImage={ogImage}
     />
     <script is:inline define:vars={{ langKey: LANG_STORAGE_KEY, intro }}>
       // 첫 페인트 전에 테마와 언어를 정해 깜빡임을 막습니다.

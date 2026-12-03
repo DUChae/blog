@@ -65,6 +65,7 @@ const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.i
 <BaseLayout
   title={title}
   description={description || `${title} — ${post.data.tags.join(', ')}`}
+  ogImage={`/og/ko/${postSlug(post)}.png`}
   type="article"
   publishedTime={date}
   updatedTime={updatedDate}
