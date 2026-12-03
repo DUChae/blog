@@ -63,6 +63,7 @@ const tocSets = enRendered
   : [{ items: toc, cls: '' }];
 const minutes = readingTime(post.body ?? '');
 const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.id) : -1;
+const nextInSeries = series?.posts[seriesIndex + 1] ?? null;
 
 const slug = postSlug(post);
 const enUrl = `/en${postUrl(post)}`;
@@ -91,6 +92,7 @@ const pagefind = !enRoute;
   updatedTime={updatedDate}
   tags={tags}
 >
+  <div class="read-progress" aria-hidden="true"></div>
   <div class="container-page pt-8">
     <a href="/blog/" class="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted no-underline hover:text-fg">
       <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>
@@ -246,6 +248,20 @@ const pagefind = !enRoute;
               <span class="i18n-ko">{formatDate(updatedDate)}</span><span class="i18n-en">{formatDateEn(updatedDate)}</span>
             </time>
           </p>
+        )
+      }
+
+      {
+        nextInSeries && series && (
+          <a href={postUrl(nextInSeries)} class="group mt-16 block border-y-2 border-line-strong py-6 no-underline">
+            <span class="label">
+              <span class="i18n-ko">시리즈 다음 편 · {seriesIndex + 2}/{series.posts.length}</span>
+              <span class="i18n-en">Next in series · {seriesIndex + 2}/{series.posts.length}</span>
+            </span>
+            <span class="mt-2 block text-lg font-bold text-fg">
+              <span class="link-draw"><PostText post={nextInSeries} /></span>
+            </span>
+          </a>
         )
       }
 
