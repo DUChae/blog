@@ -60,6 +60,10 @@ export const SERIES_LABELS_EN: Record<string, string> = {
   '공공 웹사이트 구축기': 'Building a public-sector website',
   '블로그 만들기': 'Building this blog',
   '음원 정산 자동화 구축기': 'Automating music royalty settlement',
+  '챗봇 구축기': 'Building an AI chatbot',
+  '웹 캡처 서비스 구축기': 'Building a web capture service',
+  '웹빌더 에디터 고도화기': 'Modernizing a web builder editor',
+  'AI 사용량 통합 대시보드 구축기': 'Building a unified AI usage dashboard',
 };
 
 export function seriesLabelEn(name: string): string {
