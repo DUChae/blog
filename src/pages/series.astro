@@ -8,7 +8,6 @@ import { formatDateShort, getPosts, postUrl, seriesGroups, tagGroups } from '../
 
 const posts = await getPosts();
 const series = seriesGroups(posts);
-const PREVIEW = 5;
 
 const span = (list: typeof posts) => {
   const times = list.map((post) => post.data.date.getTime());
@@ -21,59 +20,45 @@ const span = (list: typeof posts) => {
 <BaseLayout title="시리즈" description="프로젝트 하나를 몇 달씩 따라간 DU의 연재 기록을 시리즈별로 모았습니다." type="website">
   <ArchiveTabs current="series" postCount={posts.length} seriesCount={series.length} tagCount={tagGroups(posts).length} />
 
-  <div class="container-page mt-12 grid gap-16">
+  <div class="container-page mt-6">
     {
       series.length > 0 ? (
-        series.map((group) => {
-          const head = group.posts.slice(0, PREVIEW);
-          const rest = group.posts.slice(PREVIEW);
-          return (
-            <section aria-label={group.name}>
-              <h2 class="font-display text-4xl text-fg"><SeriesName name={group.name} /></h2>
-              <dl class="billing mt-4">
-                <div>
-                  <dt><span class="i18n-ko">편수</span><span class="i18n-en">Posts</span></dt>
-                  <dd><span class="i18n-ko">{group.posts.length}편</span><span class="i18n-en">{group.posts.length}</span></dd>
-                </div>
-                <div>
-                  <dt><span class="i18n-ko">기간</span><span class="i18n-en">Span</span></dt>
-                  <dd>{span(group.posts)}</dd>
-                </div>
-              </dl>
-              <ol class="mt-2">
-                {head.map((post, index) => (
+        <div class="series-accs">
+          {series.map((group) => (
+            <details class="series-acc">
+              <summary class="series-acc__summary">
+                <h2 class="series-acc__title text-3xl text-fg sm:text-4xl">
+                  <SeriesName name={group.name} />
+                </h2>
+                <span class="series-acc__meta">
+                  <span class="series-acc__cell">
+                    <span class="series-acc__label"><span class="i18n-ko">편수</span><span class="i18n-en">Posts</span></span>
+                    <span class="series-acc__value">
+                      <span class="i18n-ko">{group.posts.length}편</span><span class="i18n-en">{group.posts.length}</span>
+                    </span>
+                  </span>
+                  <span class="series-acc__cell">
+                    <span class="series-acc__label"><span class="i18n-ko">기간</span><span class="i18n-en">Span</span></span>
+                    <span class="series-acc__value">{span(group.posts)}</span>
+                  </span>
+                </span>
+                <svg class="series-acc__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 3l5 5-5 5"></path>
+                </svg>
+              </summary>
+              <ol class="series-acc__list">
+                {group.posts.map((post, index) => (
                   <li>
-                    <a href={postUrl(post)} class="group grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-line py-4 no-underline">
-                      <span class="font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
-                      <span class="self-center text-lg font-semibold text-fg"><span class="link-draw"><PostText post={post} /></span></span>
+                    <a href={postUrl(post)} class="group series-acc__item border-b border-line no-underline">
+                      <span class="series-acc__num font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
+                      <span class="series-acc__name"><span class="link-draw"><PostText post={post} /></span></span>
                     </a>
                   </li>
                 ))}
               </ol>
-              {rest.length > 0 && (
-                <details class="group/more">
-                  <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-sm font-semibold text-fg">
-                    <svg class="size-4 transition-transform group-open/more:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M6 3l5 5-5 5"></path>
-                    </svg>
-                    <span class="i18n-ko">나머지 {rest.length}편 더 보기</span>
-                    <span class="i18n-en">Show {rest.length} more</span>
-                  </summary>
-                  <ol start={PREVIEW + 1}>
-                    {rest.map((post, index) => (
-                      <li>
-                        <a href={postUrl(post)} class="group grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-line py-4 no-underline">
-                          <span class="font-display text-2xl text-subtle tabular-nums">{PREVIEW + index + 1}</span>
-                          <span class="self-center text-lg font-semibold text-fg"><span class="link-draw"><PostText post={post} /></span></span>
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              )}
-            </section>
-          );
-        })
+            </details>
+          ))}
+        </div>
       ) : (
         <p class="py-16 text-center text-base text-muted">
           <span class="i18n-ko">아직 묶인 시리즈가 없습니다. 글에 series 값을 넣으면 여기에 모입니다.</span>

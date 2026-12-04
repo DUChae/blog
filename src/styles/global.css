@@ -1268,6 +1268,157 @@
   overflow-wrap: anywhere;
 }
 
+/* ── 시리즈 목록 (/series/) ─────────────────────────────── */
+/* 시리즈 하나가 한 줄입니다. 머리(제목·편수·기간)를 누르면 그 시리즈의 글 목록이 열리고 닫힙니다. */
+.series-accs {
+  border-top: 1px solid var(--line);
+}
+
+.series-acc {
+  border-bottom: 1px solid var(--line);
+}
+
+.series-acc__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.series-acc__summary::-webkit-details-marker {
+  display: none;
+}
+
+.series-acc__summary::marker {
+  content: '';
+}
+
+.series-acc__title {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.series-acc__summary:hover .series-acc__title {
+  color: var(--accent);
+}
+
+.series-acc__meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+}
+
+.series-acc__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 14px;
+  margin-right: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.series-acc__cell:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+
+.series-acc__label {
+  display: block;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.series-acc__value {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 650;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.series-acc__chevron {
+  grid-column: 2;
+  grid-row: 1;
+  width: 16px;
+  height: 16px;
+  color: var(--fg-subtle);
+  transition: transform 0.2s var(--ease-out-expo);
+}
+
+.series-acc[open] .series-acc__chevron {
+  transform: rotate(90deg);
+}
+
+.series-acc__list {
+  padding: 2px 0 14px;
+}
+
+.series-acc__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+}
+
+.series-acc__num {
+  line-height: 1.2;
+}
+
+.series-acc__name {
+  min-width: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .series-acc__summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 20px 0;
+  }
+
+  .series-acc__meta {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+
+  .series-acc__chevron {
+    grid-column: 3;
+  }
+
+  .series-acc__item {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .series-acc__name {
+    font-size: 1.125rem;
+  }
+}
+
 /* ── 좁은 화면 보정 ─────────────────────────────────────── */
 /* 긴 제목·영어 단어·URL 이 상자 밖으로 나가지 않도록 필요한 곳에서 끊을 수 있게 둡니다. */
 .cast--title,
