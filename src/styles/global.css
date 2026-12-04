@@ -1316,6 +1316,16 @@
     padding: 16px 8px;
   }
 
+  /* 아주 넓은 다이어그램은 글씨가 읽히도록 자연 크기를 유지하고 상자 안에서만 가로로 넘깁니다.
+     왼쪽 정렬이라 가려진 왼쪽 끝도 스크롤로 볼 수 있습니다. */
+  .mermaid[data-wide] {
+    text-align: left;
+  }
+
+  .mermaid[data-wide] svg {
+    max-width: none;
+  }
+
   .series-box__summary {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

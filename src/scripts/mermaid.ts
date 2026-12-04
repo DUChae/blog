@@ -28,6 +28,17 @@ if (nodes.length > 0) {
     node.removeAttribute('data-processed');
     node.textContent = node.dataset.source ?? '';
     delete node.dataset.rendered;
+    delete node.dataset.wide;
+  };
+
+  // 상자보다 훨씬 넓은 그림은 줄여 그리면 글씨가 읽히지 않습니다.
+  // 좁은 화면에서는 자연 크기로 두고 상자 안에서만 가로로 넘기도록 CSS 에 알려 줍니다.
+  const markWide = (node: HTMLElement) => {
+    const svg = node.querySelector('svg');
+    const natural = Number.parseFloat(svg?.getAttribute('width') ?? '');
+    if (!Number.isFinite(natural)) return;
+    if (natural > node.clientWidth * 1.2) node.dataset.wide = 'true';
+    else delete node.dataset.wide;
   };
 
   const mermaid = await import(/* @vite-ignore */ MERMAID_ESM)
@@ -67,7 +78,10 @@ if (nodes.length > 0) {
       // 높이가 0 인 채로 끝났다면(부모 폭이 0 인 순간 등) 다음 기회에 다시 그립니다.
       for (const node of targets) {
         const svg = node.querySelector('svg');
-        if (svg && svg.getBoundingClientRect().height > 0) node.dataset.rendered = 'true';
+        if (svg && svg.getBoundingClientRect().height > 0) {
+          node.dataset.rendered = 'true';
+          markWide(node);
+        }
       }
     };
 
@@ -84,6 +98,11 @@ if (nodes.length > 0) {
 
     // 언어 토글: 새로 보이게 된 쪽의 아직 안 그린 그림을 그립니다.
     document.addEventListener('langchange', request);
+
+    // 창 폭이 바뀌어 상자 폭이 달라지면 넘길지 여부만 다시 판단합니다.
+    window.addEventListener('resize', () => {
+      for (const node of nodes) if (node.dataset.rendered === 'true') markWide(node);
+    });
 
     await draw();
   }
