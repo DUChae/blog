@@ -146,6 +146,8 @@
 /* 밑줄이 왼쪽에서 그려지는 링크 */
 .link-draw {
   text-decoration: none;
+  /* 목록 제목의 긴 영어 단어·URL 이 상자 밖으로 나가지 않게 어디서든 끊습니다. */
+  overflow-wrap: anywhere;
   background-image: linear-gradient(var(--accent), var(--accent));
   background-repeat: no-repeat;
   background-position: 0 100%;
@@ -374,7 +376,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   min-height: 44px;
+  overflow-wrap: anywhere;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
   font-size: 0.875rem;
