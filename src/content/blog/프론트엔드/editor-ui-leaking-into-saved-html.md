@@ -1,7 +1,7 @@
 ---
 title: "드래그 핸들이 본문에 저장됐어요: 편집 UI와 콘텐츠를 분리하는 규칙"
-description: "에디터에 얹은 편집 UI가 저장되는 HTML에 섞이면, 사용자는 자기 글을 열었을 때 정체불명의 태그를 보게 돼요. 핸들이 저장되던 문제, 카드에 링크를 걸면 레이아웃이 깨지던 문제, 아이콘을 바꾸면 정렬이 풀리던 문제를 같은 원칙으로 고친 과정을 정리했어요."
-date: 2026-12-04
+description: "에디터에 얹은 편집 UI가 저장되는 HTML에 섞이면 사용자는 자기 글을 열었을 때 정체불명의 태그를 보게 돼요. 핸들이 저장되던 문제, 카드에 링크를 걸면 레이아웃이 깨지던 문제, 아이콘을 바꾸면 정렬이 풀리던 문제를 같은 원칙과 세 개의 코드로 고친 과정이에요."
+date: 2026-09-22
 tags: ["Summernote", "JavaScript", "DOM", "레거시", "ContentEditable"]
 category: "프론트엔드"
 series: "웹빌더 에디터 고도화기"
@@ -25,25 +25,76 @@ source: obsidian
 
 사용자 입장에서는 자기 문단 안에 정체불명의 태그가 생긴 것이고, 다시 편집하면 핸들이 두 개로 늘어나요. 눈에 잘 띄지 않아서 한동안 발견되지 않았어요.
 
-고친 방법은 두 단계예요.
+고친 방법은 두 단계예요. 먼저 핸들을 처음부터 `body` 직속에 두고 화면 좌표만 갱신했어요. 대상 요소의 자식이 아니니 저장될 일이 없어요.
 
-1. 핸들을 처음부터 `body` 직속에 두고, 화면 좌표만 갱신했어요. 대상 요소의 자식이 아니니 저장될 일이 없어요.
-2. 그래도 화면에 그리는 UI가 있으니, 저장할 때 원본이 아니라 복사본을 만들어 그 안에서만 정리했어요.
+```javascript
+// 핸들은 문서 최상단에 한 번만 만들고, 좌표만 따라가게 해요
+const handles = createHandles();
+document.body.appendChild(handles.root);   // 편집 영역 바깥
 
-복사본에서 지우는 것은 우리가 만든 것뿐이에요. 편집 UI 요소, 미리보기용 표식, 그리고 아무도 참조하지 않는 우리가 생성한 CSS예요. 사용자가 원래 넣은 태그와 스타일은 손대지 않았어요.
+function follow(target) {
+  const box = target.getBoundingClientRect();
+  handles.root.style.transform =
+    `translate3d(${box.left + box.width - 12}px, ${box.top - 12}px, 0)`;  // fixed 기준
+}
+```
 
-저장 사본을 따로 만드는 방식의 장점은 실행 취소예요. 원본 DOM을 그대로 두니, 저장을 눌러도 실행 취소 기록이 깨지지 않아요.
+두 번째는 저장할 때 원본이 아니라 복사본을 만들어 그 안에서만 정리하는 것이에요. 우리가 만든 것만 지워요. 편집 UI 요소, 미리보기용 표식, 그리고 아무도 참조하지 않는 우리가 생성한 CSS예요. 사용자가 원래 넣은 태그와 스타일은 손대지 않아요.
+
+```javascript
+const MARKER = /^(ve-|data-ve-)/;          // 우리가 만든 클래스·속성 접두어
+
+function toSavableHtml(editor) {
+  const copy = editor.cloneNode(true);       // 원본 DOM은 그대로 둬요
+  copy.querySelectorAll('[data-ve-ui]').forEach((node) => node.remove());
+  copy.querySelectorAll('*').forEach((node) => {
+    [...node.attributes].forEach((attr) => {
+      if (MARKER.test(attr.name) || MARKER.test(attr.value)) node.removeAttribute(attr.name);
+    });
+  });
+  dropOrphanStyles(copy);                    // 참조가 사라진 생성 CSS만 제거해요
+  return copy.innerHTML;
+}
+```
+
+복사본을 쓰는 이유는 실행 취소예요. 원본 DOM을 그대로 두니, 저장을 눌러도 실행 취소 기록이 깨지지 않아요. 저장용 복사본은 그 순간에만 존재하고 버려져요.
+
+이 규칙은 우리가 만든 것을 전부 알고 있어야 동작해요. 나중에 기능을 추가하면서 표식을 하나 빠뜨리면 같은 사고가 다시 나요. 그래서 기능을 지울 때도 버튼, 이벤트, 전용 함수, CSS, 검사를 같이 지웠어요. 남은 코드가 다음 사람의 판단을 흐리게 하니까요.
 
 ## 사고 2. 카드에 링크를 걸면 레이아웃이 깨졌어요
 
-카드 전체를 선택하고 링크를 걸면 카드가 세로로 늘어서고 버튼 모양이 사라졌어요. 에디터의 기본 링크 처리가 선택 영역을 요소 단위로 감싸는데, 여기서 두 가지가 겹쳤어요.
+카드 전체를 선택하고 링크를 걸면 카드가 세로로 늘어서고 버튼 모양이 사라졌어요. 원인이 두 개 겹쳤어요.
 
 - 요소 사이의 공백까지 빈 `<a>`로 감싸서, flex와 grid 레이아웃에 빈 칸이 생겼어요.
 - 바로 옆에 있던 기존 `<a class="btn">`과 하나로 합쳐지면서 class와 style을 덮어썼어요.
 
-근본 원인은 선택 영역을 요소 단위로 처리한 것이었어요. 카드 안의 글자 일부만 골라도 카드 전체가 대상이 됐어요.
+근본 원인은 에디터의 기본 링크 처리가 선택 영역을 **요소 단위**로 다룬 것이었어요. 카드 안의 글자 일부만 골라도 카드 전체가 대상이 됐고, `range.nodes()`가 요소 단위 선택에서 안쪽 글자를 건너뛰었어요.
 
-그래서 링크는 직접 만들었어요.
+그래서 링크는 글자 단위로 직접 만들었어요.
+
+```javascript
+function wrapSelectionText(range, href) {
+  const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) {
+    if (range.intersectsNode(walker.currentNode)) texts.push(walker.currentNode);
+  }
+  return texts.map((node) => {
+    if (!node.nodeValue.trim()) return null;        // 공백은 감싸지 않아요
+    if (node.parentElement.closest('a[href]')) {    // 이미 링크면 주소만 바꿔요
+      node.parentElement.setAttribute('href', href);
+      return node.parentElement;
+    }
+    const link = document.createElement('a');
+    link.href = href;
+    node.parentNode.replaceChild(link, node);
+    link.appendChild(node);                          // 글자는 그대로 옮겨요
+    return link;
+  }).filter(Boolean);
+}
+```
+
+예외도 정했어요.
 
 | 경우 | 처리 |
 | --- | --- |
@@ -61,7 +112,19 @@ source: obsidian
 
 원인은 사이트 CSS가 클래스가 아니라 태그를 기준으로 스타일을 주고 있었던 것이에요. `.feature i { display: block; text-align: center }` 같은 규칙은 `<i>` 태그에만 걸려요. 태그를 SVG로 바꾸면 그 규칙이 사라지고, 교체하면서 사이트 클래스까지 지우면 정렬 근거가 둘 다 없어져요.
 
-그래서 요소는 그대로 두고 안쪽 표현만 바꿨어요. 기존 요소에 `::before`로 글리프를 그리는 클래스가 붙어 있으면 그 클래스만 실제 계산 스타일에서 찾아 제거하고, 내부에 1em, `currentColor` 크기의 SVG를 넣었어요. 크기와 색은 사이트가 정한 값을 그대로 물려받아요.
+그래서 요소는 그대로 두고 안쪽 표현만 바꿨어요. 글리프 클래스가 붙어 있으면 그 클래스만 계산 스타일에서 찾아 제거하고, 안쪽에 1em, `currentColor` 크기의 SVG를 넣었어요.
+
+```javascript
+function swapIcon(el, svgText) {
+  const glyph = [...el.classList].find(
+    (name) => getComputedStyle(el, `::before`).content !== 'none' && /^(bi|fa|glyphicon)/.test(name)
+  );
+  if (glyph) el.classList.remove(glyph);     // 글리프 클래스만 떼고 사이트 클래스는 남겨요
+  el.innerHTML = `<svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor">${safeParts(svgText)}</svg>`;
+}
+```
+
+크기와 색은 사이트가 정한 값을 그대로 물려받아요. `<i>` 태그도 남으니 태그 기반 CSS가 계속 걸려요.
 
 받은 SVG는 그대로 넣지 않아요. `script`, `foreignObject`, `on*` 이벤트 속성, `javascript:` 값이 있으면 거부해요. 아이콘 목록은 공개 아이콘 세트에서 검색해서 인라인 SVG로 바꿔 넣어요.
 
@@ -79,8 +142,10 @@ source: obsidian
 
 이 표를 검사로 옮겼어요. 저장하고, 다시 편집하고, 또 저장하는 흐름을 반복해서 본문에 우리 UI가 남지 않는지 확인했어요(13개 검사). 오버레이가 기존 블록 편집 상태와 부딪히지 않는지도 따로 확인했어요(14개 검사).
 
+검사는 "저장본에 `ve-`로 시작하는 클래스가 0개", "두 번 저장해도 핸들 수가 늘지 않음"처럼 문자열과 개수로 고정했어요. 눈으로 보는 확인은 화면이 잘 나오는지만 알려 주고, 조용히 새는 것은 알려 주지 않아요.
+
 ## 남은 것
 
-정리 규칙은 "우리가 만든 것"을 알아야 동작해요. 나중에 기능을 추가하면서 표식을 하나 빠뜨리면 같은 사고가 다시 나요. 그래서 기능을 지울 때도 버튼, 이벤트, 전용 함수, CSS, 검사를 같이 지웠어요. 남은 코드가 다음 사람의 판단을 흐리게 하니까요.
+정리 규칙은 "우리가 만든 것"을 알아야 동작해요. 그래서 접두어를 한 곳에 모으고, 새 UI를 만들 때 그 접두어를 반드시 쓰게 했어요. 검사가 잡는 것은 우리가 예상한 표식뿐이라, 표식 없이 만든 요소가 있으면 여전히 빠져나가요.
 
 다음 편은 PC와 모바일 편집 값을 어디에 저장할지, 즉 저장 형식 이야기예요. 같은 실수를 iframe HTML로 되풀이할 뻔한 지점이었어요.

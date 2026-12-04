@@ -1,7 +1,7 @@
 ---
 title: "모바일 화면 편집을 iframe HTML이 아니라 미디어 규칙으로 저장한 이유"
-description: "모바일 미리보기에서 바꾼 값을 iframe 안의 HTML로 저장하면 PC 화면과 사이트의 기존 CSS가 함께 망가져요. 화면 폭 조건으로만 저장하고, 표현할 수 없는 편집은 과감히 제한한 과정을 정리했어요."
-date: 2026-12-04
+description: "모바일 미리보기에서 바꾼 값을 iframe 안의 HTML로 저장하면 PC 화면과 사이트의 기존 CSS가 함께 망가져요. 화면 폭 조건만 가진 CSS로 저장하고, 각 요소에 변경 기록을 붙여 개별 복원이 되게 만든 방식과, CSS로 표현할 수 없는 편집을 제한한 기준이에요."
+date: 2026-09-22
 tags: ["Summernote", "CSS", "반응형", "미디어쿼리", "에디터"]
 category: "프론트엔드"
 series: "웹빌더 에디터 고도화기"
@@ -33,29 +33,65 @@ source: obsidian
 
 두 값이 같은 규칙에 섞이지 않으니, PC에서 여백을 바꿔도 모바일 값이 따라 바뀌지 않아요. 사이트가 원래 쓰던 CSS도 건드리지 않아요. 우리가 만드는 규칙은 우리가 만든 선택자에만 걸려요.
 
-```mermaid
-flowchart LR
-  A[모바일 미리보기에서 편집] --> B[편집 항목 기록]
-  B --> C{CSS로 표현 가능?}
-  C -->|가능| D[모바일 미디어 규칙에 추가]
-  C -->|불가능| E[항목을 비활성으로 표시]
-  D --> F[저장 사본에 style 요소로 삽입]
-  F --> G[본문 저장]
+저장되는 모양은 이래요. 선택자는 요소에 붙인 식별자 하나이고, 바꾼 속성만 들어가요.
+
+```css
+/* 본문 HTML 안에 들어가는 편집 결과 (요소 하나, 두 화면) */
+[data-ve-el="e12"] { padding: 32px 24px; }
+[data-ve-el="e12"] img { object-fit: cover; object-position: 50% 30%; }
+
+@media (max-width: 768px) {
+  [data-ve-el="e12"] { padding: 16px; }
+  [data-ve-el="e31"] { display: none; }        /* 모바일에서 숨김 */
+  [data-ve-el="e44"] { order: -1; }            /* 같은 부모 안에서 순서 */
+}
 ```
 
-미리보기 iframe의 HTML은 저장하지 않아요. 저장하는 순간 콘텐츠가 두 벌이 되고, 그다음부터 어느 쪽이 진짜인지 관리해야 하니까요.
+생성은 문자열을 이어 붙이지 않고, 요소별 변경 기록에서 다시 만들어요. 그래야 같은 요소를 여러 번 고쳐도 규칙이 쌓이지 않고 마지막 값만 남아요.
+
+```javascript
+const RULES = new Map();   // key: `${elId}|${scope}` -> { elId, scope, props }
+
+function renderMobileStyle(root) {
+  const rows = [...RULES.values()]
+    .filter((rule) => rule.scope === 'mobile')
+    .map(({ elId, props }) =>
+      `[data-ve-el="${elId}"] { ${Object.entries(props).map(([k, v]) => `${k}: ${v}`).join('; ')} }`);
+
+  let style = root.querySelector('style[data-ve-mobile]');
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('data-ve-mobile', '');
+    root.appendChild(style);
+  }
+  style.textContent = rows.length ? `@media (max-width: 768px) {\n${rows.join('\n')}\n}` : '';
+}
+```
+
+이 `<style>` 요소는 저장본에 남아야 편집 결과가 적용돼요. 앞 편에서 정한 "우리 것은 지운다" 규칙의 예외인 셈이라, 남기는 목록에 이 요소와 요소 식별자 속성을 명시적으로 넣었어요. 지우는 것은 핸들, 미리보기 클래스, 참조가 사라진 생성 CSS뿐이에요.
 
 ## 무엇을 편집할 수 있게 했나
 
 모바일 모드에서 할 수 있는 일은 이렇게 정했어요.
 
-- 숨긴 요소를 다시 보이게 하기, 보이는 요소 숨기기
+- 보이는 요소 숨기기, 숨긴 요소 다시 보이게 하기
 - 같은 부모 안에서 표시 순서 바꾸기
 - 이미지 맞춤 방식 바꾸기(비율 유지, 채우기, 초점 위치)
 - 글자 크기를 1px 단위로 키우고 줄이기
 - 항목별로 변경 표시를 남기고, 개별로 되돌리기
 
 글자 크기는 연속 클릭을 한 번의 실행 취소로 묶었어요. 1초 안에 여러 번 누르면 크기는 계속 바뀌지만, 실행 취소 한 번에 원래 크기로 돌아가요. 1px씩 바꾸는 기능에서 클릭마다 실행 취소 단계가 쌓이면, 사용자는 실행 취소를 수십 번 눌러야 하니까요.
+
+개별 복원은 변경 기록이 기준이에요. 화면에서 "이 요소는 모바일에서 숨김"을 표시할 수 있는 것도 기록이 남아 있기 때문이에요.
+
+```javascript
+function revert(elId, scope) {
+  for (const [key, rule] of RULES) {
+    if (rule.elId === elId && rule.scope === scope) RULES.delete(key);
+  }
+  renderMobileStyle(editorRoot);   // 규칙을 지우고 미디어 블록을 다시 그려요
+}
+```
 
 ## 표현할 수 없는 편집은 제한했어요
 
@@ -68,23 +104,26 @@ flowchart LR
 | 절대 배치된 요소 | 위치가 좌표로 고정되어 순서와 무관해요 |
 | 다른 부모로 이동 | 미디어 규칙만으로는 DOM을 옮길 수 없어요 |
 
+제한은 코드에서 먼저 막고, 화면에서 이유를 보여 줘요.
+
+```javascript
+function canReorder(el) {
+  const parent = el.parentElement;
+  if (parent.closest('table, tr, td')) return 'NO_TABLE';
+  if (getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') return 'NO_ABSOLUTE';
+  if (getComputedStyle(parent).display === 'inline') return 'NO_INLINE_PARENT';
+  return 'OK';
+}
+```
+
 제한한다는 것은 기능이 없다는 뜻이 아니라, 눌렀을 때 왜 안 되는지 보여 준다는 뜻이에요. 사용자가 시도하고 아무 반응이 없으면 기능이 고장 난 줄 알아요. 그래서 해당 항목은 비활성으로 표시하고 이유를 짧게 적었어요.
-
-## 저장본에서 우리 흔적을 지우는 일
-
-미디어 규칙도 결국 본문 안의 `<style>`이에요. 저장할 때 이 요소가 그대로 남아야 편집 결과가 적용되고, 동시에 편집 UI(핸들, 미리보기 표식, 참조 없는 CSS)는 남으면 안 돼요.
-
-그래서 저장 사본에서 정리하는 대상과 남기는 대상을 명시적으로 나눴어요.
-
-- 남김: 사용자가 정한 규칙, 편집 항목과 값이 들어 있는 속성
-- 지움: 드래그 핸들, 선택 표시, 미리보기용 클래스, 아무도 참조하지 않는 생성 CSS
-
-이 구분이 흐려지면 앞 편에서 겪은 사고가 반복돼요. 저장본 오염은 화면에서는 보이지 않고, 사용자가 나중에 글을 열었을 때만 드러나요.
 
 ## 트레이드오프
 
 미디어 규칙 방식은 콘텐츠를 하나로 유지하고 기존 CSS와 충돌하지 않는 대신, 표현할 수 있는 편집의 범위가 좁아요. 구조를 바꾸는 편집(다른 부모로 옮기기, 표 재구성)은 아예 다룰 수 없어요.
 
 그래도 이 선택이 맞았던 이유는 실패했을 때의 결과가 작기 때문이에요. CSS로 표현할 수 없는 편집은 "안 됨"으로 끝나지만, 콘텐츠를 두 벌로 저장하는 방식은 실패가 조용히 쌓여요. 사이트 주인이 PC에서 글을 고친 뒤 모바일 화면이 옛 내용인 것을, 한참 뒤에 알게 되는 식이에요.
+
+한 가지 더 포기한 것이 있어요. 모바일 iframe 안에서 스크립트가 실행되는지 여부를 확인하지 못했어요. 기기 브라우저 확인을 할 수 없는 기간이 있어서, 그 부분은 대역 검사로만 확인했고 "확인 필요"로 남겼어요.
 
 다음 편은 이미지와 임시저장이에요. 이미지를 Base64로 넣었더니 HTML과 DB가 함께 무거워진 이야기부터 시작해요.
