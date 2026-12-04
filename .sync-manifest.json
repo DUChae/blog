@@ -1,9 +1,10 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-03T08:40:23.766Z",
+  "syncedAt": "2026-12-04T02:40:20.863Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
+    "src/content/blog/AI·도구/rag-vs-full-context-64-docs.md",
     "src/content/blog/AI·도구/related-questions-embedding.md",
     "src/content/blog/AI·도구/unmatched-questions-only-to-ai.md",
     "src/content/blog/백엔드/capture-timeout-stalled-load-tall-page.md",
@@ -22,6 +23,7 @@
   "translations": [
     "src/content/translations/en/admin-inbox-filter-not-delete.md",
     "src/content/translations/en/ai-answered-tab-draft-check.md",
+    "src/content/translations/en/rag-vs-full-context-64-docs.md",
     "src/content/translations/en/related-questions-embedding.md",
     "src/content/translations/en/unmatched-questions-only-to-ai.md",
     "src/content/translations/en/capture-timeout-stalled-load-tall-page.md",
