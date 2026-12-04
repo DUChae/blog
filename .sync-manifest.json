@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-04T09:10:28.843Z",
+  "syncedAt": "2026-12-04T11:53:14.376Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -8,10 +8,14 @@
     "src/content/blog/AI·도구/rag-vs-full-context-64-docs.md",
     "src/content/blog/AI·도구/related-questions-embedding.md",
     "src/content/blog/AI·도구/unmatched-questions-only-to-ai.md",
+    "src/content/blog/백엔드/cache-history-and-security-tradeoffs.md",
     "src/content/blog/백엔드/capture-timeout-stalled-load-tall-page.md",
+    "src/content/blog/백엔드/collecting-usage-without-public-api.md",
+    "src/content/blog/백엔드/cost-of-unlimited-plan.md",
     "src/content/blog/백엔드/headless-capture-soft-404-blank-page.md",
     "src/content/blog/백엔드/music-settlement-automation-why.md",
     "src/content/blog/백엔드/node-26-filehandle-gc-crash.md",
+    "src/content/blog/백엔드/one-screen-for-five-ai-services.md",
     "src/content/blog/백엔드/php-to-node-puppeteer-rewrite.md",
     "src/content/blog/백엔드/settlement-bigint-decimal-no-rounding.md",
     "src/content/blog/백엔드/shared-server-bind-mount-pitfalls.md",
@@ -19,7 +23,12 @@
     "src/content/blog/백엔드/sync-capture-api-on-async-queue.md",
     "src/content/blog/트러블슈팅·회고/healthy-container-502-three-causes.md",
     "src/content/blog/트러블슈팅·회고/pagefind-sigill-no-avx.md",
-    "src/content/blog/트러블슈팅·회고/unused-files-two-pass-isolation.md"
+    "src/content/blog/트러블슈팅·회고/unused-files-two-pass-isolation.md",
+    "src/content/blog/프론트엔드/builder-editor-on-legacy-editor.md",
+    "src/content/blog/프론트엔드/editor-ui-leaking-into-saved-html.md",
+    "src/content/blog/프론트엔드/image-crop-compress-and-draft-history.md",
+    "src/content/blog/프론트엔드/legacy-editor-operations-and-retrospective.md",
+    "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md"
   ],
   "translations": [
     "src/content/translations/en/admin-inbox-filter-not-delete.md",
