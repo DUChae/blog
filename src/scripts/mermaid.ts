@@ -2,6 +2,10 @@
  * Mermaid 다이어그램: 렌더링이 필요한 글에서만 불러옵니다.
  * 번들을 가볍게 유지하려고 mermaid 는 CDN(jsDelivr)의 ESM 빌드를 동적으로 가져옵니다.
  * (빌드 결과물에 1MB 가 넘는 다이어그램 엔진이 들어가지 않습니다.)
+ *
+ * 언어 토글은 html[data-lang] 만 바꿔 다른 언어 영역을 display:none 으로 숨깁니다.
+ * 숨은 영역은 폭·높이가 0 이라 그 상태로 그리면 빈 그림(또는 오류 그림)이 남습니다.
+ * 그래서 화면에 자리를 잡은 것만 그리고, 토글로 새로 보이게 된 것은 그때 다시 그립니다.
  */
 const MERMAID_VERSION = '11.12.2';
 const MERMAID_ESM = `https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/dist/mermaid.esm.min.mjs`;
@@ -16,6 +20,16 @@ if (nodes.length > 0) {
   const currentTheme = () =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default';
 
+  // 화면에 자리를 잡았는지. display:none 안이면 0 이라 크기를 잴 수 없습니다.
+  const isLaidOut = (node: HTMLElement) => node.getClientRects().length > 0;
+
+  // 원문으로 되돌려 다음에 다시 그릴 수 있게 합니다.
+  const markPending = (node: HTMLElement) => {
+    node.removeAttribute('data-processed');
+    node.textContent = node.dataset.source ?? '';
+    delete node.dataset.rendered;
+  };
+
   const mermaid = await import(/* @vite-ignore */ MERMAID_ESM)
     .then((module) => module.default ?? module)
     .catch((error) => {
@@ -24,7 +38,15 @@ if (nodes.length > 0) {
     });
 
   if (mermaid) {
-    const render = async () => {
+    // 언어를 빠르게 두 번 바꿔도 그리기가 겹치지 않게 한 줄로 세웁니다.
+    let queue: Promise<void> = Promise.resolve();
+
+    const draw = async () => {
+      const targets = nodes.filter((node) => node.dataset.rendered !== 'true' && isLaidOut(node));
+      if (targets.length === 0) return;
+
+      for (const node of targets) markPending(node);
+
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
@@ -36,22 +58,33 @@ if (nodes.length > 0) {
         gantt: { useMaxWidth: true },
       });
 
-      for (const node of nodes) {
-        node.removeAttribute('data-processed');
-        node.textContent = node.dataset.source ?? '';
-      }
-
       try {
-        await mermaid.run({ nodes, suppressErrors: true });
+        await mermaid.run({ nodes: targets, suppressErrors: true });
       } catch (error) {
         console.warn('[mermaid] 렌더링에 실패해 원문을 남깁니다.', error);
       }
+
+      // 높이가 0 인 채로 끝났다면(부모 폭이 0 인 순간 등) 다음 기회에 다시 그립니다.
+      for (const node of targets) {
+        const svg = node.querySelector('svg');
+        if (svg && svg.getBoundingClientRect().height > 0) node.dataset.rendered = 'true';
+      }
     };
 
-    await render();
+    const request = () => {
+      queue = queue.then(draw, draw);
+    };
 
+    // 테마가 다르면 이미 그린 그림도 다시 그립니다. 숨은 영역은 원문으로만 되돌려 두고,
+    // 보이게 될 때 지금 테마로 그립니다.
     document.addEventListener('themechange', () => {
-      void render();
+      for (const node of nodes) markPending(node);
+      request();
     });
+
+    // 언어 토글: 새로 보이게 된 쪽의 아직 안 그린 그림을 그립니다.
+    document.addEventListener('langchange', request);
+
+    await draw();
   }
 }

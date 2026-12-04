@@ -168,14 +168,29 @@ const pagefind = !enRoute;
 
       {
         series && (
-          <section aria-labelledby="series-box-heading" class="mt-10 border-y-2 border-line-strong py-4">
-            <h2 id="series-box-heading" class="flex flex-wrap items-baseline justify-between gap-2">
+          <details id="series-box" class="series-box mt-10" open>
+            <summary class="series-box__summary">
               <span class="label">
                 <span class="i18n-ko">이 시리즈의 글</span><span class="i18n-en">In this series</span>
               </span>
-              <span class="text-sm font-semibold text-fg"><SeriesName name={series.name} /></span>
-            </h2>
-            <ol class="mt-3 grid gap-1">
+              <span class="series-box__meta">
+                <span class="text-sm font-semibold text-fg"><SeriesName name={series.name} /></span>
+                <span class="text-sm font-semibold text-subtle tabular-nums">
+                  {seriesIndex + 1}/{series.posts.length}
+                </span>
+              </span>
+              <svg
+                class="series-box__chevron"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M6 3l5 5-5 5"></path>
+              </svg>
+            </summary>
+            <ol class="series-box__list grid gap-1">
               {series.posts.map((item, index) => (
                 <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 text-sm">
                   <span class="font-semibold text-subtle tabular-nums">{index + 1}</span>
@@ -191,9 +206,16 @@ const pagefind = !enRoute;
                 </li>
               ))}
             </ol>
-          </section>
+          </details>
         )
       }
+
+      <script is:inline>
+        // 좁은 화면에서는 시리즈 목록을 접어 두어 본문이 길어지지 않게 합니다. (데스크톱은 펼친 채로)
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+          document.getElementById('series-box')?.removeAttribute('open');
+        }
+      </script>
 
       {
         toc.length >= 3 && (

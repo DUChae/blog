@@ -1018,6 +1018,11 @@
   .code-copy {
     opacity: 1;
   }
+
+  /* 늘 보이는 복사 버튼이 첫 줄을 가리지 않도록 오른쪽 여백을 비워 둡니다. */
+  .prose pre {
+    padding-right: 56px;
+  }
 }
 
 /* 좁은 화면에서 코드 블록이 본문 폭을 넘지 않도록 */
@@ -1191,6 +1196,146 @@
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--fg-subtle);
+}
+
+/* ── 시리즈 목록 ───────────────────────────────────────── */
+/* 접었다 펼 수 있는 상자. 좁은 화면에서는 스크립트가 접어 두어 본문이 길어지지 않습니다. */
+.series-box {
+  border-block: 2px solid var(--line-strong);
+}
+
+.series-box__summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.series-box__summary::-webkit-details-marker {
+  display: none;
+}
+
+.series-box__summary::marker {
+  content: '';
+}
+
+.series-box__summary:hover .label {
+  color: var(--fg);
+}
+
+.series-box__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.series-box__meta > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.series-box__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fg-subtle);
+  transition: transform 0.2s var(--ease-out-expo);
+}
+
+.series-box[open] .series-box__chevron {
+  transform: rotate(90deg);
+}
+
+.series-box__list {
+  padding-block: 4px 12px;
+}
+
+.series-box__list li {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.series-box__list li > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── 좁은 화면 보정 ─────────────────────────────────────── */
+/* 긴 제목·영어 단어·URL 이 상자 밖으로 나가지 않도록 필요한 곳에서 끊을 수 있게 둡니다. */
+.cast--title,
+.billing dd,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose p,
+.prose li,
+.prose td,
+.prose th {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .billing > * {
+    padding-right: 12px;
+    margin-right: 12px;
+  }
+
+  .prose {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  /* 코드 블록: 안쪽에서만 가로로 밀리도록 여백과 글자를 줄입니다. 오른쪽은 복사 버튼 자리입니다. */
+  .prose pre {
+    padding: 12px 56px 12px 14px;
+    font-size: 0.8125rem;
+  }
+  /* 표: 좁은 화면에서는 머리글도 줄을 바꿀 수 있게 해 가로 스크롤을 줄입니다. */
+  .prose th,
+  .prose td {
+    padding: 10px 12px;
+  }
+
+  .prose th {
+    white-space: normal;
+  }
+
+  .prose table {
+    font-size: 0.9375rem;
+  }
+
+  .mermaid {
+    padding: 16px 8px;
+  }
+
+  .series-box__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .series-box__meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .series-box__chevron {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
 }
 }
 
