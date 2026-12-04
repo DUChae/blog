@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-04T12:48:21.370Z",
+  "syncedAt": "2026-12-04T12:58:14.599Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -39,10 +39,14 @@
     "src/content/translations/en/rag-vs-full-context-64-docs.md",
     "src/content/translations/en/related-questions-embedding.md",
     "src/content/translations/en/unmatched-questions-only-to-ai.md",
+    "src/content/translations/en/cache-history-and-security-tradeoffs.md",
     "src/content/translations/en/capture-timeout-stalled-load-tall-page.md",
+    "src/content/translations/en/collecting-usage-without-public-api.md",
+    "src/content/translations/en/cost-of-unlimited-plan.md",
     "src/content/translations/en/headless-capture-soft-404-blank-page.md",
     "src/content/translations/en/music-settlement-automation-why.md",
     "src/content/translations/en/node-26-filehandle-gc-crash.md",
+    "src/content/translations/en/one-screen-for-five-ai-services.md",
     "src/content/translations/en/php-to-node-puppeteer-rewrite.md",
     "src/content/translations/en/settlement-bigint-decimal-no-rounding.md",
     "src/content/translations/en/shared-server-bind-mount-pitfalls.md",
@@ -50,7 +54,14 @@
     "src/content/translations/en/sync-capture-api-on-async-queue.md",
     "src/content/translations/en/healthy-container-502-three-causes.md",
     "src/content/translations/en/pagefind-sigill-no-avx.md",
-    "src/content/translations/en/unused-files-two-pass-isolation.md"
+    "src/content/translations/en/unused-files-two-pass-isolation.md",
+    "src/content/translations/en/builder-editor-on-legacy-editor.md",
+    "src/content/translations/en/coexisting-block-ai-and-removed-features.md",
+    "src/content/translations/en/editor-ui-leaking-into-saved-html.md",
+    "src/content/translations/en/image-crop-compress-and-draft-history.md",
+    "src/content/translations/en/legacy-editor-operations-and-retrospective.md",
+    "src/content/translations/en/mobile-editing-as-media-rules.md",
+    "src/content/translations/en/own-effect-engine-design-and-code-mode.md"
   ],
   "images": []
 }
