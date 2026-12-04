@@ -1,6 +1,6 @@
 ---
 title: "모바일 화면 편집을 iframe HTML이 아니라 미디어 규칙으로 저장한 이유"
-description: "모바일 미리보기에서 바꾼 값을 iframe 안의 HTML로 저장하면 PC 화면과 사이트의 기존 CSS가 함께 망가져요. 화면 폭 조건만 가진 CSS로 저장하고, 각 요소에 변경 기록을 붙여 개별 복원이 되게 만든 방식과, CSS로 표현할 수 없는 편집을 제한한 기준이에요."
+description: "레거시 에디터는 반응형이 아니어서 모바일용 에디터를 따로 만들어야 했어요. 단일 에디터에 반응형 편집과 320~768px 실시간 미리보기를 넣은 방식, 바꾼 값을 화면 폭 조건의 CSS로만 저장한 이유, CSS로 표현할 수 없는 편집의 기준이에요."
 date: 2026-09-22
 tags: ["Summernote", "CSS", "반응형", "미디어쿼리", "에디터"]
 category: "프론트엔드"
@@ -9,13 +9,18 @@ seriesOrder: 3
 source: obsidian
 ---
 
-모바일 화면 편집 기능을 만들 때 가장 고민한 것은 기능이 아니라 저장 형식이었어요. 모바일 미리보기에서 요소를 숨기고 순서를 바꾸고 이미지를 다듬은 다음, 그 결과를 어디에 담을 것인가요.
+이 기능의 출발점은 "모바일용 에디터를 또 하나 만들어야 하나"였어요. 기존 에디터는 반응형이 아니었어요. 편집 화면이 좁은 화면에 맞춰 접히지도 않았고, 화면 폭에 따라 다른 값을 저장할 자리도 없었어요. 그래서 처음 계획은 모바일 전용 에디터를 따로 두는 것이었어요.
+
+대신 에디터 하나를 반응형으로 다시 설계했어요. 데스크톱·모바일·코드를 화면 전환으로 오가고, 모바일 모드는 320~768px iframe 미리보기예요. 블록을 고치고 모바일 모드로 넘기면, 방금 고친 블록이 그 폭에서 어떻게 보이는지 바로 확인해요. 사이트 주인은 발행 전에 폰을 따로 열어 보지 않고, 고치는 자리에서 모바일 화면을 확인해요.
+
+남는 문제는 저장 형식이었어요. 모바일 미리보기에서 요소를 숨기고 순서를 바꾸고 이미지를 다듬은 다음, 그 결과를 어디에 담을 것인가요.
 
 가장 쉬운 방법은 iframe 안의 HTML을 통째로 저장하는 것이에요. 하지만 그러면 같은 콘텐츠가 두 벌이 되고, PC 화면과 모바일 화면이 서로 다른 글을 가리키게 돼요. 사이트 주인이 PC에서 글을 고치면 모바일 쪽은 옛 내용으로 남아요.
 
 그래서 **편집 결과를 화면 폭 조건을 가진 CSS 규칙으로만 저장**했어요. 콘텐츠는 하나로 두고, 화면 폭에 따라 보이는 방식만 달라지게요.
 
 > **요약**
+> 배경: 레거시 에디터는 반응형이 아니어서 모바일용 에디터를 따로 만들어야 했어요. 그 대신 에디터 하나를 반응형으로 설계하고 320~768px 미리보기에서 바로 확인하게 했어요.
 > 문제: 모바일 편집 결과를 iframe HTML로 저장하면 콘텐츠가 두 벌이 되고 기존 사이트 CSS를 덮어써요.
 > 결정: PC는 `min-width: 769px`, 모바일은 본문 안의 `@media (max-width: 768px)` 규칙으로만 저장해요.
 > 결과: 콘텐츠는 한 벌, 편집 규칙은 항목별로 되돌릴 수 있어요. 대신 CSS로 표현할 수 없는 편집은 제한했어요.
@@ -23,6 +28,8 @@ source: obsidian
 ## 미리보기는 iframe, 저장은 CSS
 
 모바일 모드는 320~768px iframe에서 화면 폭을 프리셋, 숫자 입력, 양옆 핸들로 조절해요. 기본값은 375px이에요. iframe을 쓰는 이유는 사이트의 미디어 쿼리가 실제 폭에 반응하게 하려는 것이에요. 화면 폭만 줄여 놓고 CSS는 PC 값을 쓰면, 사용자가 실제 폰에서 보는 화면과 미리보기가 달라져요.
+
+미리보기에는 편집 중인 본문이 그대로 그려져요. 폭을 바꾸면 방금 정한 값이 어디서 깨지는지 같은 화면에서 확인해요. 모바일용 에디터를 따로 만들었다면 이 두 화면이 서로 다른 문서가 되어, 한쪽에서 고친 내용을 다른 쪽에 다시 맞춰야 했어요.
 
 편집 결과는 두 곳에 나뉘어 저장돼요.
 
@@ -33,40 +40,59 @@ source: obsidian
 
 두 값이 같은 규칙에 섞이지 않으니, PC에서 여백을 바꿔도 모바일 값이 따라 바뀌지 않아요. 사이트가 원래 쓰던 CSS도 건드리지 않아요. 우리가 만드는 규칙은 우리가 만든 선택자에만 걸려요.
 
-저장되는 모양은 이래요. 선택자는 요소에 붙인 식별자 하나이고, 바꾼 속성만 들어가요.
+### 미리보기를 실제 폰처럼 만드는 조건
+
+편집 영역을 그대로 iframe에 넣으면 사이트 CSS가 걸리지 않아요. 그래서 미리보기는 문서를 새로 하나 만들어요(`document.implementation.createHTMLDocument`). 그 문서에 `<base>`와 viewport meta를 넣고, 지금 페이지의 `<style>`과 `<link rel="stylesheet">`를 복사해요. 미리보기용으로만 쓰는 표식 스타일은 빼요.
+
+사이트 CSS는 `.section .content`처럼 조상 선택자를 자주 써요. 본문만 옮기면 그 규칙이 걸리지 않아요. 그래서 편집 영역의 조상 껍데기만 사본으로 감싸고, 툴바와 다른 블록은 넣지 않아요. 본문의 `class`와 `id`도 그대로 옮겨, 사이트가 붙인 클래스 규칙이 살아나게 해요.
+
+폭은 화면이 좁아도 실제 값으로 유지해요. 미리보기 캔버스가 좁으면 `transform: scale()`로 표시만 줄이고, iframe의 폭은 320~768px 그대로 둬요. 그래야 안쪽 미디어 쿼리가 줄어든 화면이 아니라 정한 폭을 봐요.
+
+### 고친 블록이 바로 미리보기에 나타나게
+
+모바일 모드의 폭은 세 가지로 바꿔요. 프리셋(320·360·375·390·430·768px), 숫자 입력(320~768px로 잘라요), 양옆 핸들(방향키 1px, Shift 10px, Home·End)이에요.
+
+편집 내용이 미리보기에 이어지는 것은 이벤트 하나로 처리해요. 에디터가 변경을 알리면 80ms 기다렸다가 미리보기를 다시 그려요. 그리는 동안 스크롤 위치와 선택한 요소를 기억했다가 되돌려 놓아요. 블록을 고치고 모바일 모드로 넘기거나, 모바일 모드에서 값을 적용하면 결과가 같은 화면에 바로 나타나요.
+
+저장되는 모양은 이래요. 요소마다 키를 하나 붙이고, 그 키를 가진 규칙에 바뀐 속성만 넣어요.
 
 ```css
-/* 본문 HTML 안에 들어가는 편집 결과 (요소 하나, 두 화면) */
-[data-ve-el="e12"] { padding: 32px 24px; }
-[data-ve-el="e12"] img { object-fit: cover; object-position: 50% 30%; }
+/* PC 값: 본문 스타일의 기본 규칙 */
+[data-ve-el="k7f3a"] { padding: 32px 24px; }
 
+/* 모바일 값: 요소마다 하나씩, 본문 안의 <style data-ve-mobile="k7f3a"> */
 @media (max-width: 768px) {
-  [data-ve-el="e12"] { padding: 16px; }
-  [data-ve-el="e31"] { display: none; }        /* 모바일에서 숨김 */
-  [data-ve-el="e44"] { order: -1; }            /* 같은 부모 안에서 순서 */
+  [data-ve-el="k7f3a"][data-ve-el="k7f3a"] { padding: 16px; }
 }
 ```
 
-생성은 문자열을 이어 붙이지 않고, 요소별 변경 기록에서 다시 만들어요. 그래야 같은 요소를 여러 번 고쳐도 규칙이 쌓이지 않고 마지막 값만 남아요.
+선택자를 두 번 쓴 것은 실수가 아니에요. 사이트의 기존 규칙과 같은 요소에 걸리기 때문에, `!important`를 새로 붙이지 않고도 우선순위를 올리려고 같은 속성을 두 번 썼어요. 화면에서 요소를 하나만 골라도 사이트 규칙과 우리 규칙 중 어느 쪽이 이기는지 예측할 수 있어요.
+
+PC 값이 인라인 `!important`로 박혀 있는 경우도 있어요. 그때는 PC 값을 지우지 않아요. 대신 인라인 값을 변수로 감싸고(`var(--ve-m-k7f3a-padding, 32px 24px)`), 모바일 블록에서 그 변수만 바꿔요. PC 폭에서는 변수가 없어서 원래 값이 쓰이고, 모바일 폭에서는 새 값이 쓰여요.
 
 ```javascript
-const RULES = new Map();   // key: `${elId}|${scope}` -> { elId, scope, props }
+function applyMobile(el, changes) {
+  const key = keyFor(el);                 // 없으면 data-ve-el에 새 키를 붙여요
+  const decl = readMobile(el, key);       // 이 요소의 모바일 선언만 모아 둔 객체
 
-function renderMobileStyle(root) {
-  const rows = [...RULES.values()]
-    .filter((rule) => rule.scope === 'mobile')
-    .map(({ elId, props }) =>
-      `[data-ve-el="${elId}"] { ${Object.entries(props).map(([k, v]) => `${k}: ${v}`).join('; ')} }`);
-
-  let style = root.querySelector('style[data-ve-mobile]');
-  if (!style) {
-    style = document.createElement('style');
-    style.setAttribute('data-ve-mobile', '');
-    root.appendChild(style);
+  for (const [prop, value] of Object.entries(changes)) {
+    if (value === null) {                 // 항목 복원은 속성과 변수를 함께 지워요
+      decl.removeProperty(prop);
+      decl.removeProperty(`--ve-m-${key}-${prop}`);
+      continue;
+    }
+    if (el.style.getPropertyPriority(prop) === 'important') {
+      const pc = el.style.getPropertyValue(prop);
+      el.style.setProperty(prop, `var(--ve-m-${key}-${prop}, ${pc})`, 'important');
+    }
+    decl.setProperty(`--ve-m-${key}-${prop}`, value, 'important');
+    decl.setProperty(prop, value, 'important');
   }
-  style.textContent = rows.length ? `@media (max-width: 768px) {\n${rows.join('\n')}\n}` : '';
+  writeMobileStyle(el, key, decl);        // <style data-ve-mobile="키">
 }
 ```
+
+같은 요소를 여러 번 고쳐도 규칙이 쌓이지 않는 이유는, 문자열을 이어 붙이지 않고 그 요소의 선언 객체를 고쳐 쓰기 때문이에요. 되돌리기도 속성 단위로 해요. 화면에는 어느 항목이 모바일에서 바뀌었는지 표시하고, 그 항목만 지우는 버튼을 붙였어요.
 
 이 `<style>` 요소는 저장본에 남아야 편집 결과가 적용돼요. 앞 편에서 정한 "우리 것은 지운다" 규칙의 예외인 셈이라, 남기는 목록에 이 요소와 요소 식별자 속성을 명시적으로 넣었어요. 지우는 것은 핸들, 미리보기 클래스, 참조가 사라진 생성 CSS뿐이에요.
 
@@ -82,14 +108,19 @@ function renderMobileStyle(root) {
 
 글자 크기는 연속 클릭을 한 번의 실행 취소로 묶었어요. 1초 안에 여러 번 누르면 크기는 계속 바뀌지만, 실행 취소 한 번에 원래 크기로 돌아가요. 1px씩 바꾸는 기능에서 클릭마다 실행 취소 단계가 쌓이면, 사용자는 실행 취소를 수십 번 눌러야 하니까요.
 
-개별 복원은 변경 기록이 기준이에요. 화면에서 "이 요소는 모바일에서 숨김"을 표시할 수 있는 것도 기록이 남아 있기 때문이에요.
+개별 복원은 변경 기록이 기준이에요. 화면에서 "모바일에서 변경됨"이라고 표시할 수 있는 것도 기록이 남아 있기 때문이에요. 되돌리는 단위는 요소가 아니라 항목이에요. 여백을 고쳤다가 되돌려도, 같이 정한 숨김은 그대로 남아요.
 
 ```javascript
-function revert(elId, scope) {
-  for (const [key, rule] of RULES) {
-    if (rule.elId === elId && rule.scope === scope) RULES.delete(key);
-  }
-  renderMobileStyle(editorRoot);   // 규칙을 지우고 미디어 블록을 다시 그려요
+function isChanged(el, property) {
+  const key = el.getAttribute('data-ve-el');
+  if (!key) return false;
+  const decl = readMobile(el, key);
+  return decl.getPropertyValue(property) !== '' ||
+         decl.getPropertyValue(`--ve-m-${key}-${property}`) !== '';
+}
+
+function revert(el, property) {
+  applyMobile(el, { [property]: null });   // 그 항목만 지워요
 }
 ```
 
@@ -122,8 +153,10 @@ function canReorder(el) {
 
 미디어 규칙 방식은 콘텐츠를 하나로 유지하고 기존 CSS와 충돌하지 않는 대신, 표현할 수 있는 편집의 범위가 좁아요. 구조를 바꾸는 편집(다른 부모로 옮기기, 표 재구성)은 아예 다룰 수 없어요.
 
+모바일용 에디터를 따로 만들지 않은 선택에도 비용이 있어요. 두 에디터를 나누면 각자 자기 화면만 책임지면 되지만, 기능과 수정을 두 벌로 유지해야 하고 저장 형식도 두 가지가 돼요. 하나로 합치면 기능은 한 벌이지만, 대신 저장 형식을 화면 폭 조건으로 정하고 표현 범위를 제한해야 했어요. 이 편에서 다룬 규칙은 그 비용을 감당하는 방법이에요.
+
 그래도 이 선택이 맞았던 이유는 실패했을 때의 결과가 작기 때문이에요. CSS로 표현할 수 없는 편집은 "안 됨"으로 끝나지만, 콘텐츠를 두 벌로 저장하는 방식은 실패가 조용히 쌓여요. 사이트 주인이 PC에서 글을 고친 뒤 모바일 화면이 옛 내용인 것을, 한참 뒤에 알게 되는 식이에요.
 
-한 가지 더 포기한 것이 있어요. 모바일 iframe 안에서 스크립트가 실행되는지 여부를 확인하지 못했어요. 기기 브라우저 확인을 할 수 없는 기간이 있어서, 그 부분은 대역 검사로만 확인했고 "확인 필요"로 남겼어요.
+미리보기에서는 사이트의 스크립트가 돌지 않아요. iframe을 `sandbox="allow-same-origin"`로 열어 스크립트 실행을 막았어요. 저장본에 섞인 스크립트가 미리보기에서 실행될 위험은 없어지는 대신, 탭·슬라이더처럼 눌러야 동작하는 요소는 미리보기에서 시험할 수 없어요. 그 부분은 실제 기기에서 확인해야 해요.
 
 다음 편은 이미지와 임시저장이에요. 이미지를 Base64로 넣었더니 HTML과 DB가 함께 무거워진 이야기부터 시작해요.
