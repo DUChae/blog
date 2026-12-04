@@ -37,7 +37,7 @@ if (nodes.length > 0) {
     const svg = node.querySelector('svg');
     const natural = Number.parseFloat(svg?.getAttribute('width') ?? '');
     if (!Number.isFinite(natural)) return;
-    if (natural > node.clientWidth * 1.2) node.dataset.wide = 'true';
+    if (natural > node.clientWidth * 1.5) node.dataset.wide = 'true';
     else delete node.dataset.wide;
   };
 
