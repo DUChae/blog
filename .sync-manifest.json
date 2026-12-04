@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-04T12:30:29.470Z",
+  "syncedAt": "2026-12-04T12:48:21.370Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -25,10 +25,12 @@
     "src/content/blog/트러블슈팅·회고/pagefind-sigill-no-avx.md",
     "src/content/blog/트러블슈팅·회고/unused-files-two-pass-isolation.md",
     "src/content/blog/프론트엔드/builder-editor-on-legacy-editor.md",
+    "src/content/blog/프론트엔드/coexisting-block-ai-and-removed-features.md",
     "src/content/blog/프론트엔드/editor-ui-leaking-into-saved-html.md",
     "src/content/blog/프론트엔드/image-crop-compress-and-draft-history.md",
     "src/content/blog/프론트엔드/legacy-editor-operations-and-retrospective.md",
-    "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md"
+    "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md",
+    "src/content/blog/프론트엔드/own-effect-engine-design-and-code-mode.md"
   ],
   "translations": [
     "src/content/translations/en/admin-inbox-filter-not-delete.md",
