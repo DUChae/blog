@@ -1,7 +1,7 @@
 ---
 title: "With number, 28% of US rows would have printed a different amount string"
 description: "If you compute unrounded settlement amounts with the JavaScript number type, 20,254 of 72,083 US rows in September get a different result string. I checked, on September data, why the payou…"
-translatedFrom: 2026-11-30
+translatedFrom: 2026-11-20
 source: obsidian
 ---
 

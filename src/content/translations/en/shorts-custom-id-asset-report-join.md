@@ -1,7 +1,7 @@
 ---
 title: "Shorts usage data has no Custom ID, so I filled it in from the asset report"
 description: "YouTube Shorts usage data has no Custom ID column to identify each track. I joined the month-end asset report on Asset ID and looked up only the remaining assets through the Content ID API,…"
-translatedFrom: 2026-11-30
+translatedFrom: 2026-10-13
 source: obsidian
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Shorts 사용 내역에는 Custom ID가 없어요, 자산 보고서를 붙여서 채운 방법"
 description: "YouTube Shorts 사용 내역에는 곡을 구분할 Custom ID 열이 없어요. 월말 자산 보고서를 Asset ID로 붙이고, 그래도 비는 자산만 Content ID API로 조회해서 9월 Shorts 자산 5,089개의 공란을 0개로 만든 과정을 정리했어요."
-date: 2026-11-30
+date: 2026-10-13
 tags: ["YouTube Reporting API", "TypeScript", "데이터 결합", "정산"]
 category: "백엔드"
 series: "음원 정산 자동화 구축기"

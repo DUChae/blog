@@ -1,7 +1,7 @@
 ---
 title: "한 사람이 며칠씩 Excel로 하던 음원 정산을 프로그램으로 옮기기까지"
 description: "음원 유통사의 YouTube 월 정산은 담당자 한 명이 CMS에서 보고서를 받아 Excel로 며칠씩 가공하던 일이었어요. 고객사 요청으로 이 과정을 Reporting API 기반 프로그램으로 옮기게 된 배경과, 무엇이 어려웠는지, 시리즈에서 다룰 내용을 정리했어요."
-date: 2026-11-30
+date: 2026-04-01
 tags: ["YouTube Reporting API", "TypeScript", "정산", "자동화"]
 category: "백엔드"
 series: "음원 정산 자동화 구축기"
