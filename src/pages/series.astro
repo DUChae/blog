@@ -5,6 +5,7 @@ import ArchiveTabs from '../components/ArchiveTabs.astro';
 import PostText from '../components/PostText.astro';
 import SeriesName from '../components/SeriesName.astro';
 import { formatDateShort, getPosts, postUrl, seriesGroups, tagGroups } from '../lib/posts';
+import { seriesMeta } from '../lib/seriesMeta';
 
 const posts = await getPosts();
 const series = seriesGroups(posts);
@@ -24,40 +25,51 @@ const span = (list: typeof posts) => {
     {
       series.length > 0 ? (
         <div class="series-accs">
-          {series.map((group) => (
-            <details class="series-acc">
-              <summary class="series-acc__summary">
-                <h2 class="series-acc__title font-display text-3xl text-fg sm:text-4xl">
-                  <SeriesName name={group.name} />
-                </h2>
-                <span class="series-acc__meta">
-                  <span class="series-acc__cell">
-                    <span class="series-acc__label"><span class="i18n-ko">편수</span><span class="i18n-en">Posts</span></span>
-                    <span class="series-acc__value">
-                      <span class="i18n-ko">{group.posts.length}편</span><span class="i18n-en">{group.posts.length}</span>
+          {series.map((group) => {
+            const meta = seriesMeta(group.name);
+            return (
+              <details class="series-acc" id={meta.id}>
+                <summary class="series-acc__summary">
+                  <h2 class="series-acc__title font-display text-3xl text-fg sm:text-4xl">
+                    <SeriesName name={group.name} />
+                  </h2>
+                  <span class="series-acc__meta">
+                    <span class="series-acc__cell">
+                      <span class="series-acc__label"><span class="i18n-ko">편수</span><span class="i18n-en">Posts</span></span>
+                      <span class="series-acc__value">
+                        <span class="i18n-ko">{group.posts.length}편</span><span class="i18n-en">{group.posts.length}</span>
+                      </span>
+                    </span>
+                    <span class="series-acc__cell">
+                      <span class="series-acc__label"><span class="i18n-ko">기간</span><span class="i18n-en">Span</span></span>
+                      <span class="series-acc__value">{span(group.posts)}</span>
                     </span>
                   </span>
-                  <span class="series-acc__cell">
-                    <span class="series-acc__label"><span class="i18n-ko">기간</span><span class="i18n-en">Span</span></span>
-                    <span class="series-acc__value">{span(group.posts)}</span>
-                  </span>
-                </span>
-                <svg class="series-acc__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M6 3l5 5-5 5"></path>
-                </svg>
-              </summary>
-              <ol class="series-acc__list">
-                {group.posts.map((post, index) => (
-                  <li>
-                    <a href={postUrl(post)} class="group series-acc__item border-b border-line no-underline">
-                      <span class="series-acc__num font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
-                      <span class="series-acc__name"><span class="link-draw"><PostText post={post} /></span></span>
+                  <svg class="series-acc__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M6 3l5 5-5 5"></path>
+                  </svg>
+                </summary>
+                {meta.liveUrl && (
+                  <div class="series-acc__live">
+                    <a href={meta.liveUrl} class="tag-chip" target="_blank" rel="noopener noreferrer" title={meta.liveUrl}>
+                      <span class="i18n-ko">라이브 사이트</span><span class="i18n-en">Live site</span>
+                      <span aria-hidden="true">↗</span>
                     </a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          ))}
+                  </div>
+                )}
+                <ol class="series-acc__list">
+                  {group.posts.map((post, index) => (
+                    <li>
+                      <a href={postUrl(post)} class="group series-acc__item border-b border-line no-underline">
+                        <span class="series-acc__num font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
+                        <span class="series-acc__name"><span class="link-draw"><PostText post={post} /></span></span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            );
+          })}
         </div>
       ) : (
         <p class="py-16 text-center text-base text-muted">
@@ -68,3 +80,28 @@ const span = (list: typeof posts) => {
     }
   </div>
 </BaseLayout>
+
+<script>
+  // /series/#multi-tenant 처럼 해시로 들어오면 그 시리즈를 펼치고 그 자리로 이동합니다.
+  // 이동은 block:'start' 만 넘겨서 global.css 의 scroll-behavior(smooth)와 scroll-padding-top 을 따릅니다.
+  const openSeriesFromHash = () => {
+    const raw = window.location.hash.replace(/^#/, '');
+    if (!raw) return;
+
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      /* 주소에 깨진 % 가 섞여도 원문으로 한 번 더 찾아봅니다. */
+    }
+
+    const target = document.getElementById(id);
+    if (!(target instanceof HTMLDetailsElement)) return;
+
+    target.open = true;
+    target.scrollIntoView({ block: 'start' });
+  };
+
+  openSeriesFromHash();
+  window.addEventListener('hashchange', openSeriesFromHash);
+</script>

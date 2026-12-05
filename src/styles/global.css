@@ -1372,6 +1372,14 @@
   transform: rotate(90deg);
 }
 
+/* 펼친 시리즈의 글 목록 위에 놓는 라이브 사이트 링크. 태그 목록과 같은 .tag-chip 을 그대로 씁니다. */
+.series-acc__live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 2px 0 6px;
+}
+
 .series-acc__list {
   padding: 2px 0 14px;
 }
