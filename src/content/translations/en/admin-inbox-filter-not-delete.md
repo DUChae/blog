@@ -32,11 +32,11 @@ I dropped the first one because it shakes past stats. The second and third don't
 
 The server's classify API already took an array of question ids (up to 500 at a time). So bulk ignore was screen work: add checkboxes to the list and send the ids of the selected groups in one request.
 
-Ignoring many at once also means more mistakes. So I added "move back to new" at the same time. Questions that are pending or already published are tied to GitHub PR changes, so those are not moved back. Below is a trimmed version of the real code.
+Ignoring many at once also means more mistakes. So I added "move back to new" at the same time. Questions already linked to an answer and handled are not moved back. That question is tied to the change record of the answer material, so moving the question back alone would leave the edited answer in place. Below is a trimmed version of the real code.
 
 ```diff
 + case "restore": {
-+   // Only consultation and ignored go back. Pending and published are tied to change records
++   // Only consultation and ignored go back. Questions already linked to an answer are tied to change records
 +   db.prepare(
 +     "UPDATE unmatched_log SET status = 'new', handled_at = NULL " +
 +     "WHERE id = ? AND status IN ('consult', 'ignored')",
@@ -44,7 +44,7 @@ Ignoring many at once also means more mistakes. So I added "move back to new" at
 + }
 ```
 
-While building this I found an existing bug. When a pending change was canceled and its questions went back to new, their handled time stayed. The dashboard's "handled" count counts rows with a handled time, so canceled questions could keep showing up as handled.
+While building this I found an existing bug. At the time, when a pending change was canceled and its questions went back to new, their handled time stayed. The dashboard's "handled" count counts rows with a handled time, so canceled questions could keep showing up as handled.
 
 ```diff
   const setStatus = (ids: number[], status: string) => {
@@ -97,6 +97,9 @@ This is a domain company, so most questions with an address in them are real inq
 
 What I gained is a way to clean the inbox without touching past stats. Useless questions get ignored many at a time, and mistakes can be moved back. Clear profanity and ads are neither stored nor sent to the AI.
 
-What I gave up is clear too. Filtered questions aren't counted in any dashboard number, so right now I can't tell how many get blocked per day. Spellings with digits inserted between letters get through. Changing the list means redeploying code. Questions that came in before the filter aren't affected, so those have to be cleaned up with bulk ignore.
+What I gave up is clear too. Filtered questions aren't counted in any dashboard number, so right now I can't tell how many get blocked per day. Spellings with digits inserted between letters get through. As of 2026-12-03, when I wrote this, changing the list meant redeploying code. Questions that came in before the filter aren't affected, so those have to be cleaned up with bulk ignore.
 
 I verified this with tests. The filter unit tests check that the normal sentences in the table above pass, and the server tests check that a caught log isn't stored and a caught AI request doesn't call the AI. The browser test types a swear word, then asks one more normal question, and checks that the outgoing requests don't contain the first one. How much actually gets caught in production is not confirmed yet.
+
+> **What changed later**
+> Later I added a "blocked words" screen to the admin. Words added on the server can be inserted, edited, and deleted without a deploy. Only the 43 base words inside the widget bundle are still in code, so changing those still needs a deploy. I write about that decision and implementation in episode 8.

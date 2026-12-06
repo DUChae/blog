@@ -14,13 +14,13 @@ Questions that the keyword matcher cannot answer go to an AI. Until now, I put a
 
 ## With few documents, putting in all of them worked
 
-This chatbot answers common questions in the browser first, by keyword. Only questions the keywords cannot find go through the server to the AI, and as grounding the server sent all 64 documents plus pricing and contact data. The system prompt was about 22,000 characters.
+This chatbot answers common questions in the browser first, by keyword. Only questions the keywords cannot find go through the server to the AI, and as grounding the server sent all 64 documents plus pricing and contact data. The system prompt combining document bodies, pricing, and contact data was 22,079 characters and 45,166 bytes in UTF-8 (about 44KB). Counting characters, about 22,000 is the fair figure.
 
 RAG picks only a few documents close in meaning to the question. Sending less makes it cheaper, but if the pick is wrong, the document the answer needs is simply missing. With only 64 documents, sending everything could actually be more accurate, so I decided to measure instead of guessing.
 
 ## First, deciding what to measure with
 
-I could not use the existing 94 test questions. All of them are answered by keyword matching, so they never reach the AI. So I wrote new questions in wording the keywords would likely miss, ran them through the matching function, and kept only the ones it really could not find.
+I could not use the existing 94 test questions as they were to measure AI answers. 87 of the 94 are answered by keyword matching, so they never reach the AI. The remaining 7 are questions that should get no answer, so they have to end as unmatched. So I used the 87 only to measure whether the right document is picked (retrieval). For the answer-generation comparison I wrote new questions in wording the keywords would likely miss, ran them through the matching function, and kept only the ones it really could not find.
 
 | Set | Count | What I measured |
 | --- | --- | --- |

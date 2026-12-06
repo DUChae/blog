@@ -10,7 +10,7 @@ When an admin linked an inquiry to an answer, it did not take effect right away.
 > **Summary**
 > Problem: The answer source was repository files, so a single admin save had to go through a PR, a merge, and a redeploy.
 > Fix: I moved the source to the server's SQLite and replaced the three things the file approach gave for free with backups plus a daily export commit, checks on save, and fallback data in the widget.
-> Result: I moved it in 6 steps across five PRs and confirmed the content response and revalidation (304) in production. The first export commit has not been confirmed yet.
+> Result: I moved it in 6 steps across five PRs and confirmed the content response and revalidation (304) in production. The first export commit was still unconfirmed as of 2026-12-04, when I wrote this.
 
 ## What the file approach gave for free
 
@@ -103,4 +103,4 @@ The content API body is about 71KB, about 20KB gzipped (measured locally). So ea
 
 A single bad save is reverted from the revision list in the admin screen. If the DB breaks, stop the container, copy that night's snapshot into the DB's place, and start it again. I actually ran this procedure locally: the server started on the restored DB, and reading old records and writing new ones both worked. The old "pending" table was kept, not dropped.
 
-Some things are not confirmed yet. The first export commit runs the night after the deploy, so at the time of writing there is no result. The token was only checked for reads, and that commit is the first check of writes. The server commits directly to the main branch, so if a protection rule such as required reviews is added to that branch later, the export will be blocked. At that point it has to switch to a PR-based export.
+Some things are not confirmed yet. The first export commit runs the night after the deploy, so this post is a record written on 2026-12-04, before seeing that result. The token was only checked for reads, and that commit is the first check of writes. The server commits directly to the main branch, so if a protection rule such as required reviews is added to that branch later, the export will be blocked. At that point it has to switch to a PR-based export.

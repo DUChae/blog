@@ -78,8 +78,8 @@ If a document is deleted or its id changes, the result file keeps an id that no 
 
 ## What I gained and what remains
 
-The gain is better suggestions without extra upkeep. The admin's job is just to run one command after deleting or renaming a document. I also switched the admin screen's "similar existing answers" suggestions to embeddings using the same document vectors, and on failure it falls back to character overlap for 5 minutes.
+The gain is better suggestions without extra upkeep. But the result file does not follow document changes on its own. When an admin deletes or renames a document, I run `npm run related` on the exported repository files to recompute. That is still true after the admin screen gained document create and delete. The export commits the DB to repository files every night, and the related-question recompute runs as a developer command on those files. I also switched the admin screen's "similar existing answers" suggestions to embeddings using the same document vectors, and on failure it falls back to character overlap for 5 minutes.
 
-There were trade-offs too. New FAQs use the old method until the command is rerun, and there is one more dependency on an external API. 6 to 8 odd pairs remain. In admin suggestions, for a short question like "How do I change the homepage address to my own?", the domain connection document did not make the top 3. I see this as a limit of comparing short questions and long documents the same way, and I plan to tune it with production data.
+There were trade-offs too. New FAQs made in the admin use character overlap until the command is rerun, and there is one more dependency on an external API. 6 to 8 odd pairs remain. In admin suggestions, for a short question like "How do I change the homepage address to my own?", the domain connection document did not make the top 3. I see this as a limit of comparing short questions and long documents the same way, and I plan to tune it with production data.
 
 The next post covers splitting unmatched questions the AI already answered for visitors into their own tab in the admin inbox.

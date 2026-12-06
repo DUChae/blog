@@ -20,6 +20,9 @@ Matching is simple. The question is lowercased and stripped of spaces and punctu
 
 The server only receives and stores unmatched questions, after both the browser and the server mask phone-number and email patterns as `***` and cut the text to 200 characters. From the start, the rule was that the content of answered questions does not go to the server.
 
+> **Added later**
+> On 2026-12-02 the admin dashboard started counting "questions answered from the material." When the widget finds an answer, it sends only `{type:"answered"}` with no question text, and the server adds to a per-day count. The rule that matched question text never reaches the server still holds.
+
 ## There were three ways to go
 
 | Option | Upside | Catch |
@@ -59,7 +62,7 @@ if (!answer) return send(res, 502);
 
 ## All the material as grounding, but no making things up
 
-The AI gets all of the source answers as the system prompt. When the server starts, it reads the JSON and Markdown once and builds a prompt of about 64KB, and every request reuses the same prefix.
+The AI got all of the source answers as the system prompt. When the server starts, it reads the JSON and Markdown once and builds a prompt of about 22,000 characters (about 44KB in UTF-8), and every request reused the same prefix. In episode 6 I changed it to send only the 8 documents closest to the question, cutting input to about 2,000 tokens per question.
 
 The first rules had no line saying "gather related material and answer." I wanted the AI to say what it could from nearby material even when nothing matched exactly, so I added that line. In exchange, I drew one line in the sand.
 
@@ -80,6 +83,6 @@ The gains are clear. The key is only in a server environment variable, and match
 
 There are things I gave up too. If keyword matching picks a wrong answer, AI never gets a chance to step in. I'm covering that with a test question set and the unmatched-question triage in the admin screen.
 
-AI answers take waiting. Timing it myself with short questions, it took 3 to 12 seconds. There's also the cost of sending a 64KB prompt with every request. Splitting limits per member would need a signed token from the existing site, so for now there's only the per-IP limit.
+AI answers take waiting. Timing it myself with short questions, it took 3 to 12 seconds. There was also the cost of sending a 22,000-character prompt with every request. Later, in episode 6, I switched to only the 8 closest documents, which cut input to about 2,000 tokens per question. Splitting limits per member would need a signed token from the existing site, so for now there's only the per-IP limit.
 
 The next post is about the 502 I ran into while putting this on a real server. The container was fine, but from outside it was a 502.
