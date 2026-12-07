@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-07T04:40:21.118Z",
+  "syncedAt": "2026-12-07T08:40:21.667Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -8,6 +8,7 @@
     "src/content/blog/AI·도구/blocked-words-admin-screen.md",
     "src/content/blog/AI·도구/copied-text-web-tools-off.md",
     "src/content/blog/AI·도구/echarts-dashboard-bundle-size.md",
+    "src/content/blog/AI·도구/idle-pet-cpu-60fps.md",
     "src/content/blog/AI·도구/rag-vs-full-context-64-docs.md",
     "src/content/blog/AI·도구/related-questions-embedding.md",
     "src/content/blog/트러블슈팅·회고/test-cleanup-deleted-password.md",
@@ -43,6 +44,7 @@
     "src/content/translations/en/blocked-words-admin-screen.md",
     "src/content/translations/en/copied-text-web-tools-off.md",
     "src/content/translations/en/echarts-dashboard-bundle-size.md",
+    "src/content/translations/en/idle-pet-cpu-60fps.md",
     "src/content/translations/en/rag-vs-full-context-64-docs.md",
     "src/content/translations/en/related-questions-embedding.md",
     "src/content/translations/en/test-cleanup-deleted-password.md",
