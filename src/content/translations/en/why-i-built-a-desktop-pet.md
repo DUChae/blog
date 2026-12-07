@@ -1,6 +1,6 @@
 ---
 title: "Why I pulled my new-tab dashboard out of the browser and onto the taskbar"
-description: "My dashboard only lived in a browser new tab, and asking an AI meant switching windows to paste text. I built a pet above the taskbar to remove both steps. Here is what it does and what I g…"
+description: "My dashboard lived in a browser new tab, and asking an AI meant switching windows to paste text. A pet above the taskbar removed both steps. Here is what it cost."
 translatedFrom: 2026-12-07
 source: obsidian
 ---
