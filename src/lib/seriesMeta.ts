@@ -29,6 +29,7 @@ const SERIES_META: Record<string, SeriesMeta> = {
   '웹 캡처 서비스 구축기': { id: 'web-capture' },
   '웹빌더 에디터 고도화기': { id: 'web-builder-editor' },
   'AI 사용량 통합 대시보드 구축기': { id: 'ai-usage-dashboard' },
+  '데스크톱 펫 구축기': { id: 'desktop-pet' },
 
   // 학습 기록
   JavaScript: { id: 'javascript' },
