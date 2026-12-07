@@ -5,7 +5,7 @@ date: 2026-12-07
 tags: ["AI", "프롬프트 인젝션", "Claude Code", "Codex", "보안"]
 category: "AI·도구"
 series: "데스크톱 펫 구축기"
-seriesOrder: 2
+seriesOrder: 3
 source: obsidian
 ---
 

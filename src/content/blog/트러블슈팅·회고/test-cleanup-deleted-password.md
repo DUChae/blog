@@ -5,7 +5,7 @@ date: 2026-12-07
 tags: ["Tauri", "AI 코딩", "테스트", "회고"]
 category: "트러블슈팅·회고"
 series: "데스크톱 펫 구축기"
-seriesOrder: 1
+seriesOrder: 2
 source: obsidian
 ---
 

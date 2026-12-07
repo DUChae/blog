@@ -5,7 +5,7 @@ date: 2026-12-07
 tags: ["성능", "CSS 애니메이션", "Tauri", "WebView2", "React"]
 category: "AI·도구"
 series: "데스크톱 펫 구축기"
-seriesOrder: 3
+seriesOrder: 4
 source: obsidian
 ---
 
