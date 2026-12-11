@@ -1,10 +1,11 @@
 ---
 /**
  * 홈 히어로: 누아르 영화 포스터 한 장.
- * - "DU" 와 "Product Engineer" 가 글자 뒤 바닥에 그림자를 눕히고, 커서가 조명이 되어 그림자 방향과 길이를 바꿉니다.
- * - 첫 방문 때 한 번 조명이 넘어오며 그림자가 자리를 잡습니다(global.css 의 cast-swing).
- * - prefers-reduced-motion 이거나 터치 입력이면 그림자는 제자리에 둡니다.
- * - 세션 첫 방문이면 그 전에 누아르 오프닝(.noir-intro)이 4초 남짓 돕니다. 켤지는 BaseLayout 이 html[data-intro] 로 정합니다.
+ * - 세션 첫 방문이면 007 거너배럴 오프닝(.intro)이 3.5초 돕니다. 켤지는 BaseLayout 이 html[data-intro] 로 정합니다.
+ *   조준점 → 총구 확장·강선 회전 → 붉은 커튼 → 총구 구멍이 화면으로 열리며 히어로에 착지합니다.
+ * - 착지한 히어로에서는 포인터가 조명이 됩니다. "DU"·"Product Engineer" 의 cast 그림자가 방향과 길이를 바꾸고,
+ *   오른쪽 조리개(f값)와 HUD·레티클이 포인터를 따라가며, 스크롤하면 히어로가 묵직하게 목록에 자리를 넘깁니다.
+ * - prefers-reduced-motion 이면 오프닝을 건너뛰고 정적인 히어로로 시작합니다(터치 입력에서는 레티클을 숨깁니다).
  */
 import { SITE } from '../consts';
 import { formatDateShort } from '../lib/posts';
@@ -28,60 +29,155 @@ const thisYear = new Date().getFullYear();
 const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 ---
 
-<div class="noir-intro" aria-hidden="true" data-intro-overlay>
-  <div class="noir-intro__light"></div>
-  <div class="noir-intro__blinds"></div>
-  <div class="noir-intro__rain"></div>
-  <p class="noir-intro__credit">DU.dev PRESENTS</p>
-  <p class="noir-intro__title" data-cast="DU">DU</p>
-  <p class="noir-intro__role">PRODUCT ENGINEER</p>
-  <div class="noir-intro__bar"></div>
-  <div class="noir-intro__wash"></div>
-  <div class="noir-intro__vignette"></div>
-  <div class="noir-intro__grain"></div>
-  <div class="noir-intro__band noir-intro__band--top"></div>
-  <div class="noir-intro__band noir-intro__band--bottom">
-    <span class="noir-intro__skip"><span class="i18n-ko">눌러서 건너뛰기</span><span class="i18n-en">Press to skip</span></span>
+<div class="intro" data-intro-overlay aria-hidden="true">
+  <div class="intro__stage"></div>
+
+  <div class="intro__dots" data-intro-dots>
+    <span class="intro__range" aria-hidden="true"></span>
+    <i class="intro__dot" style="--y:46.5%;--s:18px"></i>
+    <i class="intro__dot" style="--y:53.5%;--s:11px"></i>
+    <i class="intro__dot" style="--y:43%;--s:8px"></i>
+    <i class="intro__dot" style="--y:57%;--s:13px"></i>
+    <i class="intro__dot" style="--y:50%;--s:7px"></i>
+    <i class="intro__dot" style="--y:50%;--s:20px"></i>
+  </div>
+
+  <div class="intro__barrel" data-intro-barrel>
+    <svg class="intro__barrel-svg" viewBox="0 0 1000 1000" focusable="false" aria-hidden="true">
+      <defs>
+        <radialGradient id="boreGrad" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#060504"></stop>
+          <stop offset="58%" stop-color="#0c0a08"></stop>
+          <stop offset="84%" stop-color="#221d15"></stop>
+          <stop offset="100%" stop-color="#4a4232"></stop>
+        </radialGradient>
+        <radialGradient id="grooveGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="40%" stop-color="#221d14"></stop>
+          <stop offset="72%" stop-color="#322b1d"></stop>
+          <stop offset="92%" stop-color="#5f5745"></stop>
+          <stop offset="100%" stop-color="#8b8167"></stop>
+        </radialGradient>
+        <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ebe3cf" stop-opacity="0.92"></stop>
+          <stop offset="38%" stop-color="#e3a62a" stop-opacity="0.66"></stop>
+          <stop offset="72%" stop-color="#ebe3cf" stop-opacity="0.2"></stop>
+          <stop offset="100%" stop-color="#e3a62a" stop-opacity="0.5"></stop>
+        </linearGradient>
+        <radialGradient id="innerShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="52%" stop-color="#000" stop-opacity="0.9"></stop>
+          <stop offset="74%" stop-color="#000" stop-opacity="0.25"></stop>
+          <stop offset="100%" stop-color="#000" stop-opacity="0"></stop>
+        </radialGradient>
+        <filter id="soft6" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="7"></feGaussianBlur>
+        </filter>
+      </defs>
+
+      <circle cx="500" cy="500" r="472" fill="#0a0908"></circle>
+      <circle cx="500" cy="500" r="470" fill="none" stroke="url(#rimGrad)" stroke-width="2.6"></circle>
+      <circle cx="500" cy="500" r="448" fill="none" stroke="#ebe3cf" stroke-opacity="0.14" stroke-width="1"></circle>
+      <circle cx="500" cy="500" r="410" fill="url(#boreGrad)"></circle>
+      <g data-intro-grooves></g>
+      <circle cx="500" cy="500" r="410" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="12" filter="url(#soft6)"></circle>
+      <circle cx="500" cy="500" r="246" fill="none" stroke="#000" stroke-opacity="0.7" stroke-width="6" filter="url(#soft6)"></circle>
+      <circle cx="500" cy="500" r="408" fill="url(#innerShadow)" opacity="0.9"></circle>
+    </svg>
+    <div class="intro__sheen" data-intro-sheen></div>
+    <div class="intro__du" data-intro-du><span>DU</span></div>
+  </div>
+
+  <div class="intro__wash" data-intro-wash>
+    <div class="intro__wash-body"></div>
+    <i class="intro__drip" style="--x:14%;--w:26px;--h:132px"></i>
+    <i class="intro__drip" style="--x:31%;--w:38px;--h:224px"></i>
+    <i class="intro__drip" style="--x:52%;--w:22px;--h:96px"></i>
+    <i class="intro__drip" style="--x:68%;--w:44px;--h:178px"></i>
+    <i class="intro__drip" style="--x:85%;--w:28px;--h:118px"></i>
+    <i class="intro__drip" style="--x:96%;--w:18px;--h:74px"></i>
+    <span class="intro__scallop"></span>
+    <span class="intro__lip"></span>
+    <span class="intro__wash-sheen"></span>
+  </div>
+
+  <div class="intro__stamp" data-intro-stamp>
+    <span class="intro__stamp-rule"></span>
+    <p>DU.dev · PRODUCT ENGINEER</p>
+    <span class="intro__stamp-rule"></span>
+  </div>
+
+  <div class="intro__flash" data-intro-flash></div>
+  <div class="intro__vignette"></div>
+  <div class="intro__grain"></div>
+  <div class="intro__band intro__band--top" data-intro-band-top></div>
+  <div class="intro__band intro__band--bottom" data-intro-band-bottom></div>
+  <div class="intro__meta"><b>007</b><span>Reel 01 · Gunbarrel</span></div>
+  <div class="intro__skip">
+    <span class="i18n-ko">눌러서 건너뛰기</span><span class="i18n-en">Press to skip</span><kbd>ESC</kbd>
   </div>
 </div>
 
-<section class="hero-poster overflow-hidden border-b-2 border-line-strong" data-hero>
-  <div class="container-page grid min-h-[calc(100svh-6.5rem)] content-end gap-y-8 pb-12 pt-16 sm:min-h-[calc(100svh-3.5rem)] lg:grid-cols-12 lg:gap-x-8">
-    <h1 class="hero-title lg:col-span-12">
-      <span class="sr-only">{SITE.author}, {SITE.role}</span>
+<section class="hero-poster" data-hero data-focus="0">
+  <div class="hero-lens" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000" focusable="false">
+      <g data-lens-ticks></g>
+      <circle class="hero-lens__ring" cx="500" cy="500" r="470"></circle>
+      <circle class="hero-lens__lip" cx="500" cy="500" r="430"></circle>
+      <polygon class="hero-lens__ap" data-lens-ap points=""></polygon>
+      <circle class="hero-lens__lip" cx="500" cy="500" r="150"></circle>
+      <circle class="hero-lens__dot" cx="500" cy="500" r="3"></circle>
+    </svg>
+  </div>
+  <div class="hero-spot" aria-hidden="true"></div>
+  <div class="hero-grain" aria-hidden="true"></div>
+  <div class="hero-reticle" aria-hidden="true"><i></i></div>
+  <span class="hero-bracket hero-bracket--tl" aria-hidden="true"></span>
+  <span class="hero-bracket hero-bracket--tr" aria-hidden="true"></span>
+  <span class="hero-bracket hero-bracket--bl" aria-hidden="true"></span>
+  <span class="hero-bracket hero-bracket--br" aria-hidden="true"></span>
+
+  <div class="hero-inner">
+    <div class="hero-rail">
+      <span class="hero-rail__no">007</span>
+      <span class="hero-rail__bar" aria-hidden="true"></span>
+      <span>Gunbarrel · Reel 01</span>
+      <span class="hero-rail__right">Seoul · 37.5°N 126.9°E</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="sr-only">{SITE.author} — {SITE.role}</span>
       <span class="cast hero-du text-fg" data-cast="DU" aria-hidden="true">DU</span>
       <span class="hero-role text-fg" aria-hidden="true">
-        <span class="cast block" data-cast="Product">Product</span>
-        <span class="cast block" data-cast="Engineer">Engineer</span>
+        <span class="cast" data-cast="Product">Product</span>
+        <span class="cast" data-cast="Engineer">Engineer</span>
       </span>
     </h1>
 
-    <div class="hero-enter flex flex-col gap-6 lg:col-span-7">
-      <p class="text-2xl font-bold tracking-[-0.02em] text-fg">
-        <span class="i18n-ko">화면부터 API, 배포까지 한 흐름으로 붙잡습니다.</span>
+    <div class="hero-aside">
+      <div class="hero-aside__rule" aria-hidden="true"></div>
+      <p class="hero-aside__kicker"><span>Subject</span><b>DU.dev</b></p>
+      <p class="hero-lede">
+        <span class="i18n-ko">화면부터 API, 배포까지<br />한 흐름으로 붙잡습니다.</span>
         <span class="i18n-en">From the screen through the API to the deploy, in one pass.</span>
       </p>
-      <p class="text-lg text-muted">
-        <span class="i18n-ko">
-          <span class="inline-block">웹 UI와 백엔드, AI 에이전트로 제품을 끝까지 만든 기록입니다.</span>
-          <span class="inline-block">잘 안 된 일도 같이 적습니다.</span>
-        </span>
+      <p class="hero-sub">
+        <span class="i18n-ko">웹 UI와 백엔드, AI 에이전트로 제품을 끝까지 만든 기록입니다. 잘 안 된 일도 같이 적습니다.</span>
         <span class="i18n-en">
           Build logs from shipping products <span class="whitespace-nowrap">end to end</span> with web UI,
           backend, and <span class="whitespace-nowrap">AI agents</span>, including what went wrong.
         </span>
       </p>
-      <div class="flex flex-wrap gap-3">
-        <a href="/blog/" class="btn btn--ink">
+      <div class="hero-actions">
+        <a href="/blog/" class="hero-btn hero-btn--ink">
           <span class="i18n-ko">글 읽기</span><span class="i18n-en">Read the posts</span>
+          <span class="hero-btn__arrow" aria-hidden="true">↗</span>
         </a>
-        <a href="/series/" class="btn btn--line">
+        <a href="/series/" class="hero-btn hero-btn--line">
           <span class="i18n-ko">시리즈 보기</span><span class="i18n-en">Browse the series</span>
         </a>
       </div>
     </div>
 
-    <dl class="billing hero-enter lg:col-span-12">
+    <dl class="hero-billing">
       <div>
         <dt><span class="i18n-ko">기록</span><span class="i18n-en">Posts</span></dt>
         <dd><span class="i18n-ko">{postCount}편</span><span class="i18n-en">{postCount}</span></dd>
@@ -113,59 +209,540 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
         )
       }
     </dl>
+
+    <div class="hero-hud" aria-hidden="true">
+      <p class="hero-hud__state"><i></i><span data-hud-state>TRACKING</span></p>
+      <p class="hero-hud__nums"><span data-hud-x>X 0620</span><span data-hud-y>Y 0300</span></p>
+      <p><span data-hud-f>f/2.8</span><span>1/125</span><span>ISO 400</span></p>
+      <p class="hero-hud__bar"><i data-hud-iris></i></p>
+    </div>
   </div>
 </section>
 
 <script>
   const root = document.documentElement;
-  const intro = document.querySelector<HTMLElement>('[data-intro-overlay]');
-
-  if (intro && 'intro' in root.dataset) {
-    let done = false;
-    const finish = (skipped: boolean) => {
-      if (done) return;
-      done = true;
-      // 건너뛰면 지금 시각부터 히어로 등장 모션이 시작되게 지연을 당깁니다.
-      if (skipped) root.style.setProperty('--intro-delay', `${Math.round(Number(document.timeline.currentTime ?? 0))}ms`);
-      intro.hidden = true;
-      removeEventListener('keydown', skip);
-    };
-    const skip = () => finish(true);
-    intro.addEventListener('pointerdown', skip);
-    addEventListener('keydown', skip);
-    intro.addEventListener('animationend', (event) => {
-      if (event.target === intro) finish(false);
-    });
-    setTimeout(() => finish(false), 5500); // 애니메이션 이벤트가 안 와도 화면을 가두지 않게
-  }
-
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   if (hero) {
-    let frame = 0;
-    let next: { skew: number; len: number } | null = null;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const intro = document.querySelector<HTMLElement>('[data-intro-overlay]');
+    const NS = 'http://www.w3.org/2000/svg';
 
-    const paint = () => {
-      frame = 0;
-      if (!next) return;
-      hero.style.setProperty('--cast-skew', `${next.skew.toFixed(1)}deg`);
-      hero.style.setProperty('--cast-len', next.len.toFixed(3));
+    const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeInQuad = (t: number) => t * t;
+    const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+    const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+    const duEl = hero.querySelector<HTMLElement>('.hero-du');
+    const lens = hero.querySelector<HTMLElement>('.hero-lens');
+    const lensAp = hero.querySelector<SVGElement>('[data-lens-ap]');
+    const hudX = hero.querySelector<HTMLElement>('[data-hud-x]');
+    const hudY = hero.querySelector<HTMLElement>('[data-hud-y]');
+    const hudF = hero.querySelector<HTMLElement>('[data-hud-f]');
+    const hudIris = hero.querySelector<HTMLElement>('[data-hud-iris]');
+    const hudState = hero.querySelector<HTMLElement>('[data-hud-state]');
+    const rowEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal-rows] > *'));
+
+    /* ── 오프닝 레이어 ─────────────────────────────────────── */
+    const dots = intro ? Array.from(intro.querySelectorAll<HTMLElement>('.intro__dot')) : [];
+    const barrelEl = intro?.querySelector<HTMLElement>('[data-intro-barrel]');
+    const groovesEl = intro?.querySelector<SVGElement>('[data-intro-grooves]');
+    const sheenEl = intro?.querySelector<HTMLElement>('[data-intro-sheen]');
+    const duMarkEl = intro?.querySelector<HTMLElement>('[data-intro-du]');
+    const rangeEl = intro?.querySelector<HTMLElement>('.intro__range');
+    const washEl = intro?.querySelector<HTMLElement>('[data-intro-wash]');
+    const drips = intro ? Array.from(intro.querySelectorAll<HTMLElement>('.intro__drip')) : [];
+    const stampEl = intro?.querySelector<HTMLElement>('[data-intro-stamp]');
+    const flashEl = intro?.querySelector<HTMLElement>('[data-intro-flash]');
+    const bandTop = intro?.querySelector<HTMLElement>('[data-intro-band-top]');
+    const bandBottom = intro?.querySelector<HTMLElement>('[data-intro-band-bottom]');
+    const metaEl = intro?.querySelector<HTMLElement>('.intro__meta');
+    const skipEl = intro?.querySelector<HTMLElement>('.intro__skip');
+
+    /* ── 총구의 나선형 강선 ─────────────────────────────────
+       중심에서 뚫린 구멍(반지름 246)에서 바깥 벽(410)까지 32개의 강선이 감깁니다.
+       각 강선은 각도 폭을 가진 리본이라 바깥으로 갈수록 넓어지고, 회전시키면
+       안쪽과 바깥쪽이 다른 속도로 지나가 입체로 파인 것처럼 보입니다. */
+    function buildGrooves(group: SVGElement, count: number, rIn: number, rOut: number, twist: number, widthRatio: number, fill: string, opacity: number) {
+      group.textContent = '';
+      const pitch = 360 / count;
+      for (let i = 0; i < count; i++) {
+        const a0 = i * pitch;
+        const half = (pitch * widthRatio) / 2;
+        const steps = 14;
+        const fwd: [number, number][] = [];
+        const back: [number, number][] = [];
+        for (let k = 0; k <= steps; k++) {
+          const f = k / steps;
+          const r = lerp(rIn, rOut, f);
+          const tw = twist * f;
+          const edge = half * lerp(0.55, 1.35, f) * (f < 0.06 ? 0.7 : 1);
+          fwd.push([r, a0 - edge + tw]);
+          back.push([r, a0 + edge + tw]);
+        }
+        const pt = ([r, a]: [number, number]) => {
+          const rad = (a * Math.PI) / 180;
+          return `${(500 + Math.cos(rad) * r).toFixed(2)} ${(500 + Math.sin(rad) * r).toFixed(2)}`;
+        };
+        const d = 'M' + fwd.map(pt).join('L') + 'L' + back.reverse().map(pt).join('L') + 'Z';
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', fill);
+        path.setAttribute('opacity', String(opacity * (i % 2 ? 0.82 : 1)));
+        group.append(path);
+
+        // 강선의 한쪽 모서리에 잡히는 얇은 빛.
+        const hi = document.createElementNS(NS, 'path');
+        hi.setAttribute('d', 'M' + fwd.slice(4).map(pt).join('L'));
+        hi.setAttribute('fill', 'none');
+        hi.setAttribute('stroke', '#ebe3cf');
+        hi.setAttribute('stroke-opacity', '0.18');
+        hi.setAttribute('stroke-width', '1.2');
+        hi.setAttribute('vector-effect', 'non-scaling-stroke');
+        group.append(hi);
+
+        // 반대편 모서리에는 강선 사이 땅(land)이 잡는 어두운 선 하나.
+        const sh = document.createElementNS(NS, 'path');
+        sh.setAttribute('d', 'M' + back.map(pt).join('L'));
+        sh.setAttribute('fill', 'none');
+        sh.setAttribute('stroke', '#050403');
+        sh.setAttribute('stroke-opacity', '0.55');
+        sh.setAttribute('stroke-width', '1.6');
+        sh.setAttribute('vector-effect', 'non-scaling-stroke');
+        group.append(sh);
+      }
+    }
+    if (groovesEl) buildGrooves(groovesEl, 32, 246, 410, 24, 0.3, 'url(#grooveGrad)', 0.97);
+
+    /* 히어로 배경의 조리개 — 눈금과 조리개 날만 남깁니다(강선은 오프닝에서만). */
+    (() => {
+      const ticks = hero.querySelector('[data-lens-ticks]');
+      if (!ticks) return;
+      for (let i = 0; i < 48; i++) {
+        const major = i % 12 === 0;
+        const a = ((i * 7.5 - 90) * Math.PI) / 180;
+        const r1 = major ? 424 : 442;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', (500 + Math.cos(a) * r1).toFixed(1));
+        line.setAttribute('y1', (500 + Math.sin(a) * r1).toFixed(1));
+        line.setAttribute('x2', (500 + Math.cos(a) * 468).toFixed(1));
+        line.setAttribute('y2', (500 + Math.sin(a) * 468).toFixed(1));
+        line.setAttribute('class', major ? 'hero-lens__tick hero-lens__tick--major' : 'hero-lens__tick');
+        ticks.append(line);
+      }
+    })();
+
+    /* ── 타임라인 ───────────────────────────────────────────
+       0.86–1.76  총구 확장 + 강선 회전
+       1.88–2.33  붉은 커튼 낙하
+       2.15–      인장
+       2.74–3.15  커튼이 아래로 빠짐
+       2.93–3.47  아이리스 개방 → 히어로
+       2.94–3.84  착지(cast 그림자·소개·버튼·통계) */
+    const TL = {
+      barrelIn: 860,
+      barrelInEnd: 1760,
+      washIn: 1880,
+      washInEnd: 2330,
+      stampIn: 2150,
+      stampOut: 2900,
+      drain: 2740,
+      drainEnd: 3150,
+      iris: 2930,
+      irisEnd: 3470,
+      landing: 2940,
     };
+    const INTRO_END = 3500;
+    const LANDING = 900;
 
-    // 조명이 왼쪽에 있으면 그림자는 오른쪽 뒤로 눕고, 조명이 낮을수록(커서가 아래일수록) 길어집니다.
+    /* 총구 구멍의 실제 반지름(px) — 이 자리에서 화면이 열립니다. */
+    let boreR = 160;
+    let irisMax = 900;
+    function measureIris() {
+      boreR = (barrelEl?.offsetWidth ?? 0) * 0.246;
+      irisMax = Math.hypot(innerWidth, innerHeight) / 2 + 24;
+    }
+
+    function renderIntro(t: number) {
+      if (!intro) return;
+
+      /* 1 · 조준점: 왼쪽에서 오른쪽으로 리듬을 타고 지나갑니다.
+         마지막 점은 중앙에 멈춰 서서 총구의 씨앗이 됩니다. */
+      dots.forEach((dot, i) => {
+        const seed = i === dots.length - 1;
+        if (seed) {
+          const k = clamp((t - 120) / 560);
+          if (k <= 0) {
+            dot.style.opacity = '0';
+            return;
+          }
+          const x = lerp(-8, 50, easeOutCubic(k));
+          const grow = 1 + clamp((t - 780) / 180) * 2.4;
+          dot.style.transform = `translate(${x.toFixed(2)}vw, 0px) scale(${grow.toFixed(3)})`;
+          dot.style.opacity = String(clamp((t - 120) / 140) * (1 - clamp((t - (TL.barrelIn - 30)) / 240)));
+          return;
+        }
+        const start = 30 + i * 110;
+        const k = clamp((t - start) / 600);
+        if (k <= 0 || k >= 1) {
+          dot.style.opacity = '0';
+          return;
+        }
+        const x = lerp(-8, 104, easeInOutSine(k));
+        const drift = Math.sin(k * Math.PI * 1.3 + i * 1.7) * 0.8;
+        dot.style.transform = `translate(${x.toFixed(2)}vw, ${drift.toFixed(2)}px) scale(${(1 - 0.22 * k).toFixed(3)})`;
+        dot.style.opacity = String(Math.min(1, k * 9) * (1 - clamp((k - 0.84) / 0.16)) * 0.95);
+      });
+
+      /* 2 · 총구: 중앙에서 확장하고, 강선이 계속 돌아갑니다. */
+      const bk = clamp((t - TL.barrelIn) / (TL.barrelInEnd - TL.barrelIn));
+      const bp = easeOutExpo(bk);
+      const scale = 0.006 + bp * 0.994;
+      if (barrelEl) {
+        barrelEl.style.transform = `scale(${scale.toFixed(4)}) rotate(${(bk * -14).toFixed(2)}deg)`;
+        barrelEl.style.opacity = String(clamp((t - TL.barrelIn) / 60));
+      }
+
+      const spin = 18 + t * 0.062;
+      groovesEl?.setAttribute('transform', `rotate(${spin.toFixed(2)} 500 500)`);
+      if (sheenEl) {
+        sheenEl.style.setProperty('--sheen', (-spin * 1.35 + 40).toFixed(2));
+        sheenEl.style.opacity = String(0.25 + bp * 0.75);
+      }
+
+      const duO = clamp((t - 1180) / 460);
+      if (duMarkEl) duMarkEl.style.opacity = String(duO * (1 - clamp((t - TL.drain) / 300) * 0.55));
+
+      /* 추적점이 남기는 가는 수평선 — 총구가 열리기 시작하면 걷힙니다. */
+      const range = easeOutCubic(clamp((t - 700) / 320)) * (1 - clamp((t - 880) / 320));
+      rangeEl?.style.setProperty('--range', range.toFixed(3));
+
+      /* 3 · 붉은 커튼: 위에서 아래로 씻어 내리고, 아래 가장자리에 방울이 늘어집니다. */
+      const wk = clamp((t - TL.washIn) / (TL.washInEnd - TL.washIn));
+      let wy = -102 + 102 * easeInQuad(wk);
+      const dk = clamp((t - TL.drain) / (TL.drainEnd - TL.drain));
+      if (t > TL.drain) wy = 108 * easeInOutCubic(dk);
+      if (washEl) {
+        washEl.style.setProperty('--wash-y', wy.toFixed(2) + '%');
+        washEl.style.opacity = '1';
+      }
+
+      drips.forEach((drip, i) => {
+        const k = clamp((t - (TL.washIn + 90 + i * 52)) / 460);
+        drip.style.setProperty('--k', (0.12 + 0.88 * easeOutCubic(k)).toFixed(3));
+      });
+
+      /* 인장: 붉은 막이 중앙을 덮는 순간 박히고, 화면이 열리기 전에 걷힙니다. */
+      const sk = clamp((t - TL.stampIn) / 150);
+      const so = clamp((t - TL.stampOut) / 160);
+      if (stampEl) {
+        stampEl.style.setProperty('--stamp-o', String(easeOutCubic(sk) * (1 - easeOutCubic(so))));
+        stampEl.style.setProperty('--stamp-s', String(1.42 - 0.42 * easeOutCubic(sk) - 0.06 * so));
+      }
+
+      /* 인장이 박히는 순간의 짧은 번쩍임 (인장 자리에서만 번집니다) */
+      let fk = 0;
+      if (t >= TL.stampIn && t < TL.stampIn + 230) {
+        const k = (t - TL.stampIn) / 230;
+        fk = k < 0.25 ? (k / 0.25) * 0.34 : 0.34 * (1 - (k - 0.25) / 0.75);
+      }
+      flashEl?.style.setProperty('--flash-o', fk.toFixed(3));
+
+      /* 4 · 총구 구멍이 곧 화면이 됩니다. 구멍 반지름에서 시작해 모서리 너머까지 열립니다. */
+      const ik = clamp((t - TL.iris) / (TL.irisEnd - TL.iris));
+      if (ik <= 0) {
+        intro.classList.remove('is-reveal');
+      } else {
+        intro.classList.add('is-reveal');
+        const r = boreR + (irisMax - boreR) * easeInOutCubic(ik);
+        intro.style.setProperty('--irisp', r.toFixed(1) + 'px');
+      }
+      intro.style.opacity = String(1 - clamp((t - (INTRO_END - 80)) / 80));
+
+      /* 시네마스코프 띠와 자막 */
+      const bandIn = clamp(t / 220);
+      const bandOut = clamp((t - 3240) / 200);
+      const bandY = (1 - easeOutCubic(bandIn)) * 100 + easeOutCubic(bandOut) * 100;
+      bandTop?.style.setProperty('--band-y', (-bandY).toFixed(2) + '%');
+      bandBottom?.style.setProperty('--band-y', bandY.toFixed(2) + '%');
+
+      metaEl?.style.setProperty('--meta-o', String(clamp((t - 120) / 300) * (1 - clamp((t - 2560) / 300))));
+      skipEl?.style.setProperty('--skip-o', String(clamp((t - 320) / 260) * (1 - clamp((t - 2660) / 260))));
+    }
+
+    /* ── 히어로 착지 ────────────────────────────────────────── */
+    function renderLanding(t: number) {
+      const u = clamp((t - TL.landing) / LANDING);
+      hero!.style.setProperty('--cast-sy', (0.06 + 0.94 * easeOutCubic(u)).toFixed(3));
+      const u2 = clamp((t - TL.landing - 60) / (LANDING - 60));
+      const e2 = easeOutCubic(u2);
+      hero!.style.setProperty('--enter-op', e2.toFixed(3));
+      hero!.style.setProperty('--enter-y', ((1 - e2) * 16).toFixed(2) + 'px');
+      hero!.style.setProperty('--du-op', easeOutCubic(clamp((t - TL.landing) / 320)).toFixed(3));
+    }
+
+    /* ── 히어로 상호작용 ──────────────────────────────────── */
+    const S = {
+      t: 0,
+      px: 0.62,
+      py: 0.3,
+      pxT: 0.62,
+      pyT: 0.3,
+      scroll: 0,
+      scrollT: 0,
+      focus: 0,
+      focusT: 0,
+      apron: 0.42,
+      apronT: 0.42,
+      introDone: true,
+      started: false,
+      introStart: 0,
+    };
+    const STOPS = ['f/16', 'f/11', 'f/8', 'f/5.6', 'f/4', 'f/2.8', 'f/2'];
+    let lastHud = '';
+
+    let duBox: { cx: number; cy: number; rx: number; ry: number; heroW: number; heroH: number } | null = null;
+    let rows: { el: HTMLElement; top: number }[] = [];
+
+    function measure() {
+      if (!duEl) return;
+      const r = hero!.getBoundingClientRect();
+      const d = duEl.getBoundingClientRect();
+      duBox = {
+        cx: d.left - r.left + d.width / 2,
+        cy: d.top - r.top + d.height / 2,
+        rx: d.width / 2,
+        ry: d.height / 2,
+        heroW: r.width,
+        heroH: r.height,
+      };
+      rows = rowEls.map((el) => ({ el, top: el.getBoundingClientRect().top + window.scrollY }));
+      measureIris();
+    }
+
+    function applyPointer() {
+      hero!.style.setProperty('--mx', S.px.toFixed(4));
+      hero!.style.setProperty('--my', S.py.toFixed(4));
+
+      /* cast: 조명(포인터)이 왼쪽에 있으면 그림자가 오른쪽 뒤로 눕고, 낮을수록 길어집니다. */
+      const skew = (S.px - 0.5) * 96;
+      const len = 0.26 + S.py * 0.26;
+      hero!.style.setProperty('--cast-skew', skew.toFixed(2) + 'deg');
+      hero!.style.setProperty('--cast-len', len.toFixed(3));
+
+      /* 조리개는 포인터 반대편으로 조금 따라 돌며 시차를 만듭니다. */
+      if (lens) {
+        lens.style.transform = `translate3d(${((S.px - 0.5) * -26).toFixed(2)}px, ${((S.py - 0.5) * -20).toFixed(2)}px, 0) rotate(${((S.px - 0.5) * 7).toFixed(2)}deg)`;
+      }
+
+      /* 조리개 육각 구멍: 멀리 있으면 열리고 DU 에 가까우면 조여집니다. */
+      if (lensAp) {
+        const d = 118 + (1 - S.apron) * 214;
+        const rv = d / Math.cos(Math.PI / 6);
+        const pts: string[] = [];
+        for (let k = 0; k < 6; k++) {
+          const a = ((30 + k * 60) * Math.PI) / 180;
+          pts.push(`${(500 + Math.cos(a) * rv).toFixed(1)},${(500 + Math.sin(a) * rv).toFixed(1)}`);
+        }
+        lensAp.setAttribute('points', pts.join(' '));
+      }
+
+      if (hudX && hudY && hudF && hudIris && hudState) {
+        const focusOn = S.focus > 0.55;
+        const key =
+          Math.round(S.px * 1000) + '|' + Math.round(S.py * 1000) + '|' + Math.round(S.apron * 10) + '|' + (focusOn ? 1 : 0);
+        if (key !== lastHud) {
+          lastHud = key;
+          hudX.textContent = 'X ' + String(Math.round(S.px * 1000)).padStart(4, '0');
+          hudY.textContent = 'Y ' + String(Math.round(S.py * 1000)).padStart(4, '0');
+          const idx = Math.round((1 - S.apron) * (STOPS.length - 1));
+          hudF.textContent = STOPS[clamp(idx, 0, STOPS.length - 1)];
+          hudIris.style.width = (28 + (1 - S.apron) * 70).toFixed(0) + '%';
+          hudState.textContent = focusOn ? 'FOCUS · DU' : 'TRACKING';
+          hero!.dataset.focus = focusOn ? '1' : '0';
+        }
+      }
+    }
+
+    function applyScroll() {
+      const h = Math.max(1, hero!.offsetHeight * 0.86);
+      const p = clamp(S.scroll / h);
+      root.style.setProperty('--p', p.toFixed(4));
+      root.style.setProperty('--head-rule', (0.12 + p * 1.15).toFixed(3));
+
+      const vh = innerHeight;
+      for (const row of rows) {
+        const k = clamp((S.scroll + vh * 0.94 - row.top) / (vh * 0.3));
+        row.el.style.setProperty('--k', k.toFixed(3));
+      }
+    }
+
+    /* 포인터가 DU 위에 있으면 초점이 잡힌 것으로 봅니다. */
+    function updateFocus() {
+      if (!duBox) return;
+      const x = S.px * duBox.heroW;
+      const y = S.py * duBox.heroH;
+      const near = Math.hypot((x - duBox.cx) / (duBox.rx * 1.6), (y - duBox.cy) / (duBox.ry * 2.1)) < 1;
+      S.focusT = near ? 1 : 0;
+      const dist = Math.hypot(x - duBox.heroW * 0.57, y - duBox.heroH * 0.36);
+      S.apronT = near ? 0.24 : clamp(dist / (duBox.heroW * 0.62), 0.35, 1);
+    }
+
+    /** 한 프레임 진행. 값이 아직 따라오는 중이면 false 를 돌려줍니다(루프를 계속할지 판단). */
+    function step(dt: number, snap: boolean) {
+      const t = S.t;
+
+      if (t < INTRO_END) {
+        renderIntro(t);
+        if (!S.introDone && intro) {
+          intro.classList.add('is-on');
+          intro.classList.remove('is-off');
+        }
+      } else if (!S.introDone) {
+        finishIntro();
+      }
+      renderLanding(t);
+
+      /* 부드럽게 따라오는 값 (포인터·스크롤·조리개·초점) */
+      const kp = snap ? 1 : 1 - Math.exp(-dt / 190);
+      const ks = snap ? 1 : 1 - Math.exp(-dt / 120);
+      const ka = snap ? 1 : 1 - Math.exp(-dt / 220);
+      S.px += (S.pxT - S.px) * kp;
+      S.py += (S.pyT - S.py) * kp;
+      S.scroll += (S.scrollT - S.scroll) * ks;
+
+      updateFocus();
+      S.focus += (S.focusT - S.focus) * kp;
+      S.apron += (S.apronT - S.apron) * ka;
+
+      applyPointer();
+      applyScroll();
+
+      const moving =
+        Math.abs(S.pxT - S.px) > 0.0004 ||
+        Math.abs(S.pyT - S.py) > 0.0004 ||
+        Math.abs(S.scrollT - S.scroll) > 0.25 ||
+        Math.abs(S.focusT - S.focus) > 0.002 ||
+        Math.abs(S.apronT - S.apron) > 0.002;
+      return !moving;
+    }
+
+    function finishIntro() {
+      S.introDone = true;
+      if (intro) {
+        intro.classList.remove('is-on', 'is-reveal');
+        intro.classList.add('is-off');
+      }
+      // 오프닝이 끝나면 html[data-intro] 를 걷어 스크롤 잠금과 오프닝 레이어를 함께 풉니다.
+      root.removeAttribute('data-intro');
+      if (!S.started) measure();
+    }
+
+    function startIntro() {
+      if (!intro) return;
+      S.introDone = false;
+      S.introStart = performance.now();
+      S.t = 0;
+      intro.classList.add('is-on');
+      intro.classList.remove('is-off');
+      intro.style.opacity = '1';
+      hero!.style.setProperty('--enter-op', '0');
+      hero!.style.setProperty('--cast-sy', '0.06');
+      hero!.style.setProperty('--du-op', '0');
+      S.started = true;
+    }
+
+    /* ── 실시간 재생 ──────────────────────────────────────── */
+    let raf = 0;
+    let last = 0;
+    function loop(now: number) {
+      const dt = Math.min(80, now - last);
+      last = now;
+      S.t = S.introDone ? S.t + dt : now - S.introStart;
+      S.scrollT = window.scrollY;
+      const settled = step(dt, false);
+      const introRunning = !S.introDone || S.t < TL.landing + LANDING + 120;
+      raf = introRunning || !settled ? requestAnimationFrame(loop) : 0;
+    }
+    function wake() {
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+
+    /* ── 입력 ─────────────────────────────────────────────── */
     hero.addEventListener('pointermove', (event) => {
-      if (reduceMotion.matches || event.pointerType === 'touch') return;
-      const rect = hero.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      next = { skew: (x - 0.5) * 110, len: 0.3 + y * 0.3 };
-      if (!frame) frame = requestAnimationFrame(paint);
+      if (event.pointerType === 'touch' || reduce.matches) return;
+      const r = hero!.getBoundingClientRect();
+      S.pxT = clamp((event.clientX - r.left) / r.width);
+      S.pyT = clamp((event.clientY - r.top) / r.height);
+      wake();
+    });
+    hero.addEventListener('pointerleave', () => {
+      S.pxT = 0.62;
+      S.pyT = 0.3;
+      wake();
+    });
+    hero.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return;
+      const r = hero!.getBoundingClientRect();
+      S.pxT = clamp((event.clientX - r.left) / r.width);
+      S.pyT = clamp((event.clientY - r.top) / r.height);
+      wake();
     });
 
-    hero.addEventListener('pointerleave', () => {
-      hero.style.removeProperty('--cast-skew');
-      hero.style.removeProperty('--cast-len');
+    addEventListener(
+      'scroll',
+      () => {
+        if (reduce.matches) return;
+        wake();
+      },
+      { passive: true },
+    );
+    addEventListener('resize', measure, { passive: true });
+    document.addEventListener('langchange', measure);
+    new ResizeObserver(() => measure()).observe(hero);
+
+    function skipIntro() {
+      if (S.introDone) return;
+      S.t = INTRO_END + LANDING;
+      intro?.classList.remove('is-reveal');
+      if (intro) intro.style.opacity = '0';
+      hero!.style.setProperty('--enter-op', '1');
+      hero!.style.setProperty('--cast-sy', '1');
+      hero!.style.setProperty('--du-op', '1');
+      finishIntro();
+    }
+    intro?.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      skipIntro();
     });
+    addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') skipIntro();
+    });
+
+    /* ── 부팅 ─────────────────────────────────────────────── */
+    measure();
+    if (document.fonts) document.fonts.ready.then(measure).catch(() => {});
+    if (reduce.matches || !('intro' in root.dataset)) {
+      // 오프닝 없이 히어로의 최종 상태로 시작합니다.
+      S.introDone = true;
+      S.t = INTRO_END + LANDING;
+      hero.style.setProperty('--enter-op', '1');
+      hero.style.setProperty('--cast-sy', '1');
+      S.scrollT = window.scrollY;
+      S.scroll = S.scrollT;
+      step(16, true);
+    } else {
+      startIntro();
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+
+    /* 오프닝이 도는 동안에도 값이 흔들리지 않게 한 번 더 잽니다. */
+    requestAnimationFrame(() => measure());
   }
 </script>

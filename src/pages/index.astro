@@ -24,7 +24,7 @@ const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? 
   />
 
   <section aria-labelledby="recent-posts" class="container-page pt-16">
-    <div class="flex items-end justify-between gap-4 border-b-2 border-line-strong pb-3">
+    <div class="flex items-end justify-between gap-4 pb-3" data-reveal-head>
       <h2 id="recent-posts" class="font-display text-4xl text-fg">
         <span class="i18n-ko">최근 기록</span><span class="i18n-en">Latest posts</span>
       </h2>
@@ -38,7 +38,7 @@ const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? 
 
     {
       latest.length > 0 ? (
-        latest.map((post) => <PostListItem post={post} />)
+        <div data-reveal-rows>{latest.map((post) => <PostListItem post={post} />)}</div>
       ) : (
         <p class="py-12 text-center text-base text-muted">
           <span class="i18n-ko">아직 발행된 글이 없습니다.</span>
