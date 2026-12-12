@@ -50,3 +50,27 @@ function wrapChildren(node) {
     wrapChildren(child);
   }
 }
+
+/**
+ * 본문 안의 h1 을 h2 로 내립니다. 글 제목이 이미 h1 이라, 본문 첫 줄의 `# 제목` 이
+ * 그대로 나오면 한 페이지에 h1 이 둘이 됩니다. 원문(Obsidian 동기화)은 건드리지 않습니다.
+ */
+export function rehypeDemoteH1() {
+  return (tree) => {
+    walk(tree, (node) => {
+      if (node.type === 'element' && node.tagName === 'h1') node.tagName = 'h2';
+    });
+  };
+}
+
+/** 본문 이미지는 화면에 가까워질 때 받습니다. */
+export function rehypeLazyImages() {
+  return (tree) => {
+    walk(tree, (node) => {
+      if (node.type !== 'element' || node.tagName !== 'img') return;
+      node.properties ??= {};
+      node.properties.loading ??= 'lazy';
+      node.properties.decoding ??= 'async';
+    });
+  };
+}

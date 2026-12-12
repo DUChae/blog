@@ -32,6 +32,9 @@ const {
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.role}`;
+// 메타 설명은 검색 결과에서 잘리지 않게 160자 안팎으로 줄입니다. 화면에 보이는 설명은 그대로 둡니다.
+const metaDescription =
+  description.length > 165 ? `${description.slice(0, 162).replace(/\s+\S*$/, '')}…` : description;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
 const origin = (Astro.site ?? SITE.url).href.replace(/\/$/, '');
 // 기본값은 홈 히어로를 1200x630으로 찍은 PNG, 글은 제목을 넣은 PNG입니다. 카카오톡·X·페이스북 미리보기는 SVG를 못 읽습니다.
@@ -44,13 +47,14 @@ const jsonLd = isArticle
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: title ?? SITE.title,
-      description,
+      description: metaDescription,
       datePublished: publishedTime?.toISOString(),
       dateModified: (updatedTime ?? publishedTime)?.toISOString(),
       inLanguage,
       author: { '@type': 'Person', name: SITE.author, url: SITE.github },
       publisher: { '@type': 'Person', name: SITE.author, url: SITE.github },
-      mainEntityOfPage: canonical,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      isPartOf: { '@type': 'WebSite', name: SITE.title, url: origin },
       image: ogImage,
       keywords: tags.join(', '),
     }
@@ -60,8 +64,13 @@ const jsonLd = isArticle
       name: SITE.title,
       description: SITE.description,
       url: origin,
-      inLanguage: 'ko-KR',
+      inLanguage,
       author: { '@type': 'Person', name: SITE.author, url: SITE.github },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: `${origin}/search/?q={search_term_string}` },
+        'query-input': 'required name=search_term_string',
+      },
     };
 ---
 
@@ -70,7 +79,7 @@ const jsonLd = isArticle
 <meta name="generator" content={Astro.generator} />
 
 <title>{pageTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={metaDescription} />
 <link rel="canonical" href={canonical} />
 {alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.href, origin).href} />)}
 <meta name="author" content={SITE.author} />
@@ -80,10 +89,16 @@ const jsonLd = isArticle
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS`} href="/rss.xml" />
+{lang === 'en' && <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS (English)`} href="/en/rss.xml" />}
 <meta name="theme-color" content="#ece5d3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
 
 <!-- 포스터 제목 서체 (Black Han Sans, OFL). Google Fonts 가 글자 범위별로 잘라 필요한 조각만 받습니다. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+/>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
@@ -92,11 +107,12 @@ const jsonLd = isArticle
 <meta property="og:type" content={isArticle ? 'article' : 'website'} />
 <meta property="og:site_name" content={SITE.title} />
 <meta property="og:title" content={title ?? SITE.title} />
-<meta property="og:description" content={description} />
+<meta property="og:description" content={metaDescription} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title ?? SITE.title} />
 <meta property="og:locale" content={lang === 'en' ? 'en_US' : SITE.locale} />
 {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 {updatedTime && <meta property="article:modified_time" content={updatedTime.toISOString()} />}
@@ -105,7 +121,8 @@ const jsonLd = isArticle
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title ?? SITE.title} />
-<meta name="twitter:description" content={description} />
+<meta name="twitter:description" content={metaDescription} />
 <meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={title ?? SITE.title} />
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />

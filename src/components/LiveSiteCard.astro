@@ -1,0 +1,136 @@
+---
+/**
+ * 시리즈의 라이브 사이트를 실제 첫 화면과 함께 보여 주는 카드.
+ * liveUrl 이 있는 시리즈에서만 씁니다. 공개 주소가 없는 시리즈에는 만들지 않습니다.
+ */
+import { domainToUnicode } from 'node:url';
+import { seriesMeta } from '../lib/seriesMeta';
+import SeriesName from './SeriesName.astro';
+
+interface Props {
+  /** 시리즈 이름 (seriesMeta 의 키) */
+  name: string;
+  /** 주소가 언어를 정한 페이지에서만 넘깁니다. 없으면 UI 토글을 따릅니다. */
+  lang?: 'ko' | 'en';
+  /** 글 상세처럼 좁은 자리에서는 가로로 눕힌 compact */
+  variant?: 'card' | 'compact';
+  /** 시리즈 페이지로 가는 링크를 함께 보여 줄지 (홈 대표 시리즈) */
+  seriesHref?: string;
+  postCount?: number;
+}
+
+const { name, lang, variant = 'card', seriesHref, postCount } = Astro.props;
+const meta = seriesMeta(name);
+const domain = meta.liveUrl ? domainToUnicode(new URL(meta.liveUrl).hostname) : '';
+const alt =
+  lang === 'en'
+    ? `${meta.liveName ?? name} live site home screen`
+    : `${meta.liveName ?? name} 라이브 사이트 첫 화면`;
+---
+
+{
+  meta.liveUrl && (
+    <article class:list={['live-card', variant === 'compact' && 'live-card--compact']} data-series={meta.id}>
+      <a
+        href={meta.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="live-card__media"
+        aria-label={
+          lang === 'en'
+            ? `${meta.liveName ?? name} live site (opens in a new tab)`
+            : `${meta.liveName ?? name} 라이브 사이트 (새 창)`
+        }
+      >
+        {meta.liveImage ? (
+          <img
+            src={meta.liveImage}
+            alt={alt}
+            width="960"
+            height="600"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span class="live-card__fallback" aria-hidden="true">
+            {meta.liveName ?? name}
+          </span>
+        )}
+        <span class="live-card__scan" aria-hidden="true" />
+        <span class="live-card__corner live-card__corner--tl" aria-hidden="true" />
+        <span class="live-card__corner live-card__corner--br" aria-hidden="true" />
+      </a>
+      <div class="live-card__body">
+        <p class="live-card__kicker">
+          {lang ? (
+            lang === 'en' ? 'Live site' : '라이브 사이트'
+          ) : (
+            <>
+              <span class="i18n-ko">라이브 사이트</span>
+              <span class="i18n-en">Live site</span>
+            </>
+          )}
+          <span class="live-card__domain">{domain}</span>
+        </p>
+        <h3 class="live-card__title">
+          {seriesHref ? (
+            <a href={seriesHref} class="link-draw">
+              <SeriesName name={name} lang={lang} />
+            </a>
+          ) : (
+            <SeriesName name={name} lang={lang} />
+          )}
+          {postCount !== undefined && (
+            <span class="live-card__count">
+              {lang ? (
+                lang === 'en' ? `${postCount} posts` : `${postCount}편`
+              ) : (
+                <>
+                  <span class="i18n-ko">{postCount}편</span>
+                  <span class="i18n-en">{postCount} posts</span>
+                </>
+              )}
+            </span>
+          )}
+        </h3>
+        {(meta.liveDescription || meta.liveDescriptionEn) && (
+          <p class="live-card__desc">
+            {lang ? (
+              lang === 'en' ? meta.liveDescriptionEn : meta.liveDescription
+            ) : (
+              <>
+                <span class="i18n-ko">{meta.liveDescription}</span>
+                <span class="i18n-en">{meta.liveDescriptionEn}</span>
+              </>
+            )}
+          </p>
+        )}
+        <p class="live-card__links">
+          {seriesHref && (
+            <a href={seriesHref} class="live-card__link">
+              {lang ? (
+                lang === 'en' ? 'Read the series' : '시리즈 글 보기'
+              ) : (
+                <>
+                  <span class="i18n-ko">시리즈 글 보기</span>
+                  <span class="i18n-en">Read the series</span>
+                </>
+              )}
+            </a>
+          )}
+          <a href={meta.liveUrl} target="_blank" rel="noopener noreferrer" class="live-card__link">
+            {lang ? (
+              lang === 'en' ? 'Visit live site' : '라이브 사이트 열기'
+            ) : (
+              <>
+                <span class="i18n-ko">라이브 사이트 열기</span>
+                <span class="i18n-en">Visit live site</span>
+              </>
+            )}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </div>
+    </article>
+  )
+}

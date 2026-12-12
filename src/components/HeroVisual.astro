@@ -111,7 +111,7 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
   <div class="intro__grain"></div>
   <div class="intro__band intro__band--top" data-intro-band-top></div>
   <div class="intro__band intro__band--bottom" data-intro-band-bottom></div>
-  <div class="intro__meta"><b>007</b><span>Reel 01 · Gunbarrel</span></div>
+  <div class="intro__meta"><b>DU.dev</b><span>Product Engineer</span></div>
   <div class="intro__skip">
     <span class="i18n-ko">눌러서 건너뛰기</span><span class="i18n-en">Press to skip</span><kbd>ESC</kbd>
   </div>
@@ -138,9 +138,9 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 
   <div class="hero-inner">
     <div class="hero-rail">
-      <span class="hero-rail__no">007</span>
+      <span class="hero-rail__no">DU.dev</span>
       <span class="hero-rail__bar" aria-hidden="true"></span>
-      <span>Gunbarrel · Reel 01</span>
+      <span>Build log</span>
       <span class="hero-rail__right">Seoul · 37.5°N 126.9°E</span>
     </div>
 
@@ -155,7 +155,7 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
 
     <div class="hero-aside">
       <div class="hero-aside__rule" aria-hidden="true"></div>
-      <p class="hero-aside__kicker"><span>Subject</span><b>DU.dev</b></p>
+      <p class="hero-aside__kicker"><span><span class="i18n-ko">소개</span><span class="i18n-en">About</span></span><b>DU.dev</b></p>
       <p class="hero-lede">
         <span class="i18n-ko">화면부터 API, 배포까지<br />한 흐름으로 붙잡습니다.</span>
         <span class="i18n-en">From the screen through the API to the deploy, in one pass.</span>
@@ -212,9 +212,8 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
     </dl>
 
     <div class="hero-hud" aria-hidden="true">
-      <p class="hero-hud__state"><i></i><span data-hud-state>TRACKING</span></p>
       <p class="hero-hud__nums"><span data-hud-x>X 0620</span><span data-hud-y>Y 0300</span></p>
-      <p><span data-hud-f>f/2.8</span><span>1/125</span><span>ISO 400</span></p>
+      <p><span data-hud-f>f/2.8</span></p>
       <p class="hero-hud__bar"><i data-hud-iris></i></p>
     </div>
   </div>
@@ -244,7 +243,6 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
     const hudY = hero.querySelector<HTMLElement>('[data-hud-y]');
     const hudF = hero.querySelector<HTMLElement>('[data-hud-f]');
     const hudIris = hero.querySelector<HTMLElement>('[data-hud-iris]');
-    const hudState = hero.querySelector<HTMLElement>('[data-hud-state]');
     const rowEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal-rows] > *'));
 
     /* ── 오프닝 레이어 ─────────────────────────────────────── */
@@ -534,9 +532,9 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
       hero!.style.setProperty('--ry', S.pyT.toFixed(4));
 
       /* cast: 조명(포인터)이 왼쪽에 있으면 그림자가 오른쪽 뒤로 눕고, 낮을수록 길어집니다.
-         1.5초 오프닝 뒤에 포인터 반응이 주인공이 되도록 폭을 조금 넓혔습니다(±54°, 길이 0.23–0.56). */
-      const skew = (S.px - 0.5) * 108;
-      const len = 0.23 + S.py * 0.33;
+         글자를 가로지르지 않도록 범위를 ±36°, 길이 0.16–0.34로 절제합니다. */
+      const skew = (S.px - 0.5) * 72;
+      const len = 0.16 + S.py * 0.18;
       hero!.style.setProperty('--cast-skew', skew.toFixed(2) + 'deg');
       hero!.style.setProperty('--cast-len', len.toFixed(3));
 
@@ -557,7 +555,7 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
         lensAp.setAttribute('points', pts.join(' '));
       }
 
-      if (hudX && hudY && hudF && hudIris && hudState) {
+      if (hudX && hudY && hudF && hudIris) {
         const focusOn = S.focus > 0.55;
         const key =
           Math.round(S.px * 1000) + '|' + Math.round(S.py * 1000) + '|' + Math.round(S.apron * 10) + '|' + (focusOn ? 1 : 0);
@@ -570,7 +568,6 @@ const years = since === thisYear ? `${since}` : `${since}–${thisYear}`;
           const idx = Math.round((1 - clamp((S.apron - 0.28) / 0.58)) * (STOPS.length - 1));
           hudF.textContent = STOPS[clamp(idx, 0, STOPS.length - 1)];
           hudIris.style.width = (28 + (1 - S.apron) * 70).toFixed(0) + '%';
-          hudState.textContent = focusOn ? 'FOCUS · DU' : 'TRACKING';
           hero!.dataset.focus = focusOn ? '1' : '0';
         }
       }

@@ -4,10 +4,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArchiveTabs from '../components/ArchiveTabs.astro';
 import PostText from '../components/PostText.astro';
 import SeriesName from '../components/SeriesName.astro';
-import { formatDateShort, getPosts, postUrl, seriesGroups, tagGroups } from '../lib/posts';
+import { formatDateShort, getPosts, getTranslations, postSlug, postUrl, seriesGroups, tagGroups } from '../lib/posts';
 import { seriesMeta } from '../lib/seriesMeta';
+import LiveSiteCard from '../components/LiveSiteCard.astro';
 
 const posts = await getPosts();
+const translations = await getTranslations();
 const series = seriesGroups(posts);
 
 const span = (list: typeof posts) => {
@@ -51,16 +53,17 @@ const span = (list: typeof posts) => {
                 </summary>
                 {meta.liveUrl && (
                   <div class="series-acc__live">
-                    <a href={meta.liveUrl} class="tag-chip" target="_blank" rel="noopener noreferrer" title={meta.liveUrl}>
-                      <span class="i18n-ko">라이브 사이트</span><span class="i18n-en">Live site</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    <LiveSiteCard name={group.name} variant="compact" />
                   </div>
                 )}
                 <ol class="series-acc__list">
                   {group.posts.map((post, index) => (
                     <li>
-                      <a href={postUrl(post)} class="group series-acc__item border-b border-line no-underline">
+                      <a
+                      href={postUrl(post)}
+                      data-href-en={translations.has(postSlug(post)) ? `/en${postUrl(post)}` : undefined}
+                      class="group series-acc__item border-b border-line no-underline"
+                    >
                         <span class="series-acc__num font-display text-2xl text-subtle tabular-nums">{index + 1}</span>
                         <span class="series-acc__name"><span class="link-draw"><PostText post={post} /></span></span>
                       </a>

@@ -1,5 +1,5 @@
 ---
-import { formatDateShort, postUrl, readingTime, type Post } from '../lib/posts';
+import { formatDateShort, postSlug, postUrl, readingTime, translationOf, type Post } from '../lib/posts';
 import { categoryLabelEn } from '../lib/i18n';
 import PostText from './PostText.astro';
 import SeriesName from './SeriesName.astro';
@@ -13,6 +13,8 @@ interface Props {
 const { post, showExcerpt = true } = Astro.props;
 const { description, date, category, series } = post.data;
 const minutes = readingTime(post.body ?? '');
+// 영어판이 있으면 UI 토글 상태에 따라 링크 주소가 바뀝니다(BaseLayout 스크립트).
+const hasEn = Boolean(await translationOf(post));
 ---
 
 <article
@@ -23,7 +25,8 @@ const minutes = readingTime(post.body ?? '');
 >
   <a
     href={postUrl(post)}
-    class="group grid gap-y-2 py-6 no-underline sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8"
+    data-href-en={hasEn ? `/en${postUrl(post)}` : undefined}
+    class="group -mx-3 grid gap-y-2 px-3 py-6 no-underline transition-colors hover:bg-surface/70 focus-visible:bg-surface/70 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8"
   >
     <time
       datetime={date.toISOString()}
