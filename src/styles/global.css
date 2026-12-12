@@ -1,4 +1,3 @@
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 @import 'tailwindcss';
 
 /* data-theme 로 다크 모드를 전환합니다. (Tailwind 의 dark: 변형) */
@@ -184,7 +183,8 @@
   color: var(--shadow-ink);
   /* 글자 바닥선을 축으로 납작하게 눕혀, 왼쪽 앞의 낮은 조명이 글자 뒤 바닥(오른쪽 뒤)에 떨어뜨린 그림자로 만듭니다. */
   transform-origin: 50% 86%;
-  transform: skewX(var(--cast-skew, -55deg)) scaleY(var(--cast-len, 0.45));
+  opacity: 0.78;
+  transform: translate(0.012em, 0.008em) skewX(var(--cast-skew, -34deg)) scaleY(var(--cast-len, 0.28));
   pointer-events: none;
   user-select: none;
 }
@@ -200,10 +200,9 @@
 
 .cast--title {
   text-shadow:
-    0.025em 0.025em 0 var(--shadow-ink),
-    0.05em 0.05em 0 var(--shadow-ink),
-    0.075em 0.075em 0 var(--shadow-ink),
-    0.1em 0.1em 0 var(--shadow-ink);
+    0.022em 0.022em 0 var(--shadow-ink),
+    0.045em 0.045em 0 var(--shadow-ink),
+    0.068em 0.068em 0 var(--shadow-ink);
 }
 
 
@@ -343,7 +342,7 @@
 
 .tabs a:hover {
   color: var(--fg);
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
 }
 
 .tabs a[aria-current='page'] {
@@ -469,11 +468,11 @@
  */
 .hero-poster {
   --spot: 255 250 236;
-  --grain-op: 0.05;
+  --grain-op: 0.028;
   --grain-blend: multiply;
-  --lens-op: 0.075;
-  --cast-skew: -55deg;
-  --cast-len: 0.45;
+  --lens-op: 0.16;
+  --cast-skew: -34deg;
+  --cast-len: 0.28;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -483,18 +482,18 @@
 
 [data-theme='dark'] .hero-poster {
   --spot: 235 227 207;
-  --grain-op: 0.06;
+  --grain-op: 0.035;
   --grain-blend: screen;
-  --lens-op: 0.13;
+  --lens-op: 0.2;
 }
 
 /* 조리개·강선이 남기는 은은한 배경. 포인터가 조명이 되어 비춥니다. */
 .hero-lens {
   position: absolute;
   z-index: 0;
-  left: 58%;
-  top: 34%;
-  width: clamp(18rem, 46vw, 38rem);
+  left: 64%;
+  top: 39%;
+  width: clamp(24rem, 48vw, 42rem);
   aspect-ratio: 1;
   translate: -50% -50%;
   opacity: var(--lens-op);
@@ -519,18 +518,18 @@
 }
 
 .hero-lens__ring {
-  stroke-width: 1.4;
-  opacity: 0.55;
+  stroke-width: 1.5;
+  opacity: 0.72;
 }
 
 .hero-lens__lip {
   stroke-width: 1;
-  opacity: 0.28;
+  opacity: 0.42;
 }
 
 .hero-lens__tick {
   stroke-width: 1;
-  opacity: 0.22;
+  opacity: 0.34;
 }
 
 .hero-lens__tick--major {
@@ -542,8 +541,8 @@
 .hero-lens__ap {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.2;
-  opacity: 0.5;
+  stroke-width: 1.35;
+  opacity: 0.86;
   vector-effect: non-scaling-stroke;
 }
 
@@ -613,8 +612,8 @@
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-  min-height: calc(100svh - 6.5rem);
-  padding: clamp(0.9rem, 2vh, 1.5rem) 1rem clamp(1rem, 2.2vh, 1.75rem);
+  min-height: clamp(34rem, 76svh, 44rem);
+  padding: clamp(1rem, 2.4vh, 1.5rem) 1rem clamp(1rem, 2.2vh, 1.75rem);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto 1fr auto;
@@ -623,7 +622,7 @@
 
 @media (min-width: 640px) {
   .hero-inner {
-    min-height: calc(100svh - 3.5rem);
+    min-height: clamp(35rem, 78svh, 45rem);
   }
 }
 
@@ -675,7 +674,7 @@
 .hero-title {
   grid-column: 1 / 9;
   grid-row: 2;
-  align-self: end;
+  align-self: center;
   display: flex;
   flex-wrap: wrap;
   align-items: last baseline;
@@ -706,10 +705,14 @@
   display: block;
 }
 
+.hero-role .cast::before {
+  opacity: 0.5;
+}
+
 .hero-aside {
   grid-column: 9 / -1;
   grid-row: 2;
-  align-self: end;
+  align-self: center;
   display: flex;
   flex-direction: column;
   gap: clamp(0.85rem, 1.7vh, 1.3rem);
@@ -875,7 +878,7 @@
 .hero-hud {
   position: absolute;
   z-index: 5;
-  top: 2.4rem;
+  top: 3.15rem;
   right: 2rem;
   display: none;
   flex-direction: column;
@@ -931,7 +934,7 @@
 }
 
 .hero-hud__bar {
-  width: 92px;
+  width: 72px;
   height: 2px;
   margin-top: 0.3rem;
   background: var(--line);
@@ -1158,7 +1161,8 @@
 /* 폰: 한 화면에 히어로가 마무리되도록 조밀하게 앉힙니다. */
 @media (max-width: 47.99rem) {
   .hero-inner {
-    min-height: calc(100svh - 6.5rem);
+    min-height: 0;
+    padding-top: 1rem;
   }
 
   .hero-du {
@@ -1400,7 +1404,7 @@
   background:
     repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, rgb(0 0 0 / 0) 1px 74px),
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, rgb(0 0 0 / 0) 1px 40px),
-    linear-gradient(180deg, #5c0f0f 0%, #8f1d1d 20%, #b82929 54%, #a02323 80%, #7d1717 100%);
+    linear-gradient(180deg, #241010 0%, #3d1515 34%, #4c1a1a 62%, #331212 100%);
 }
 
 /* 커튼 아래 가장자리 — 두 겹의 물결이 늘어집니다. */
@@ -1409,10 +1413,10 @@
   left: -40px;
   right: -40px;
   top: calc(100% - 1px);
-  height: 30px;
+  height: 18px;
   background:
-    radial-gradient(circle 22px at 22px 0, #7d1717 0 21.7px, rgb(125 23 23 / 0) 22px) repeat-x,
-    radial-gradient(circle 12px at 12px 0, #7d1717 0 11.7px, rgb(125 23 23 / 0) 12px) repeat-x;
+    radial-gradient(circle 22px at 22px 0, #3d1111 0 21.7px, rgb(61 17 17 / 0) 22px) repeat-x,
+    radial-gradient(circle 12px at 12px 0, #3d1111 0 11.7px, rgb(61 17 17 / 0) 12px) repeat-x;
   background-size:
     44px 30px,
     24px 30px;
@@ -1437,8 +1441,9 @@
   top: calc(100% - 2px);
   left: var(--x);
   width: var(--w);
-  height: var(--h);
-  background: #7d1717;
+  height: calc(var(--h) * 0.24);
+  background: #331212;
+  opacity: 0.38;
   border-radius: 0 0 50% 50% / 0 0 22% 22%;
   transform-origin: 50% 0;
   transform: scaleY(var(--k, 0));
@@ -1460,7 +1465,7 @@
 .intro__wash-sheen {
   position: absolute;
   inset: 0;
-  background: radial-gradient(60% 40% at 42% 12%, rgb(255 170 150 / 0.16), transparent 70%);
+  background: radial-gradient(60% 40% at 42% 12%, rgb(227 166 42 / 0.1), transparent 70%);
 }
 
 /* 인장 */
@@ -1507,7 +1512,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 42%, rgb(0 0 0 / 0.82) 100%);
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(0 0 0 / 0.46) 100%);
 }
 
 .intro__grain {
@@ -1516,7 +1521,7 @@
   top: -50%;
   width: 200%;
   height: 200%;
-  opacity: 0.17;
+  opacity: 0.045;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: intro-grain 0.36s steps(3) infinite;
@@ -1990,7 +1995,7 @@
 /* ── 목차 ──────────────────────────────────────────────── */
 .toc-link {
   display: block;
-  padding: 4px 0 4px 12px;
+  padding: 6px 0 6px 12px;
   border-left: 1px solid var(--line);
   color: var(--fg-muted);
   font-size: 0.875rem;
@@ -2127,7 +2132,7 @@
 }
 
 .series-acc__summary:hover .series-acc__title {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .series-acc__meta {
@@ -2190,10 +2195,7 @@
 
 /* 펼친 시리즈의 글 목록 위에 놓는 라이브 사이트 링크. 태그 목록과 같은 .tag-chip 을 그대로 씁니다. */
 .series-acc__live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: 2px 0 6px;
+  padding: 4px 0 14px;
 }
 
 .series-acc__list {
@@ -2244,6 +2246,303 @@
 
   .series-acc__name {
     font-size: 1.125rem;
+  }
+}
+
+
+/* ── 라이브 사이트 카드 ────────────────────────────────────
+ * 시리즈의 실제 첫 화면을 보여 주는 카드. 모서리 브래킷과 골드 스캔라인은
+ * 히어로의 조리개·레티클과 같은 시각 문법을 얇게 반복한 것입니다. */
+.featured-grid {
+  display: grid;
+  gap: 1.25rem;
+  border-top: 2px solid var(--line-strong);
+  padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .featured-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.live-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  transition:
+    border-color 0.2s ease,
+    transform 0.35s var(--ease-out-expo);
+}
+
+.live-card:hover,
+.live-card:focus-within {
+  border-color: var(--fg);
+  transform: translateY(-2px);
+}
+
+.live-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-2);
+}
+
+.live-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  filter: saturate(0.72) contrast(0.96) brightness(1.015);
+  transition:
+    filter 0.45s ease,
+    transform 0.6s var(--ease-out-expo);
+}
+
+.live-card:hover .live-card__media img,
+.live-card:focus-within .live-card__media img {
+  filter: saturate(1) contrast(1) brightness(1);
+  transform: scale(1.025);
+}
+
+/* 캡처마다 초점이 달라 카드 안에서만 크롭 위치를 맞춥니다. */
+.live-card[data-series='chatbot'] .live-card__media img {
+  object-position: 68% top;
+}
+
+.live-card[data-series='kofice-pic-hub'] .live-card__media {
+  background: #f7f2e7;
+}
+
+.live-card[data-series='kofice-pic-hub'] .live-card__media img {
+  object-fit: contain;
+  object-position: center;
+  transform: scale(1.16);
+}
+
+.live-card[data-series='kofice-pic-hub']:hover .live-card__media img,
+.live-card[data-series='kofice-pic-hub']:focus-within .live-card__media img {
+  transform: scale(1.2);
+}
+
+.live-card__fallback {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--fg);
+}
+
+/* 호버하면 골드 스캔라인이 화면을 한 번 훑습니다. */
+.live-card__scan {
+  position: absolute;
+  inset-inline: 0;
+  top: -12%;
+  height: 12%;
+  background: linear-gradient(to bottom, transparent, rgb(201 138 18 / 0.28), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.live-card:hover .live-card__scan,
+.live-card:focus-within .live-card__scan {
+  opacity: 1;
+  transform: translateY(920%);
+  transition:
+    transform 0.9s var(--ease-out-expo),
+    opacity 0.2s ease;
+}
+
+/* 모서리 브래킷이 호버 때 안쪽으로 조여듭니다. */
+.live-card__corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--accent);
+  pointer-events: none;
+  transition: inset 0.35s var(--ease-out-expo);
+}
+
+.live-card__corner--tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.live-card__corner--br {
+  right: 10px;
+  bottom: 10px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.live-card:hover .live-card__corner--tl,
+.live-card:focus-within .live-card__corner--tl {
+  top: 6px;
+  left: 6px;
+}
+
+.live-card:hover .live-card__corner--br,
+.live-card:focus-within .live-card__corner--br {
+  right: 6px;
+  bottom: 6px;
+}
+
+.live-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem 0.65rem;
+}
+
+.live-card__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.live-card__domain {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.live-card__title {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.live-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.live-card__count {
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fg-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.live-card__desc {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+
+.live-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.live-card__link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.live-card__link:last-child:not(:only-child) {
+  color: var(--fg-muted);
+  text-decoration-color: var(--line);
+}
+
+.live-card__link:hover {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent);
+}
+
+/* 글 상세·시리즈 목록의 가로형 */
+.live-card--compact {
+  display: grid;
+  grid-template-columns: minmax(17rem, 38%) minmax(0, 1fr);
+}
+
+.live-card--compact .live-card__media {
+  aspect-ratio: auto;
+  min-height: 13.5rem;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 0;
+}
+
+.live-card--compact .live-card__body {
+  justify-content: center;
+  padding: 1.35rem 1.5rem 0.9rem;
+}
+
+.live-card--compact .live-card__title {
+  font-size: 1.375rem;
+}
+
+.live-card--compact .live-card__desc {
+  max-width: 42rem;
+}
+
+.live-card--compact .live-card__links {
+  margin-top: 1rem;
+}
+
+@media (max-width: 560px) {
+  .live-card--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live-card--compact .live-card__media {
+    aspect-ratio: 8 / 5;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-card,
+  .live-card__media img,
+  .live-card__scan,
+  .live-card__corner {
+    transition: none;
+  }
+
+  .live-card:hover,
+  .live-card:focus-within {
+    transform: none;
+  }
+
+  .live-card:hover .live-card__media img,
+  .live-card:focus-within .live-card__media img {
+    transform: none;
+  }
+
+  .live-card__scan {
+    display: none;
   }
 }
 
@@ -2354,4 +2653,17 @@
       transform: scaleX(1);
     }
   }
+}
+
+
+/* 긴 글 목록은 화면 밖 항목의 렌더링을 미룹니다. */
+[data-filter-item] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 11rem;
+}
+
+/* 시리즈 상자 안 링크도 손가락으로 누르기 쉽게 여백을 줍니다. */
+.series-box__list a {
+  display: inline-block;
+  padding-block: 5px;
 }

@@ -1,0 +1,23 @@
+---
+/**
+ * UI 문구 한 쌍. lang 을 주면 그 언어 한 벌만, 없으면 토글용으로 두 벌을 그립니다.
+ */
+interface Props {
+  ko: string;
+  en: string;
+  lang?: 'ko' | 'en';
+}
+
+const { ko, en, lang } = Astro.props;
+---
+
+{
+  lang ? (
+    lang === 'en' ? en : ko
+  ) : (
+    <>
+      <span class="i18n-ko">{ko}</span>
+      <span class="i18n-en">{en}</span>
+    </>
+  )
+}

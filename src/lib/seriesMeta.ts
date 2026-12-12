@@ -12,14 +12,50 @@ export interface SeriesMeta {
   id: string;
   /** 공개 접속이 확인된 라이브 사이트 주소 */
   liveUrl?: string;
+  /** 라이브 사이트 첫 화면 캡처(공개 화면). 팝업이 가리는 사이트는 공개 로고 카드로 대체합니다. */
+  liveImage?: string;
+  /** 카드에 쓰는 사이트 이름 */
+  liveName?: string;
+  /** 카드 설명 (한국어) */
+  liveDescription?: string;
+  /** 카드 설명 (영어) */
+  liveDescriptionEn?: string;
 }
 
 const SERIES_META: Record<string, SeriesMeta> = {
   // 프로젝트 기록 — 공개 라이브 사이트가 있는 시리즈
-  '블로그 만들기': { id: 'du-blog', liveUrl: 'https://blog-bvb.pages.dev' },
-  '멀티 테넌트 구축기': { id: 'multi-tenant', liveUrl: 'https://xn--3v0bj0a12bq1ad54e.kr' },
-  '공공 웹사이트 구축기': { id: 'kofice-pic-hub', liveUrl: 'https://kofice.or.kr/pic-hub/' },
-  '챗봇 구축기': { id: 'chatbot', liveUrl: 'https://i-web.kr' },
+  '블로그 만들기': {
+    id: 'du-blog',
+    liveUrl: 'https://blog-bvb.pages.dev',
+    liveImage: '/images/live/du-blog.svg',
+    liveName: 'DU.dev',
+    liveDescription: '지금 보고 있는 이 블로그입니다. Astro로 만들고 Obsidian 글을 동기화해 발행합니다.',
+    liveDescriptionEn: 'This blog itself, built with Astro and published from Obsidian notes.',
+  },
+  '멀티 테넌트 구축기': {
+    id: 'multi-tenant',
+    liveUrl: 'https://xn--3v0bj0a12bq1ad54e.kr',
+    liveImage: '/images/live/multi-tenant.svg',
+    liveName: '동네꿀단지',
+    liveDescription: '지역마다 서브도메인이 갈리는 멀티 테넌트 사이트를 하나의 코드로 운영합니다.',
+    liveDescriptionEn: 'A multi-tenant site where each region gets its own subdomain, run from one codebase.',
+  },
+  '공공 웹사이트 구축기': {
+    id: 'kofice-pic-hub',
+    liveUrl: 'https://kofice.or.kr/pic-hub/',
+    liveImage: '/images/live/kofice-pic-hub.svg',
+    liveName: 'PIC Hub',
+    liveDescription: '한-아세안 문화혁신 프로젝트의 공개 웹사이트입니다.',
+    liveDescriptionEn: 'The public website for the ASEAN-Korea Partnership Project for Innovative Culture.',
+  },
+  '챗봇 구축기': {
+    id: 'chatbot',
+    liveUrl: 'https://i-web.kr',
+    liveImage: '/images/live/chatbot.svg',
+    liveName: '아이웹',
+    liveDescription: '홈페이지 제작 플랫폼에 붙인 AI 상담 챗봇이 실제로 답하는 공개 사이트입니다.',
+    liveDescriptionEn: 'The public site where the AI support chatbot answers real questions.',
+  },
 
   // 프로젝트 기록 — 사내 도구라 공개 주소가 없는 시리즈
   'AI 코드 생성 도구, 4월부터 지금까지': { id: 'ai-code-generator' },

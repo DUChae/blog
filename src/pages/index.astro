@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostListItem from '../components/PostListItem.astro';
 import HeroVisual from '../components/HeroVisual.astro';
+import LiveSiteCard from '../components/LiveSiteCard.astro';
+import { seriesMeta } from '../lib/seriesMeta';
 import { getPosts, readingTime, seriesGroups } from '../lib/posts';
 
 const posts = await getPosts();
@@ -11,6 +13,12 @@ const seriesCount = seriesGroups(posts).length;
 const thisYear = new Date().getFullYear();
 const yearCount = posts.filter((post) => post.data.date.getFullYear() === thisYear).length;
 const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? ''), 0);
+// 처음 온 사람이 바로 들어갈 대표 시리즈. 실제 운영 중인 사이트가 있는 시리즈를 앞세웁니다.
+const featuredNames = ['멀티 테넌트 구축기', '챗봇 구축기', '공공 웹사이트 구축기'];
+const groups = seriesGroups(posts);
+const featured = featuredNames
+  .map((name) => groups.find((group) => group.name === name))
+  .filter((group) => group !== undefined);
 ---
 
 <BaseLayout type="website" intro>
@@ -23,7 +31,33 @@ const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body ?? 
     totalMinutes={totalMinutes}
   />
 
-  <section aria-labelledby="recent-posts" class="container-page pt-16">
+  {
+    featured.length > 0 && (
+      <section aria-labelledby="featured-series" class="container-page pt-14 sm:pt-16">
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pb-3" data-reveal-head>
+          <h2 id="featured-series" class="font-display text-4xl text-fg">
+            <span class="i18n-ko">대표 시리즈</span>
+            <span class="i18n-en">Featured series</span>
+          </h2>
+          <p class="text-sm font-semibold text-muted">
+            <span class="i18n-ko">실제로 운영 중인 사이트와 함께 읽는 기록입니다.</span>
+            <span class="i18n-en">Build logs you can read alongside the live sites.</span>
+          </p>
+        </div>
+        <div class="featured-grid" data-reveal-rows>
+          {featured.map((group) => (
+            <LiveSiteCard
+              name={group.name}
+              seriesHref={`/series/#${seriesMeta(group.name).id}`}
+              postCount={group.posts.length}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="recent-posts" class="container-page pt-14 sm:pt-20">
     <div class="flex items-end justify-between gap-4 pb-3" data-reveal-head>
       <h2 id="recent-posts" class="font-display text-4xl text-fg">
         <span class="i18n-ko">최근 기록</span><span class="i18n-en">Latest posts</span>

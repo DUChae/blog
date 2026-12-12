@@ -13,6 +13,7 @@ import {
   relatedPosts,
   seriesOf,
   tagUrl,
+  getTranslations,
   tocItems,
   translationOf,
   type Post,
@@ -20,6 +21,9 @@ import {
 import { categoryLabelEn } from '../../lib/i18n';
 import PostText from '../../components/PostText.astro';
 import SeriesName from '../../components/SeriesName.astro';
+import UiText from '../../components/UiText.astro';
+import LiveSiteCard from '../../components/LiveSiteCard.astro';
+import { seriesMeta } from '../../lib/seriesMeta';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -47,23 +51,22 @@ interface Props {
 
 const { post, newer, older, series, related } = Astro.props;
 const enRoute = Astro.props.lang === 'en';
-const { title, description, date, updatedDate, tags, category, lang } = post.data;
-const { Content, headings } = await render(post);
-const toc = tocItems(headings);
+const routeLang = enRoute ? 'en' : 'ko';
+const { date, updatedDate, tags, category, lang } = post.data;
 
-// 영어판이 있으면 본문·목차를 두 벌 그려 두고 언어 토글이 한쪽만 보여 줍니다.
+// 주소가 언어를 정합니다. 번역이 있는 글은 그 언어의 본문·제목·목차 한 벌만 그립니다.
+// 번역이 없는 글은 한국어 본문만 있고, UI 문구는 기존 토글로 한/영을 바꿀 수 있게 둡니다.
 const en = await translationOf(post);
-const enRendered = en ? await render(en) : null;
-const EnContent = enRendered?.Content;
-const tocSets = enRendered
-  ? [
-      { items: toc, cls: 'i18n-ko' },
-      { items: tocItems(enRendered.headings), cls: 'i18n-en' },
-    ]
-  : [{ items: toc, cls: '' }];
-const minutes = readingTime(post.body ?? '');
+const singleLang = en ? routeLang : undefined;
+const displayed = enRoute && en ? en : post;
+const { Content, headings } = await render(displayed);
+const toc = tocItems(headings);
+const title = displayed.data.title;
+const description = displayed.data.description;
+const minutes = readingTime(displayed.body ?? '');
 const seriesIndex = series ? series.posts.findIndex((item) => item.id === post.id) : -1;
 const nextInSeries = series?.posts[seriesIndex + 1] ?? null;
+const liveMeta = series ? seriesMeta(series.name) : null;
 
 const slug = postSlug(post);
 const enUrl = `/en${postUrl(post)}`;
@@ -75,10 +78,19 @@ const alternates = en
       { hreflang: 'x-default', href: postUrl(post) },
     ]
   : [];
-const headTitle = enRoute && en ? en.data.title : title;
-const headDescription = enRoute && en ? en.data.description : description;
-// 검색 색인은 한국어 주소에만 둡니다. 한국어 주소에 영어 본문도 같이 있어 EN 주소까지 넣으면 결과가 겹칩니다.
-const pagefind = !enRoute;
+const headTitle = title;
+const headDescription = description;
+
+// 다른 글로 가는 링크도 주소 언어를 따릅니다. 번역이 없는 글은 한국어 주소로 갑니다.
+// 번역이 없는 현재 글에서는 UI 토글이 살아 있으므로, 영어판이 있는 대상은 data-href-en 으로
+// 토글 상태에 맞춰 링크를 바꿉니다(BaseLayout 스크립트).
+const translations = await getTranslations();
+const linkProps = (item: Post) => {
+  const hasEn = translations.has(postSlug(item));
+  if (singleLang === 'en' && hasEn) return { href: `/en${postUrl(item)}` };
+  if (!singleLang && hasEn) return { href: postUrl(item), 'data-href-en': `/en${postUrl(item)}` };
+  return { href: postUrl(item) };
+};
 ---
 
 <BaseLayout
@@ -86,7 +98,8 @@ const pagefind = !enRoute;
   description={headDescription || `${headTitle} — ${post.data.tags.join(', ')}`}
   ogImage={`/og/${enRoute ? 'en' : 'ko'}/${slug}.png`}
   alternates={alternates}
-  lang={enRoute ? 'en' : undefined}
+  lang={singleLang}
+  langAlternate={en ? (enRoute ? postUrl(post) : enUrl) : undefined}
   type="article"
   publishedTime={date}
   updatedTime={updatedDate}
@@ -96,7 +109,7 @@ const pagefind = !enRoute;
   <div class="container-page pt-8">
     <a href="/blog/" class="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted no-underline hover:text-fg">
       <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>
-      <span class="link-draw"><span class="i18n-ko">기록 보관소</span><span class="i18n-en">Archive</span></span>
+      <span class="link-draw"><UiText ko="기록 보관소" en="Archive" lang={singleLang} /></span>
     </a>
   </div>
 
@@ -106,31 +119,53 @@ const pagefind = !enRoute;
     <article class="min-w-0">
       <header>
         <h1 class="cast cast--title text-4xl leading-tight text-fg sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
-          <PostText post={post} />
+          <PostText post={post} lang={singleLang} />
         </h1>
-        <!-- 검색 결과 제목: h1 에는 한/영 두 벌이 들어 있어 원문 제목만 따로 줍니다. -->
-        {pagefind && <span data-pagefind-meta="title" hidden>{title}</span>}
+        <!-- 검색 결과 제목은 주소 언어 제목으로 고정합니다. -->
+        <span data-pagefind-meta="title" hidden>{title}</span>
 
         <dl class="billing mt-8">
           <div>
-            <dt><span class="i18n-ko">발행</span><span class="i18n-en">Published</span></dt>
+            <dt><UiText ko="발행" en="Published" lang={singleLang} /></dt>
             <dd>
               <time datetime={date.toISOString()}>
-                <span class="i18n-ko">{formatDate(date)}</span><span class="i18n-en">{formatDateEn(date)}</span>
+                {singleLang ? (
+                  singleLang === 'en' ? formatDateEn(date) : formatDate(date)
+                ) : (
+                  <>
+                    <span class="i18n-ko">{formatDate(date)}</span>
+                    <span class="i18n-en">{formatDateEn(date)}</span>
+                  </>
+                )}
               </time>
             </dd>
           </div>
           <div>
-            <dt><span class="i18n-ko">읽는 시간</span><span class="i18n-en">Read</span></dt>
-            <dd><span class="i18n-ko">{minutes}분</span><span class="i18n-en">{minutes} min</span></dd>
+            <dt><UiText ko="읽는 시간" en="Read" lang={singleLang} /></dt>
+            <dd>
+              {singleLang ? (
+                singleLang === 'en' ? `${minutes} min` : `${minutes}분`
+              ) : (
+                <>
+                  <span class="i18n-ko">{minutes}분</span>
+                  <span class="i18n-en">{minutes} min</span>
+                </>
+              )}
+            </dd>
           </div>
           {
             category && (
               <div>
-                <dt><span class="i18n-ko">분류</span><span class="i18n-en">Category</span></dt>
+                <dt><UiText ko="분류" en="Category" lang={singleLang} /></dt>
                 <dd>
-                  <span class="i18n-ko">{category}</span>
-                  <span class="i18n-en">{categoryLabelEn(category)}</span>
+                  {singleLang ? (
+                    singleLang === 'en' ? categoryLabelEn(category) : category
+                  ) : (
+                    <>
+                      <span class="i18n-ko">{category}</span>
+                      <span class="i18n-en">{categoryLabelEn(category)}</span>
+                    </>
+                  )}
                 </dd>
               </div>
             )
@@ -138,9 +173,9 @@ const pagefind = !enRoute;
           {
             series && (
               <div>
-                <dt><span class="i18n-ko">시리즈</span><span class="i18n-en">Series</span></dt>
+                <dt><UiText ko="시리즈" en="Series" lang={singleLang} /></dt>
                 <dd>
-                  <SeriesName name={series.name} /> · {seriesIndex + 1}/{series.posts.length}
+                  <SeriesName name={series.name} lang={singleLang} /> · {seriesIndex + 1}/{series.posts.length}
                 </dd>
               </div>
             )
@@ -149,7 +184,7 @@ const pagefind = !enRoute;
 
         {
           description && (
-            <p class="mt-8 text-lg text-muted"><PostText post={post} field="description" /></p>
+            <p class="mt-8 text-lg text-muted"><PostText post={post} field="description" lang={singleLang} /></p>
           )
         }
 
@@ -158,7 +193,7 @@ const pagefind = !enRoute;
             <ul class="label mt-4 flex flex-wrap gap-x-3 gap-y-1 normal-case tracking-normal">
               {tags.map((tag) => (
                 <li>
-                  <a href={tagUrl(tag)} class="link-quiet inline-flex min-h-6 items-center">#{tag}</a>
+                  <a href={tagUrl(tag)} class="link-quiet inline-flex min-h-11 items-center">#{tag}</a>
                 </li>
               ))}
             </ul>
@@ -171,10 +206,10 @@ const pagefind = !enRoute;
           <details id="series-box" class="series-box mt-10" open>
             <summary class="series-box__summary">
               <span class="label">
-                <span class="i18n-ko">이 시리즈의 글</span><span class="i18n-en">In this series</span>
+                <UiText ko="이 시리즈의 글" en="In this series" lang={singleLang} />
               </span>
               <span class="series-box__meta">
-                <span class="text-sm font-semibold text-fg"><SeriesName name={series.name} /></span>
+                <span class="text-sm font-semibold text-fg"><SeriesName name={series.name} lang={singleLang} /></span>
                 <span class="text-sm font-semibold text-subtle tabular-nums">
                   {seriesIndex + 1}/{series.posts.length}
                 </span>
@@ -196,11 +231,11 @@ const pagefind = !enRoute;
                   <span class="font-semibold text-subtle tabular-nums">{index + 1}</span>
                   {item.id === post.id ? (
                     <span aria-current="page" class="font-bold text-fg">
-                      <PostText post={item} />
+                      <PostText post={item} lang={singleLang} />
                     </span>
                   ) : (
-                    <a href={postUrl(item)} class="link-quiet">
-                      <PostText post={item} />
+                    <a {...linkProps(item)} class="link-quiet">
+                      <PostText post={item} lang={singleLang} />
                     </a>
                   )}
                 </li>
@@ -218,56 +253,62 @@ const pagefind = !enRoute;
       </script>
 
       {
-        toc.length >= 3 && (
-          <details class="group mt-6 border-b border-line lg:hidden">
-            <summary class="label flex min-h-11 cursor-pointer list-none items-center gap-2">
-              <svg class="size-4 transition-transform group-open:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg>
-              <span class="i18n-ko">목차</span><span class="i18n-en">On this page</span>
-              <span class="normal-case tracking-normal">· {toc.length}</span>
-            </summary>
-            {tocSets.map((set) => (
-              <ol class:list={['mb-4 mt-2 grid gap-1', set.cls]}>
-                {set.items.map((item) => (
-                  <li>
-                    <a href={`#${item.slug}`} class="toc-link" data-depth={item.depth} data-toc-target={item.slug}>
-                      {item.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            ))}
-          </details>
-        )
-      }
-
-      {
-        lang === 'ko' && !EnContent && (
-          <p class="post-lang-note i18n-en">Korean original — English translation is not available yet.</p>
-        )
-      }
-      {
-        en && isStale(post, en) && (
-          <p class="post-lang-note i18n-en">The Korean original was updated after this translation, so parts may be out of date.</p>
-        )
-      }
-
-      <div class:list={['prose mt-12', EnContent && 'i18n-ko']} data-pagefind-body={pagefind || undefined}>
-        <Content />
-      </div>
-      {
-        EnContent && (
-          <div class="prose i18n-en mt-12" lang="en" data-pagefind-body={pagefind || undefined}>
-            <EnContent />
+        series && liveMeta?.liveUrl && (
+          <div class="mt-6">
+            <LiveSiteCard name={series.name} lang={singleLang} variant="compact" />
           </div>
         )
       }
 
       {
+        toc.length >= 3 && (
+          <details class="group mt-6 border-b border-line lg:hidden">
+            <summary class="label flex min-h-11 cursor-pointer list-none items-center gap-2">
+              <svg class="size-4 transition-transform group-open:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg>
+              <UiText ko="목차" en="On this page" lang={singleLang} />
+              <span class="normal-case tracking-normal">· {toc.length}</span>
+            </summary>
+            <ol class="mb-4 mt-2 grid gap-1">
+              {toc.map((item) => (
+                <li>
+                  <a href={`#${item.slug}`} class="toc-link" data-depth={item.depth} data-toc-target={item.slug}>
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      {
+        lang === 'ko' && !en && (
+          <p class="post-lang-note i18n-en">Korean original — English translation is not available yet.</p>
+        )
+      }
+      {
+        enRoute && en && isStale(post, en) && (
+          <p class="post-lang-note">The Korean original was updated after this translation, so parts may be out of date.</p>
+        )
+      }
+
+      <div class="prose mt-12" lang={singleLang} data-pagefind-body>
+        <Content />
+      </div>
+
+      {
         updatedDate && (
           <p class="mt-12 text-sm text-subtle">
-            <span class="i18n-ko">마지막 수정: </span><span class="i18n-en">Last updated: </span>
+            <UiText ko="마지막 수정: " en="Last updated: " lang={singleLang} />
             <time datetime={updatedDate.toISOString()}>
-              <span class="i18n-ko">{formatDate(updatedDate)}</span><span class="i18n-en">{formatDateEn(updatedDate)}</span>
+              {singleLang ? (
+                singleLang === 'en' ? formatDateEn(updatedDate) : formatDate(updatedDate)
+              ) : (
+                <>
+                  <span class="i18n-ko">{formatDate(updatedDate)}</span>
+                  <span class="i18n-en">{formatDateEn(updatedDate)}</span>
+                </>
+              )}
             </time>
           </p>
         )
@@ -275,13 +316,16 @@ const pagefind = !enRoute;
 
       {
         nextInSeries && series && (
-          <a href={postUrl(nextInSeries)} class="group mt-16 block border-y-2 border-line-strong py-6 no-underline">
+          <a {...linkProps(nextInSeries)} class="group mt-16 block border-y-2 border-line-strong py-6 no-underline">
             <span class="label">
-              <span class="i18n-ko">시리즈 다음 편 · {seriesIndex + 2}/{series.posts.length}</span>
-              <span class="i18n-en">Next in series · {seriesIndex + 2}/{series.posts.length}</span>
+              <UiText
+                ko={`시리즈 다음 편 · ${seriesIndex + 2}/${series.posts.length}`}
+                en={`Next in series · ${seriesIndex + 2}/${series.posts.length}`}
+                lang={singleLang}
+              />
             </span>
             <span class="mt-2 block text-lg font-bold text-fg">
-              <span class="link-draw"><PostText post={nextInSeries} /></span>
+              <span class="link-draw"><PostText post={nextInSeries} lang={singleLang} /></span>
             </span>
           </a>
         )
@@ -291,16 +335,16 @@ const pagefind = !enRoute;
         related.length > 0 && (
           <section aria-labelledby="related-heading" class="mt-16">
             <h2 id="related-heading" class="label border-b-2 border-line-strong pb-2">
-              <span class="i18n-ko">함께 읽을 글</span><span class="i18n-en">Related posts</span>
+              <UiText ko="함께 읽을 글" en="Related posts" lang={singleLang} />
             </h2>
             <ul>
               {related.map((item) => (
                 <li class="border-b border-line">
-                  <a href={postUrl(item)} class="group grid gap-y-1 py-4 no-underline sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8">
+                  <a {...linkProps(item)} class="group grid gap-y-1 py-4 no-underline sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8">
                     <time datetime={item.data.date.toISOString()} class="text-sm font-semibold text-subtle tabular-nums">
                       {formatDateShort(item.data.date)}
                     </time>
-                    <span class="text-base font-bold text-fg"><span class="link-draw"><PostText post={item} /></span></span>
+                    <span class="text-base font-bold text-fg"><span class="link-draw"><PostText post={item} lang={singleLang} /></span></span>
                   </a>
                 </li>
               ))}
@@ -312,21 +356,21 @@ const pagefind = !enRoute;
       {
         (newer || older) && (
           <nav
-            aria-label="이전·다음 글"
-            data-i18n-aria-ko="이전·다음 글"
-            data-i18n-aria-en="Previous and next posts"
+            aria-label={singleLang === 'en' ? 'Previous and next posts' : '이전·다음 글'}
+            data-i18n-aria-ko={singleLang ? undefined : '이전·다음 글'}
+            data-i18n-aria-en={singleLang ? undefined : 'Previous and next posts'}
             class="mt-16 grid border-y-2 border-line-strong sm:grid-cols-2"
           >
             {newer ? (
               <a
-                href={postUrl(newer)}
+                {...linkProps(newer)}
                 class="group block py-6 no-underline sm:pr-6"
               >
                 <span class="label">
-                  <span class="i18n-ko">다음 글</span><span class="i18n-en">Next post</span>
+                  <UiText ko="다음 글" en="Next post" lang={singleLang} />
                 </span>
                 <span class="mt-2 block text-lg font-bold text-fg">
-                  <span class="link-draw"><PostText post={newer} /></span>
+                  <span class="link-draw"><PostText post={newer} lang={singleLang} /></span>
                 </span>
               </a>
             ) : (
@@ -334,14 +378,14 @@ const pagefind = !enRoute;
             )}
             {older && (
               <a
-                href={postUrl(older)}
+                {...linkProps(older)}
                 class="group block border-t border-line py-6 no-underline sm:border-l sm:border-t-0 sm:pl-6 sm:text-right"
               >
                 <span class="label">
-                  <span class="i18n-ko">이전 글</span><span class="i18n-en">Previous post</span>
+                  <UiText ko="이전 글" en="Previous post" lang={singleLang} />
                 </span>
                 <span class="mt-2 block text-lg font-bold text-fg">
-                  <span class="link-draw"><PostText post={older} /></span>
+                  <span class="link-draw"><PostText post={older} lang={singleLang} /></span>
                 </span>
               </a>
             )}
@@ -354,25 +398,23 @@ const pagefind = !enRoute;
       toc.length >= 3 && (
         <aside class="hidden lg:block">
           <nav
-            aria-label="목차"
-            data-i18n-aria-ko="목차"
-            data-i18n-aria-en="On this page"
+            aria-label={singleLang === 'en' ? 'On this page' : '목차'}
+            data-i18n-aria-ko={singleLang ? undefined : '목차'}
+            data-i18n-aria-en={singleLang ? undefined : 'On this page'}
             class="sticky top-24"
           >
             <p class="label border-b-2 border-line-strong pb-2">
-              <span class="i18n-ko">목차</span><span class="i18n-en">On this page</span>
+              <UiText ko="목차" en="On this page" lang={singleLang} />
             </p>
-            {tocSets.map((set) => (
-              <ul class:list={['mt-3 grid gap-1', set.cls]}>
-                {set.items.map((item) => (
-                  <li>
-                    <a href={`#${item.slug}`} class="toc-link" data-depth={item.depth} data-toc-target={item.slug}>
-                      {item.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ))}
+            <ul class="mt-3 grid gap-1">
+              {toc.map((item) => (
+                <li>
+                  <a href={`#${item.slug}`} class="toc-link" data-depth={item.depth} data-toc-target={item.slug}>
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
         </aside>
       )

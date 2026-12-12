@@ -1,19 +1,27 @@
 ---
-// 글 제목·설명을 한/영 두 벌로 그립니다. 영어판이 없으면 한국어만 씁니다.
+// 글 제목·설명을 그립니다. lang 을 주면 그 언어 한 벌만, 없으면 토글용으로 한/영 두 벌을 그립니다.
 import { translationOf, type Post } from '../lib/posts';
 
 interface Props {
   post: Post;
   field?: 'title' | 'description';
+  /** 주소가 언어를 정한 페이지(글 상세)에서만 넘깁니다. */
+  lang?: 'ko' | 'en';
 }
 
-const { post, field = 'title' } = Astro.props;
+const { post, field = 'title', lang } = Astro.props;
 const ko = post.data[field];
 const en = (await translationOf(post))?.data[field];
 ---
 
 {
-  en ? (
+  lang ? (
+    lang === 'en' && en ? (
+      <span lang="en">{en}</span>
+    ) : (
+      ko
+    )
+  ) : en ? (
     <>
       <span class="i18n-ko">{ko}</span>
       <span class="i18n-en" lang="en">{en}</span>

@@ -1,17 +1,20 @@
 ---
-// 시리즈 이름을 한/영 두 벌로 그립니다. 영어 이름이 없으면 원래 이름 하나만 씁니다.
+// 시리즈 이름을 그립니다. lang 을 주면 그 언어 한 벌만, 없으면 토글용으로 두 벌을 그립니다.
 import { seriesLabelEn } from '../lib/i18n';
 
 interface Props {
   name: string;
+  lang?: 'ko' | 'en';
 }
 
-const { name } = Astro.props;
+const { name, lang } = Astro.props;
 const en = seriesLabelEn(name);
 ---
 
 {
-  en !== name ? (
+  lang ? (
+    lang === 'en' ? en : name
+  ) : en !== name ? (
     <>
       <span class="i18n-ko">{name}</span>
       <span class="i18n-en">{en}</span>

@@ -5,14 +5,20 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import { SITE } from './src/consts.ts';
-import { remarkMermaid, rehypeTableWrap } from './plugins/markdown.mjs';
+import { remarkMermaid, rehypeDemoteH1, rehypeLazyImages, rehypeTableWrap } from './plugins/markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.url,
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      // 검색·404 는 색인 대상이 아닙니다. 영어 글은 한국어 글과 hreflang 으로 묶어 알립니다.
+      filter: (page) => !page.includes('/404') && !page.includes('/search'),
+      i18n: {
+        defaultLocale: 'ko',
+        locales: { ko: 'ko-KR', en: 'en-US' },
+        routing: { prefixDefaultLocale: false },
+      },
     }),
   ],
   vite: {
@@ -26,6 +32,8 @@ export default defineConfig({
     },
     remarkPlugins: [remarkMermaid],
     rehypePlugins: [
+      rehypeDemoteH1,
+      rehypeLazyImages,
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: 'wrap', properties: { className: ['heading-anchor'] } }],
       rehypeTableWrap,

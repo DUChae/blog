@@ -1,8 +1,14 @@
 ---
 import { NAV, SITE } from '../consts';
 
+interface Props {
+  /** 번역이 있는 글에서 토글을 누르면 UI 전환 대신 이 주소로 이동합니다. */
+  langAlternate?: string;
+}
+
+const { langAlternate } = Astro.props;
 const path = Astro.url.pathname;
-const current = path.endsWith('/') ? path : `${path}/`;
+const current = (path.endsWith('/') ? path : `${path}/`).replace(/^\/en(?=\/)/, '');
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
 ---
 
@@ -66,6 +72,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
         type="button"
         id="lang-toggle"
         class="lang-toggle"
+        data-lang-alternate={langAlternate}
         aria-label="언어 전환: English로 보기"
         data-i18n-aria-ko="언어 전환: English로 보기"
         data-i18n-aria-en="Switch language: 한국어로 보기"
@@ -89,10 +96,10 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
             href={item.href}
             aria-current={isActive(item.href) ? 'page' : undefined}
             class:list={[
-              'flex min-h-11 flex-1 items-center justify-center whitespace-nowrap px-3 text-sm font-semibold no-underline transition-colors sm:min-h-14 sm:flex-none',
+              'relative flex min-h-11 flex-1 items-center justify-center whitespace-nowrap px-3 text-sm font-semibold no-underline transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:origin-left after:bg-accent after:transition-transform after:duration-300 sm:min-h-14 sm:flex-none',
               isActive(item.href)
-                ? 'bg-accent text-on-accent'
-                : 'text-muted hover:bg-surface-2 hover:text-fg',
+                ? 'text-fg after:inset-x-0 after:scale-x-100'
+                : 'text-muted after:scale-x-0 hover:bg-surface-2/60 hover:text-fg hover:after:scale-x-100',
             ]}
           >
             <span class="i18n-ko">{item.label}</span><span class="i18n-en">{item.labelEn}</span>
@@ -176,7 +183,19 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
   };
 
   langButton?.addEventListener('click', () => {
-    setLang(root.dataset.lang === 'en' ? 'ko' : 'en');
+    const next = root.dataset.lang === 'en' ? 'ko' : 'en';
+    // 번역이 있는 글은 주소가 언어를 정하므로, 토글은 대응 주소로 이동합니다.
+    const alternate = langButton.dataset.langAlternate;
+    if (alternate) {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, next);
+      } catch {
+        /* 저장이 막혀도 이동은 합니다 */
+      }
+      window.location.assign(alternate);
+      return;
+    }
+    setLang(next);
   });
 
   sync();

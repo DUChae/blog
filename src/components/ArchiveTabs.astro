@@ -10,8 +10,8 @@ interface Props {
 const { current, postCount, seriesCount, tagCount } = Astro.props;
 ---
 
-<div class="container-page pt-16">
-  <h1 class="text-6xl leading-tight text-fg">
+<div class="container-page pt-12 sm:pt-16">
+  <h1 class="text-5xl leading-[1.05] text-fg sm:text-6xl">
     {
       current === 'posts' ? (
         <>
