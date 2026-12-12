@@ -73,8 +73,9 @@ const htmlLang = lang ?? 'ko';
             document.documentElement.dataset.intro = '';
             sessionStorage.setItem('intro-seen', '1');
             // 오프닝 모듈이 뜨지 못해도 검은 화면에 잠기지 않게 풀어 주는 안전장치입니다.
-            // (정상 재생은 HeroVisual 이 3.5초에 data-intro 를 직접 걷어냅니다.)
-            setTimeout(() => document.documentElement.removeAttribute('data-intro'), 10000);
+            // (정상 재생은 HeroVisual 이 1.5초에 data-intro 를 직접 걷어냅니다.)
+            // 1.5초 타임라인에 맞춰 여유를 두되, 검은 화면에 오래 잠기지 않게 6초로 둡니다.
+            setTimeout(() => document.documentElement.removeAttribute('data-intro'), 6000);
           }
         } catch {
           /* 저장소를 못 쓰면 오프닝 없이 바로 보여 줍니다. */
