@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-14T08:10:23.857Z",
+  "syncedAt": "2026-12-15T03:10:21.413Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -41,12 +41,15 @@
     "src/content/blog/트러블슈팅·회고/pagefind-sigill-no-avx.md",
     "src/content/blog/트러블슈팅·회고/unused-files-two-pass-isolation.md",
     "src/content/blog/프론트엔드/builder-editor-on-legacy-editor.md",
+    "src/content/blog/프론트엔드/choosing-puck-with-nine-checks.md",
     "src/content/blog/프론트엔드/coexisting-block-ai-and-removed-features.md",
+    "src/content/blog/프론트엔드/ctrl-z-two-undo-histories.md",
     "src/content/blog/프론트엔드/editor-ui-leaking-into-saved-html.md",
     "src/content/blog/프론트엔드/image-crop-compress-and-draft-history.md",
     "src/content/blog/프론트엔드/legacy-editor-operations-and-retrospective.md",
     "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md",
-    "src/content/blog/프론트엔드/own-effect-engine-design-and-code-mode.md"
+    "src/content/blog/프론트엔드/own-effect-engine-design-and-code-mode.md",
+    "src/content/blog/프론트엔드/why-rebuild-the-page-editor.md"
   ],
   "translations": [
     "src/content/translations/en/admin-inbox-filter-not-delete.md",
@@ -88,12 +91,17 @@
     "src/content/translations/en/pagefind-sigill-no-avx.md",
     "src/content/translations/en/unused-files-two-pass-isolation.md",
     "src/content/translations/en/builder-editor-on-legacy-editor.md",
+    "src/content/translations/en/choosing-puck-with-nine-checks.md",
     "src/content/translations/en/coexisting-block-ai-and-removed-features.md",
+    "src/content/translations/en/ctrl-z-two-undo-histories.md",
     "src/content/translations/en/editor-ui-leaking-into-saved-html.md",
     "src/content/translations/en/image-crop-compress-and-draft-history.md",
     "src/content/translations/en/legacy-editor-operations-and-retrospective.md",
     "src/content/translations/en/mobile-editing-as-media-rules.md",
-    "src/content/translations/en/own-effect-engine-design-and-code-mode.md"
+    "src/content/translations/en/own-effect-engine-design-and-code-mode.md",
+    "src/content/translations/en/why-rebuild-the-page-editor.md"
   ],
-  "images": []
+  "images": [
+    "page-editor-drag-insert-line-5e802d57.png"
+  ]
 }
