@@ -35,29 +35,36 @@ I dropped the second one right away. A key shipped to the browser can be pulled 
 
 ## Only unmatched questions go through the server to AI
 
-So I went with the third. On the widget side, the change is almost one line. Below is a trimmed version of the real code.
+So I went with the third. On the widget side, the change is almost one line. Below is an example with the same structure.
 
 ```diff
-  const answer = chosen ?? respond(question); // keyword matching in the browser
-+ const ai = answer || !askAi ? null : askAi(question); // only to the server when nothing matched
-  ...
-  if (answer) renderAnswer(answer);
-+ else if (aiText) renderAi(aiText);
-  else renderUnmatched();
+  // Example: only questions keyword matching missed go to the server
+  const match = findByKeyword(question); // keyword matching in the browser
++ const pending = match ? null : askModel(question); // only to the server when nothing matched
+  await showTyping();
++ const reply = pending ? await pending : null;
+  if (match) showAnswer(match);
++ else if (reply) showAiReply(reply);
+  else showFallback();
 ```
 
-If the AI fails or times out, `askAi` returns `null` and the widget shows the contact guidance as before. Without AI, the original screen is still there.
+If the AI fails or times out, `askModel` returns `null` and the widget shows the contact guidance as before. Without AI, the original screen is still there.
 
 The request is sent as `Content-Type: text/plain`. That way, even a POST to another domain doesn't trigger a CORS preflight. In exchange, the server reads the body as JSON itself and checks its shape.
 
 The server's `/api/ask` reuses the same gate as the unmatched-log API. A disallowed origin gets 403, and a body over 4KB gets 413. The question is masked once more on the server. The per-IP limit is counted separately from logging, and AI gets a tighter 10 requests per 10 minutes.
 
 ```ts
-// logging and AI go through the same gate; only the counters differ (simplified)
-const key = ai ? "ask:" : "";
-if (limited(key + clientIp(req), Date.now(), ai?.max)) return send(res, 429);
-const answer = await ai.ask(maskQuestion(question)).catch(() => null);
-if (!answer) return send(res, 502);
+// Example: logging and AI go through the same gate; only the counters differ
+if (!allowedOrigins.has(origin)) return reply(res, 403);
+const limitKey = isAiRoute ? `ai:${ip}` : ip; // AI is counted separately, with a lower limit
+if (overLimit(limitKey, isAiRoute ? AI_MAX : LOG_MAX)) return reply(res, 429);
+const body = await readBody(req, 4096).catch(() => null);
+if (body === null) return reply(res, 413);
+const question = parseQuestion(body);
+if (!question) return reply(res, 400);
+const answer = await model.ask(mask(question)).catch(() => null);
+if (!answer) return reply(res, 502);
 ```
 
 ## All the material as grounding, but no making things up
@@ -67,10 +74,11 @@ The AI got all of the source answers as the system prompt. When the server start
 The first rules had no line saying "gather related material and answer." I wanted the AI to say what it could from nearby material even when nothing matched exactly, so I added that line. In exchange, I drew one line in the sand.
 
 ```text
-- 질문에 딱 맞는 자료가 없어도 관련된 여러 자료를 모아 말할 수 있는 만큼 답한다.
-- 자료에서 이끌어 낼 수 없는 사실(되는지 안 되는지, 금액, 기간, 절차)은 지어내지 않는다.
-  그 부분만 "자료로는 확인되지 않는다"고 밝히고 문의하기 버튼으로 안내한다.
-- 주소(URL)나 전화번호를 지어내지 않는다.
+Example: rules added to the system prompt
+- 꼭 맞는 자료가 없으면 가까운 자료 여러 개를 묶어 말할 수 있는 데까지 답한다.
+- 자료로 뒷받침되지 않는 사실(가능 여부, 금액, 기간, 절차)은 만들어 내지 않는다.
+  그런 부분은 "자료로는 확인되지 않는다"고 말하고 문의 버튼을 안내한다.
+- URL이나 전화번호는 만들어 내지 않는다.
 ```
 
 (In English: answer as much as the related material allows even without an exact match; never invent facts the material can't support, such as whether something is possible, prices, durations or procedures, and for those parts say "the material doesn't confirm this" and point to the contact button; never invent URLs or phone numbers.)

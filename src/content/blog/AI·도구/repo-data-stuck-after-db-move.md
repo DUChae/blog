@@ -38,17 +38,24 @@ UX 점검을 하다가 운영 서버의 공개 자료 API 응답과 저장소의
 
 원본을 파일마다 정하기로 했어요. 관리자가 고치는 문서와 이동 버튼은 DB가 원본이고, 관리자가 고칠 수 없는 네 파일은 저장소가 원본이에요. 그러면 서버가 시작할 때 네 파일만 저장소 내용으로 맞추면 돼요.
 
-```diff
-+// 관리자가 고칠 수 없는 data. 늘 저장소가 원본이라 시작할 때마다 맞춘다
-+const REPO_DATA = ["flows", "contact", "pricing", "related"];
- ...
-+// 새 분류가 새 문서를 가리킬 수 있어 문서를 들인 뒤에 맞춘다(단순화)
-+const stale = REPO_DATA.filter((name) => repoJson(name) !== dbJson(name));
-+if (stale.length > 0) {
-+  const problems = validate({ ...current, json: repo.json });
-+  if (problems.length > 0) console.warn(`저장소의 ${stale} 자료로 바꾸지 못했습니다`);
-+  else tx(() => { updateData(stale); bumpVersion(); });
-+}
+```ts
+// 예시: 관리자가 고칠 수 없는 자료는 저장소가 원본이라 시작할 때마다 맞춘다
+const REPO_OWNED = ["categories", "contact", "prices", "related"];
+
+// 새 분류가 새 문서를 가리킬 수 있어 문서를 들인 뒤에 부른다
+function syncRepoOwned(db, repo) {
+  const stale = REPO_OWNED.filter((name) => !sameJson(repo.read(name), db.read(name)));
+  if (stale.length === 0) return; // 저장소와 같으면 버전도 그대로
+  const problems = checkAll({ ...db.readAll(), ...repo.pick(stale) });
+  if (problems.length > 0) {
+    console.warn("repo data not applied:", stale, problems);
+    return; // 하나도 바꾸지 않고 지금 자료를 지킨다
+  }
+  db.transaction(() => {
+    for (const name of stale) db.write(name, repo.read(name));
+    db.bumpVersion(); // 위젯이 새 자료를 받아 가게 한다
+  });
+}
 ```
 
 순서와 실패 처리는 기존 규칙을 따랐어요. 새 문서를 먼저 더한 뒤에 맞춰요. 새 분류가 방금 들어온 문서를 가리킬 수 있어서예요. 바꾸기 전에 전체 자료 검사를 돌리고, 걸리면 하나도 바꾸지 않고 지금 자료를 지킨 채 경고만 남겨요. 저장소와 같으면 아무것도 하지 않아서 버전도 그대로예요.

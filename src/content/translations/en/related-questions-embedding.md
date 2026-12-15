@@ -58,19 +58,23 @@ Embeddings are an external API, so when you compute them changes how far failure
 | CI recomputes and commits on every merge | Fully automatic | The key goes into CI secrets and a bot makes commits |
 | Compute during the image build on the deploy server | No result file in the repository | The key goes into the build, and failure handling gets complicated |
 
-I picked the first one. The result is a small JSON file with two related document ids per document id. The widget uses that list first and fills any gap with character overlap. Below is a simplified version of the real code.
+I picked the first one. The result is a small JSON file with two related document ids per document id. The widget uses that list first and fills any gap with character overlap. Below is an example of the same flow.
 
 ```diff
-- export function relatedDocs(doc, docs) {
--   return suggest(textOf(doc), others(doc, docs), 2);
+  // Example: use the precomputed suggestions first, fill the rest by character overlap score
+- function related(item, items) {
+-   return rankByOverlap(item, items).slice(0, 2);
 - }
-+ export function relatedDocs(doc, docs, picked = []) {
++ function related(item, items, precomputed = []) {
++   const allowed = (x) => x.id !== item.id && x.site === item.site;
 +   // Precomputed list first; skip ids that no longer exist
-+   const chosen = picked.map(findIn(docs)).filter(isUsable(doc));
++   const first = precomputed
++     .map((id) => items.find((x) => x.id === id))
++     .filter((x) => x && allowed(x));
 +   // If short, score against all documents, then filter and fill
-+   const rest = suggest(textOf(doc), others(doc, docs), docs.length)
-+     .filter((d) => isUsable(doc)(d) && !chosen.includes(d));
-+   return [...chosen, ...rest].slice(0, 2);
++   const fill = rankByOverlap(item, items)
++     .filter((x) => allowed(x) && !first.includes(x));
++   return [...first, ...fill].slice(0, 2);
 + }
 ```
 

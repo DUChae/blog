@@ -43,33 +43,33 @@ I chose the third. "The base list that must always block" stays in the bundle, a
 I added one more table to the server's SQLite.
 
 ```sql
-CREATE TABLE IF NOT EXISTS blocked_word (
+-- Example: a table for the words admins add
+CREATE TABLE IF NOT EXISTS extra_words (
   word TEXT PRIMARY KEY,       -- stored only in normalized form
-  created_at TEXT NOT NULL
+  added_at TEXT NOT NULL
 );
 ```
 
 Before saving a word I normalize it the same way as the question: lowercase, then keep only letters and digits. That way "코인 리딩!" (coin reading) is stored as "코인리딩", and the question side is converted the same way so the two line up.
 
 ```ts
-/** The form used to compare blocked words. Same rule as the question normalization */
-export function blockKey(text: string): string {
+// Example: normalize with the same rule as questions, and check the base list and added words the same way
+export function normalize(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** Looks at the base list and the admin-added words the same way */
 export function isBlocked(question: string, extra: readonly string[] = []): boolean {
-  const text = blockKey(question);
-  return WORDS.some((w) => text.includes(w)) || extra.some((w) => text.includes(w));
+  const text = normalize(question);
+  return [...BASE_WORDS, ...extra].some((w) => text.includes(w));
 }
 ```
 
 `extra` is the words the admin added. The server reads them from the table on every request and passes them in.
 
 ```ts
-const selectWords = db.prepare("SELECT word FROM blocked_word");
-const blocked = (question: string) =>
-  isBlocked(question, (selectWords.all() as { word: string }[]).map((r) => r.word));
+// Example: read the added words from the table on every request and pass them in
+const readExtra = () => db.prepare("SELECT word FROM extra_words").all().map((r) => r.word);
+const blocked = (question: string) => isBlocked(question, readExtra());
 ```
 
 The table is small. An admin adds a few words a day, so it is unlikely to reach hundreds, and at that size a lookup per request is not a burden. A cache on top would only create the confusion of "I added it, but the next request didn't catch it", so I didn't add one.
@@ -88,14 +88,13 @@ The blocked-word API has four calls. All of them check the login session first.
 Validation is short. If the normalized value is empty or longer than 30 characters, it returns 400. And before saving it checks whether the word is already blocked. That check runs by passing the new word straight into `isBlocked`.
 
 ```ts
-const word = blockKey(body.word);
-if (!word || word.length > 30)
-  return json(res, 400, { error: "글자·숫자 1~30자로 넣으세요" }); // "Use 1–30 letters or digits"
-const saved = db.prepare("SELECT word FROM blocked_word").all().map((r) => r.word);
-if (isBlocked(word, saved))
-  return json(res, 409, { error: "이미 막고 있는 단어입니다" }); // "That word is already blocked"
-db.prepare("INSERT INTO blocked_word (word, created_at) VALUES (?, ?)")
-  .run(word, new Date().toISOString());
+// Example: check the normalized length, and reject a word that is already caught
+const word = normalize(body.word);
+if (!word || word.length > 30) return reply(400, { error: "1 to 30 letters or digits" });
+const saved = readExtra();
+if (isBlocked(word, saved)) return reply(409, { error: "already blocked" });
+db.prepare("INSERT INTO extra_words (word, added_at) VALUES (?, ?)").run(word, new Date().toISOString());
+return reply(201, { word });
 ```
 
 ## Why the duplicate check is a substring check
@@ -105,11 +104,11 @@ This check blocks "a word that is already caught", not "the same word". So if th
 The other direction stays open. Changing `코인리딩` to `코인리딩방` returns 200, because the check leaves out `from` itself when comparing.
 
 ```ts
-const from = route === "PATCH /admin/api/blocked-words" ? body.from : null;
-if (route === "PATCH /admin/api/blocked-words" && !saved.includes(from ?? ""))
-  return json(res, 404);
-const words = saved.filter((w) => w !== from);   // compare without the word itself
-if (isBlocked(word, words)) return json(res, 409);
+// Example: an edit (PATCH) leaves the original word from out of the comparison
+const from = req.method === "PATCH" ? body.from : null;
+if (req.method === "PATCH" && !saved.includes(from)) return reply(404);
+const others = saved.filter((w) => w !== from); // compare without the word itself
+if (isBlocked(word, others)) return reply(409);
 ```
 
 I pinned these boundaries with tests. Editing a word that doesn't exist returns 404, editing it to a value that contains another word returns 409, and widening it to a value that contains it returns 200. On top of that, trying to add a word from the base list (`바카라`, baccarat) also returns 409.

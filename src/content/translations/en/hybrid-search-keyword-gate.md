@@ -34,15 +34,19 @@ Keywords only looks best at 87, but the test questions were originally written t
 
 ## I chose hybrid B
 
-A always holds back when the bar is not met. So I added a rule: "if meaning is not confident but the top keyword match points to the same page, answer." It trusts the answer only when both signals point to it. A menu (an answer that shows a list of pages) has no semantic vector, so if keywords point to a menu, the bot answers with the menu. Below is the decision function, slightly trimmed.
+A always holds back when the bar is not met. So I added a rule: "if meaning is not confident but the top keyword match points to the same page, answer." It trusts the answer only when both signals point to it. A menu (an answer that shows a list of pages) has no semantic vector, so if keywords point to a menu, the bot answers with the menu. Below is a generalized example of the decision rule.
 
-```diff
-  if (score >= minScore && (!second || score - second.score >= minGap))
-    return { doc: id, score, via: "hybrid" };
-+ if (keyword && "label" in keyword)
-+   return { doc: keyword.id, score, via: "menu" };
-+ return keyword?.id === id ? { doc: id, score, via: "keyword" } : null;
-- return null; // 보류하면 AI 생성으로
+```ts
+// Example: when meaning is not confident, answer only if the top keyword match points to the same page
+function decide(ranked, keywordTop, minScore = 0.74, minGap = 0.06) {
+  const [top, next] = ranked; // pages sorted by meaning score + keyword bonus
+  if (!top) return null;
+  if (top.score >= minScore && (!next || top.score - next.score >= minGap))
+    return { doc: top.id, reason: "hybrid" };
+  if (keywordTop?.isMenu) return { doc: keywordTop.id, reason: "menu" }; // menus have no semantic vector
+  if (keywordTop?.id === top.id) return { doc: top.id, reason: "keyword" };
+  return null; // holding back means AI generation
+}
 ```
 
 Here is the score. For each page, the meaning score is the highest cosine score against its title, body, and example questions. To that I add 0.3 times "total matched keyword length / question length" (capped at 1). However many keywords overlap, the bonus never exceeds 0.3.

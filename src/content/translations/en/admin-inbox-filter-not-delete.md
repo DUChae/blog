@@ -32,27 +32,29 @@ I dropped the first one because it shakes past stats. The second and third don't
 
 The server's classify API already took an array of question ids (up to 500 at a time). So bulk ignore was screen work: add checkboxes to the list and send the ids of the selected groups in one request.
 
-Ignoring many at once also means more mistakes. So I added "move back to new" at the same time. Questions already linked to an answer and handled are not moved back. That question is tied to the change record of the answer material, so moving the question back alone would leave the edited answer in place. Below is a trimmed version of the real code.
+Ignoring many at once also means more mistakes. So I added "move back to new" at the same time. Questions already linked to an answer and handled are not moved back. That question is tied to the change record of the answer material, so moving the question back alone would leave the edited answer in place. Below is an example of the same behavior.
 
 ```diff
-+ case "restore": {
-+   // Only consultation and ignored go back. Questions already linked to an answer are tied to change records
-+   db.prepare(
-+     "UPDATE unmatched_log SET status = 'new', handled_at = NULL " +
-+     "WHERE id = ? AND status IN ('consult', 'ignored')",
-+   ).run(id);
++ // Example: only consultation and ignored go back to new. Questions linked to an answer are tied to change records, so they are left out
++ function reopen(db: Database, ids: number[]) {
++   const stmt = db.prepare(
++     "UPDATE inquiries SET state = 'new', closed_at = NULL " +
++       "WHERE id = ? AND state IN ('escalated', 'ignored')",
++   );
++   for (const id of ids) stmt.run(id);
 + }
 ```
 
 While building this I found an existing bug. At the time, when a pending change was canceled and its questions went back to new, their handled time stayed. The dashboard's "handled" count counts rows with a handled time, so canceled questions could keep showing up as handled.
 
 ```diff
-  const setStatus = (ids: number[], status: string) => {
--   for (const id of ids) stmt.run(status, now().toISOString(), id);
+  // Example: record the handled time whenever the state changes
+  function updateState(ids: number[], state: string) {
+-   for (const id of ids) stmt.run(state, new Date().toISOString(), id);
 +   // Clear the handled time when going back to new so it drops out of the 'handled' count
-+   const at = status === "new" ? null : now().toISOString();
-+   for (const id of ids) stmt.run(status, at, id);
-  };
++   const closedAt = state === "new" ? null : new Date().toISOString();
++   for (const id of ids) stmt.run(state, closedAt, id);
+  }
 ```
 
 ## Two places filter at the door
@@ -69,10 +71,10 @@ The widget alone isn't enough, because anyone can call the log API directly. So 
 One thing got in the way. I tried to import the normalize function from the matching module, but the server runs TypeScript directly with Node, which can't read a value import without a file extension. The matching module only imported types, so this had never come up. I put the one-line normalize expression in the filter file instead.
 
 ```ts
-// Simplified. Strip spaces and symbols, then check whether a word is contained
-export function isBlocked(question: string): boolean {
-  const text = question.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  return WORDS.some((w) => text.includes(w));
+// Example: strip spaces and symbols, then check whether a word is contained
+export function containsBannedWord(input: string): boolean {
+  const compact = input.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return BANNED.some((word) => compact.includes(word));
 }
 ```
 

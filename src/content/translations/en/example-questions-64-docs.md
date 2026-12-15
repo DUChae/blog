@@ -43,15 +43,20 @@ The first trap is a prefix that is too common. The company intro document had a 
 
 The second trap is keywords that differ only by spacing. "period extension" and "periodextension" become the same string once spaces are removed, so both match and the score is added twice. I kept only one of each such pair in 33 documents.
 
-```diff
- // 정규화한 질문에 들어 있는 키워드 길이를 더한다(단순화)
- // (Add up the lengths of keywords found in the normalized question, simplified)
- for (const keyword of keywords) {
-   const k = normalize(keyword); // 소문자로 바꾸고 공백과 문장부호를 지움 (lowercase, strip spaces and punctuation)
-   if (k && question.includes(k)) score += k.length;
- }
--keywords: [기간 연장, 기간연장, 만료, 입금 확인]
-+keywords: [기간 연장, 만료, 입금 확인]
+```ts
+// Example: if a whole keyword appears in the question with spaces and punctuation removed, add its length
+const clean = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+function keywordPoints(question: string, keywords: string[]): number {
+  const q = clean(question);
+  let score = 0;
+  for (const k of keywords.map(clean)) if (k && q.includes(k)) score += k.length;
+  return score;
+}
+
+// Two keywords that differ only by spacing become the same after cleaning, so the score is added twice
+keywordPoints("배송 조회 어떻게 해요", ["배송 조회", "배송조회"]); // 8
+keywordPoints("배송 조회 어떻게 해요", ["배송 조회"]); // 4
 ```
 
 ## The results after measuring again

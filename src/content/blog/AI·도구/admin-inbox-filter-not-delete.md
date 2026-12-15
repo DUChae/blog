@@ -36,27 +36,29 @@ source: obsidian
 
 서버의 분류 API는 처음부터 문의 id를 배열로 받고 있었어요(한 번에 500개까지). 그래서 일괄 무시는 목록에 체크박스를 달고, 고른 묶음의 id를 합쳐 한 번 보내는 화면 작업이었어요.
 
-여러 개를 한 번에 무시하면 실수도 늘어요. 그래서 "새 문의로 되돌리기"를 같이 넣었어요. 다만 답변에 연결해 이미 처리한 문의는 되돌리지 않아요. 그 문의는 답변 자료의 변경 기록과 묶여 있어서, 문의만 새것으로 돌려도 고친 답은 그대로 남기 때문이에요. 아래는 실제 코드를 줄인 거예요.
+여러 개를 한 번에 무시하면 실수도 늘어요. 그래서 "새 문의로 되돌리기"를 같이 넣었어요. 다만 답변에 연결해 이미 처리한 문의는 되돌리지 않아요. 그 문의는 답변 자료의 변경 기록과 묶여 있어서, 문의만 새것으로 돌려도 고친 답은 그대로 남기 때문이에요. 아래는 같은 동작을 보여 주는 예시예요.
 
 ```diff
-+ case "restore": {
-+   // 상담과 무시만 되돌린다. 이미 답변에 연결한 문의는 변경 기록과 묶여 있다
-+   db.prepare(
-+     "UPDATE unmatched_log SET status = 'new', handled_at = NULL " +
-+     "WHERE id = ? AND status IN ('consult', 'ignored')",
-+   ).run(id);
++ // 예시: 상담과 무시만 새 문의로 되돌린다. 답변에 연결한 문의는 변경 기록과 묶여 있어 뺀다
++ function reopen(db: Database, ids: number[]) {
++   const stmt = db.prepare(
++     "UPDATE inquiries SET state = 'new', closed_at = NULL " +
++       "WHERE id = ? AND state IN ('escalated', 'ignored')",
++   );
++   for (const id of ids) stmt.run(id);
 + }
 ```
 
 이걸 만들다가 기존 버그를 하나 찾았어요. 당시 '반영 대기'를 취소해 새 문의로 돌아간 질문에도 처리 시각이 그대로 남아 있었어요. 대시보드의 "처리" 수는 처리 시각이 있는 행을 세니까, 취소한 질문이 계속 처리한 것으로 잡힐 수 있었어요.
 
 ```diff
-  const setStatus = (ids: number[], status: string) => {
--   for (const id of ids) stmt.run(status, now().toISOString(), id);
-+   // 새 문의로 돌아가면 처리 시각을 지워 '처리' 수에서 빠지게 한다
-+   const at = status === "new" ? null : now().toISOString();
-+   for (const id of ids) stmt.run(status, at, id);
-  };
+  // 예시: 상태를 바꿀 때 처리 시각도 함께 적는다
+  function updateState(ids: number[], state: string) {
+-   for (const id of ids) stmt.run(state, new Date().toISOString(), id);
++   // 새 문의로 돌아가면 처리 시각을 비워 '처리' 수에서 빠지게 한다
++   const closedAt = state === "new" ? null : new Date().toISOString();
++   for (const id of ids) stmt.run(state, closedAt, id);
+  }
 ```
 
 ## 입구에서 거르는 건 두 군데예요
@@ -73,10 +75,10 @@ source: obsidian
 한 가지 막힌 곳이 있었어요. 정규화 함수를 매칭 모듈에서 가져오려 했는데, 서버는 Node가 TypeScript를 바로 실행하는 방식이라 확장자 없는 값 import를 읽지 못해요. 매칭 모듈은 타입만 가져오고 있어서 그동안 문제가 없었던 거예요. 그래서 한 줄짜리 정규화 식을 필터 파일에 따로 뒀어요.
 
 ```ts
-// 단순화한 코드. 띄어쓰기와 기호를 지운 뒤 낱말이 들어 있는지 본다
-export function isBlocked(question: string): boolean {
-  const text = question.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  return WORDS.some((w) => text.includes(w));
+// 예시: 띄어쓰기와 기호를 지운 뒤 낱말이 들어 있는지 본다
+export function containsBannedWord(input: string): boolean {
+  const compact = input.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return BANNED.some((word) => compact.includes(word));
 }
 ```
 

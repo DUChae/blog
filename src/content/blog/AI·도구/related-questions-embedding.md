@@ -62,19 +62,23 @@ source: obsidian
 | 머지 때마다 CI가 다시 계산해 커밋 | 완전 자동이에요 | CI 비밀값에 키를 넣어야 하고 봇이 커밋을 만들어요 |
 | 배포 서버의 이미지 빌드 때 계산 | 저장소에 결과가 남지 않아요 | 키가 빌드에 들어가고, 실패 처리가 복잡해요 |
 
-첫 번째를 골랐어요. 결과는 문서 id마다 관련 문서 id 2개를 담은 작은 JSON이고, 위젯은 이 목록을 먼저 쓰고 모자라면 글자 겹침으로 채워요. 아래는 실제 코드를 줄인 거예요.
+첫 번째를 골랐어요. 결과는 문서 id마다 관련 문서 id 2개를 담은 작은 JSON이고, 위젯은 이 목록을 먼저 쓰고 모자라면 글자 겹침으로 채워요. 아래는 같은 흐름을 보여 주는 예시예요.
 
 ```diff
-- export function relatedDocs(doc, docs) {
--   return suggest(textOf(doc), others(doc, docs), 2);
+  // 예시: 미리 계산한 추천을 먼저 쓰고, 모자라면 글자 겹침 점수로 채운다
+- function related(item, items) {
+-   return rankByOverlap(item, items).slice(0, 2);
 - }
-+ export function relatedDocs(doc, docs, picked = []) {
++ function related(item, items, precomputed = []) {
++   const allowed = (x) => x.id !== item.id && x.site === item.site;
 +   // 미리 계산한 목록을 먼저, 없는 id는 건너뛴다
-+   const chosen = picked.map(findIn(docs)).filter(isUsable(doc));
++   const first = precomputed
++     .map((id) => items.find((x) => x.id === id))
++     .filter((x) => x && allowed(x));
 +   // 모자라면 전체 문서로 점수를 매긴 뒤 걸러서 채운다
-+   const rest = suggest(textOf(doc), others(doc, docs), docs.length)
-+     .filter((d) => isUsable(doc)(d) && !chosen.includes(d));
-+   return [...chosen, ...rest].slice(0, 2);
++   const fill = rankByOverlap(item, items)
++     .filter((x) => allowed(x) && !first.includes(x));
++   return [...first, ...fill].slice(0, 2);
 + }
 ```
 

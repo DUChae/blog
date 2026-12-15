@@ -41,6 +41,7 @@ The most important constraint was the visitor side. The widget goes onto other p
 With ECharts I don't import the whole thing; I bring in only the modules I use. Line chart, grid, tooltip, range slider, accessibility, and the SVG renderer.
 
 ```ts
+// Example: import and register only the modules in use
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import {
@@ -68,30 +69,26 @@ This doesn't make the library smaller. The dependencies of the modules I picked 
 The chart is created once and the options are passed as one object. The colors are read from the admin screen's CSS variables, so the screen and the chart use the same palette.
 
 ```ts
-chartInstance = echarts.init(box, null, { renderer: "svg" });
-chartInstance.setOption({
+// Example: create the chart once and pass the options as one block
+const chart = echarts.init(container, null, { renderer: "svg" });
+chart.setOption({
   aria: { enabled: true },
   animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   grid: { top: 12, right: 24, bottom: 72, left: 40 },
-  tooltip: { trigger: "axis", valueFormatter: (v) => `${v}건` },
-  xAxis: {
-    type: "category",
-    boundaryGap: false,
-    data: days.map((d, i) => (i === days.length - 1 ? "오늘" : md(d.day))),
-    axisLabel: { hideOverlap: true },
-  },
+  tooltip: { trigger: "axis" },
+  xAxis: { type: "category", boundaryGap: false, data: labels, axisLabel: { hideOverlap: true } },
   yAxis: { type: "value", minInterval: 1 },
   dataZoom: [{
     type: "slider",
-    startValue: first,   // last 30 days at first
-    endValue: days.length - 1,
+    startValue: Math.max(0, labels.length - 30), // last 30 days at first
+    endValue: labels.length - 1,
     minValueSpan: 1,     // never shrink below one point
     height: 40,
     brushSelect: false,  // no area-select handles
   }],
   series: [
-    { name: "자료로 답함", type: "line", stack: "q", showSymbol: false, data: answered },
-    { name: "못 찾음", type: "line", stack: "q", showSymbol: false, data: unmatched },
+    { name: "answered", type: "line", stack: "q", showSymbol: false, data: answered },
+    { name: "unmatched", type: "line", stack: "q", showSymbol: false, data: unmatched },
   ],
 });
 ```
@@ -107,11 +104,12 @@ The first visible range is the last 30 days (all of it if the records are shorte
 Pressing a button changes the chart's zoom state directly. It doesn't draw per button; it tells ECharts "move to this range."
 
 ```ts
+// Example: a range button only sends the zoom range to the chart
 button.addEventListener("click", () =>
-  chartInstance?.dispatchAction({
+  chart.dispatchAction({
     type: "dataZoom",
-    startValue: days.length - n,
-    endValue: days.length - 1,
+    startValue: labels.length - n,
+    endValue: labels.length - 1,
   }),
 );
 ```
@@ -119,13 +117,14 @@ button.addEventListener("click", () =>
 Whether you drag the slider or press a button, the result comes back as the same event. So the total text above the chart and the pressed state of the buttons are recomputed in one place. If the records are still short, buttons for longer ranges than that aren't drawn. With 14 days of records, only 7 days and all appear, and the 30-day button shows up after the records pass 30 days.
 
 ```ts
-chartInstance.on("datazoom", () => {
-  const z = chartInstance.getOption().dataZoom[0];
-  show(z.startValue, z.endValue);   // recount the total for the visible range
+// Example: whether the slider is dragged or a button is pressed, recount the total in the same event
+chart.on("datazoom", () => {
+  const [zoom] = chart.getOption().dataZoom;
+  updateSummary(zoom.startValue, zoom.endValue); // recount the total for the visible range
 });
 ```
 
-The total adds up the numbers passed to the chart as they are. Based on the visible range it rebuilds "N total · N answered (N%) · N not found · N AI answers · N handled", and puts `aria-pressed="true"` only on the button whose value matches that range. If you set the slider to 9 days, no button is pressed. At exactly 7 days, the 7-day button is pressed.
+The total adds up the numbers passed to the chart as they are. Based on the visible range it rebuilds "N total, N answered (N%), N not found, N AI answers, N handled", and puts `aria-pressed="true"` only on the button whose value matches that range. If you set the slider to 9 days, no button is pressed. At exactly 7 days, the 7-day button is pressed.
 
 ## I measured the size
 
@@ -138,7 +137,7 @@ I measured how much of it is the chart separately (2026-12-06, same build settin
 | Visitor widget bundle | 104,587B | 32,066B |
 | Admin bundle (total) | 563,567B | 188,796B |
 | ECharts part | 530,339B | 177,597B |
-| Rest of the admin screen | about 33KB | — |
+| Rest of the admin screen | about 33KB | - |
 
 The visitor widget bundle is the same before and after this work. The admin screen files are served with `no-cache` for the same reason as the widget. So the admin asks the server every time the screen opens, and this path has no ETag, so it downloads 550,000 bytes again every time. One or two admins use this screen, so I left it for now, but now that the bundle is bigger I think it is right to add an ETag or split the screen code.
 
@@ -150,13 +149,13 @@ The place for the chart is created after the width is set. Recreating the chart 
 
 ## Accessibility I handled outside the library
 
-The chart is a picture, and a screen reader can't read it. So I put two things alongside. I turned on ECharts' accessibility module to attach a summary description to the chart, and I put a text line with `aria-live` above the slider so that every zoom reads "7 days · 30 total …" again. The range buttons report their current state with `aria-pressed`. The goal is that someone who can't see the chart gets the same numbers. I also left the full date table there, collapsed.
+The chart is a picture, and a screen reader can't read it. So I put two things alongside. I turned on ECharts' accessibility module to attach a summary description to the chart, and I put a text line with `aria-live` above the slider so that every zoom reads "7 days, 30 total …" again. The range buttons report their current state with `aria-pressed`. The goal is that someone who can't see the chart gets the same numbers. I also left the full date table there, collapsed.
 
 Animation respects `prefers-reduced-motion`. Anyone who finds a chart growing as it draws uncomfortable sees the finished picture from the start.
 
 ## Tests look at the text, not the picture
 
-Checking whether the chart pixels are right is less meaningful, so the browser test looks at the text and state. On opening the dashboard, "14 days" is visible; pressing the 7-day button changes the text to "7 days · 3 not found" and checks that `aria-pressed="true"` is on that button.
+Checking whether the chart pixels are right is less meaningful, so the browser test looks at the text and state. On opening the dashboard, "14 days" is visible; pressing the 7-day button changes the text to "7 days, 3 not found" and checks that `aria-pressed="true"` is on that button.
 
 This check doesn't look at whether the chart actually zoomed. Instead it looks at whether the path that recounts the total when the slider moves is alive. If this test breaks when I change the chart library or bump the version, that is a signal that the zoom and the total have drifted apart.
 

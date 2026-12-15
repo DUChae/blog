@@ -12,7 +12,7 @@ source: obsidian
 대시보드에 숫자만 있을 때는 "오늘 12건"까지만 알 수 있었어요. 지난주에 비해 늘었는지 줄었는지, 주말마다 빠지는지, 못 찾은 질문이 어느 날 튀는지는 숫자 네 개로는 안 보였어요. 그래서 날짜별 차트를 넣기로 했어요. 그런데 차트 하나 때문에 관리자 번들이 방문자 위젯 번들의 5배가 넘는 크기가 됐어요.
 
 > **요약**
-> 문제: 날짜별 질문 추이에 "기간을 끌어서 확대하는" 내비게이터가 필요했고, 직접 그리면 손잡이·확대 코드가 커졌어요.
+> 문제: 날짜별 질문 추이에 "기간을 끌어서 확대하는" 내비게이터가 필요했고, 직접 그리면 손잡이와 확대 코드가 커졌어요.
 > 해결: Apache ECharts(Apache-2.0)를 관리자 화면에만 넣고, 쓰는 모듈만 import했어요. 방문자 위젯 번들은 그대로예요.
 > 결과: 관리자 번들이 563,567바이트(gzip 188,796)가 됐고, 그중 ECharts 부분만 따로 빌드하면 530,339바이트(gzip 177,597)예요. 차트 하나에 그만한 값을 치른 셈이에요.
 
@@ -20,7 +20,7 @@ source: obsidian
 
 요구사항에는 이렇게 적혀 있었어요. 첫 기록 날부터 오늘까지 날짜별로 "자료로 답함"과 "못 찾음"을 쌓은 면적 차트를 보여 주고, 마우스를 올리면 날짜별 숫자를 보여 준다. 처음엔 여기까지였어요.
 
-만들다 보니 기간이 필요해졌어요. 첫 기록부터 오늘까지를 한 화면에 다 그리면, 서비스를 오래 쓸수록 하루가 점 하나로 줄어들어 아무것도 안 보여요. 반대로 최근 7일만 고정하면 "지난달과 비교"를 못 해요. 그래서 차트 아래에 기간 슬라이더를 두고, 손잡이를 끌어 원하는 구간만 확대해서 보게 했어요. 7일·30일·90일·전체 버튼도 같이 뒀고, 확대한 구간의 합계를 차트 위에 다시 계산해서 보여 줘요.
+만들다 보니 기간이 필요해졌어요. 첫 기록부터 오늘까지를 한 화면에 다 그리면, 서비스를 오래 쓸수록 하루가 점 하나로 줄어들어 아무것도 안 보여요. 반대로 최근 7일만 고정하면 "지난달과 비교"를 못 해요. 그래서 차트 아래에 기간 슬라이더를 두고, 손잡이를 끌어 원하는 구간만 확대해서 보게 했어요. 7일, 30일, 90일, 전체 버튼도 같이 뒀고, 확대한 구간의 합계를 차트 위에 다시 계산해서 보여 줘요.
 
 이 "끌어서 확대"가 라이브러리를 고르게 한 이유였어요. 선 하나 긋는 건 30줄이면 되지만, 양쪽 손잡이를 끌고, 최소 폭을 지키고, 축 라벨을 다시 계산하고, 슬라이더 안에 전체 모양을 흐리게 보여 주는 일은 금방 커져요.
 
@@ -31,7 +31,7 @@ source: obsidian
 | 방법 | 좋은 점 | 걸리는 점 |
 | --- | --- | --- |
 | Highcharts Stock | 원하는 모양(내비게이터, 기간 확대)이 기본으로 있어요 | 2026-12-03 결정 당시 확인으로는 상업 이용에 유료 라이선스가 필요하다고 판단했어요 |
-| 직접 Canvas 구현 | 의존이 없고, 필요한 것만 그려요 | 손잡이·확대·축 라벨 코드가 커지고, 접근성과 축 눈금을 직접 챙겨야 해요 |
+| 직접 Canvas 구현 | 의존이 없고, 필요한 것만 그려요 | 손잡이, 확대, 축 라벨 코드가 커지고, 접근성과 축 눈금을 직접 챙겨야 해요 |
 | Apache ECharts 6 | `dataZoom` 슬라이더가 내장이고, Apache-2.0이며, 쓰는 모듈만 import해요 | 라이브러리 자체가 커요 |
 
 Highcharts는 검토만 하고 넣지 않았어요. 같은 모양을 가장 빨리 얻는 쪽이었지만, 2026-12-03 판단으로는 상업 이용에 유료 라이선스가 필요해서 골랐어요. 결정 기록에는 가격과 조건을 단정하지 않고 "유료 라이선스가 필요하다고 판단했다"만 남겼어요.
@@ -45,6 +45,7 @@ Highcharts는 검토만 하고 넣지 않았어요. 같은 모양을 가장 빨�
 ECharts는 통째로 import하지 않고 쓰는 모듈만 가져와요. 선 차트, 격자, 툴팁, 기간 슬라이더, 접근성 안내, SVG 렌더러예요.
 
 ```ts
+// 예시: 쓰는 모듈만 가져와 등록한다
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import {
@@ -72,30 +73,26 @@ echarts.use([
 차트는 한 번 만들고 옵션을 한 덩어리로 넘겨요. 색은 관리자 화면의 CSS 변수에서 읽어서, 화면과 차트가 같은 팔레트를 써요.
 
 ```ts
-chartInstance = echarts.init(box, null, { renderer: "svg" });
-chartInstance.setOption({
+// 예시: 차트를 한 번 만들고 옵션을 한 덩어리로 넘긴다
+const chart = echarts.init(container, null, { renderer: "svg" });
+chart.setOption({
   aria: { enabled: true },
   animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   grid: { top: 12, right: 24, bottom: 72, left: 40 },
-  tooltip: { trigger: "axis", valueFormatter: (v) => `${v}건` },
-  xAxis: {
-    type: "category",
-    boundaryGap: false,
-    data: days.map((d, i) => (i === days.length - 1 ? "오늘" : md(d.day))),
-    axisLabel: { hideOverlap: true },
-  },
+  tooltip: { trigger: "axis" },
+  xAxis: { type: "category", boundaryGap: false, data: labels, axisLabel: { hideOverlap: true } },
   yAxis: { type: "value", minInterval: 1 },
   dataZoom: [{
     type: "slider",
-    startValue: first,   // 처음에는 최근 30일
-    endValue: days.length - 1,
+    startValue: Math.max(0, labels.length - 30), // 처음에는 최근 30일
+    endValue: labels.length - 1,
     minValueSpan: 1,     // 한 점만 남을 때까지 줄이지 않게
     height: 40,
     brushSelect: false,  // 영역 선택 손잡이는 쓰지 않게
   }],
   series: [
-    { name: "자료로 답함", type: "line", stack: "q", showSymbol: false, data: answered },
-    { name: "못 찾음", type: "line", stack: "q", showSymbol: false, data: unmatched },
+    { name: "answered", type: "line", stack: "q", showSymbol: false, data: answered },
+    { name: "unmatched", type: "line", stack: "q", showSymbol: false, data: unmatched },
   ],
 });
 ```
@@ -109,11 +106,12 @@ chartInstance.setOption({
 버튼을 누르면 차트의 확대 상태를 직접 바꿔요. 버튼마다 따로 그리지 않고, ECharts에게 "이 구간으로 옮겨라"고 보내요.
 
 ```ts
+// 예시: 기간 버튼은 차트에 확대 구간만 보낸다
 button.addEventListener("click", () =>
-  chartInstance?.dispatchAction({
+  chart.dispatchAction({
     type: "dataZoom",
-    startValue: days.length - n,
-    endValue: days.length - 1,
+    startValue: labels.length - n,
+    endValue: labels.length - 1,
   }),
 );
 ```
@@ -121,13 +119,14 @@ button.addEventListener("click", () =>
 슬라이더를 끌든 버튼을 누르든 결과는 같은 이벤트로 돌아와요. 그래서 화면 위 합계 문구와 버튼의 눌림 표시를 한 곳에서 다시 계산해요. 기록이 아직 짧으면 그보다 긴 기간 버튼은 그리지 않아요. 기록이 14일이면 7일과 전체만 나오고, 30일 버튼은 기록이 30일을 넘은 뒤에 생겨요.
 
 ```ts
-chartInstance.on("datazoom", () => {
-  const z = chartInstance.getOption().dataZoom[0];
-  show(z.startValue, z.endValue);   // 보이는 구간으로 합계를 다시 센다
+// 예시: 슬라이더를 끌든 버튼을 누르든 같은 이벤트에서 합계를 다시 센다
+chart.on("datazoom", () => {
+  const [zoom] = chart.getOption().dataZoom;
+  updateSummary(zoom.startValue, zoom.endValue); // 보이는 구간으로 합계를 다시 센다
 });
 ```
 
-합계는 차트에 넘긴 숫자를 그대로 더해요. 화면에 보이는 구간을 기준으로 "전체 N건 · 자료로 답함 N건(N%) · 못 찾음 N건 · AI 답변 N건 · 처리 N건"을 다시 만들고, 그 기간과 같은 값의 버튼에만 `aria-pressed="true"`를 붙여요. 슬라이더를 9일로 맞추면 어느 버튼도 눌린 상태가 아니에요. 딱 7일이면 7일 버튼이 눌려요.
+합계는 차트에 넘긴 숫자를 그대로 더해요. 화면에 보이는 구간을 기준으로 "전체 N건, 자료로 답함 N건(N%), 못 찾음 N건, AI 답변 N건, 처리 N건"을 다시 만들고, 그 기간과 같은 값의 버튼에만 `aria-pressed="true"`를 붙여요. 슬라이더를 9일로 맞추면 어느 버튼도 눌린 상태가 아니에요. 딱 7일이면 7일 버튼이 눌려요.
 
 ## 크기를 재 봤어요
 
@@ -140,7 +139,7 @@ chartInstance.on("datazoom", () => {
 | 방문자 위젯 번들 | 104,587B | 32,066B |
 | 관리자 번들(전체) | 563,567B | 188,796B |
 | 그중 ECharts 부분 | 530,339B | 177,597B |
-| 관리자 화면 나머지 | 약 33KB | — |
+| 관리자 화면 나머지 | 약 33KB | - |
 
 방문자 위젯 번들은 이 작업 전후로 그대로예요. 관리자 화면 파일은 위젯과 같은 이유로 `no-cache`로 내보내요. 그래서 관리자가 화면을 열 때마다 서버에 다시 묻는데, 이 경로에는 ETag가 없어서 55만 바이트를 매번 다시 받아요. 관리자 한두 명이 쓰는 화면이라 지금은 그대로 두었지만, 번들이 커진 뒤로는 ETag를 붙이거나 화면 코드를 나누는 게 맞다고 보고 있어요.
 
@@ -152,13 +151,13 @@ chartInstance.on("datazoom", () => {
 
 ## 접근성은 라이브러리 밖에서 챙겼어요
 
-차트는 그림이라 스크린리더가 읽지 못해요. 그래서 두 가지를 같이 뒀어요. ECharts의 접근성 모듈을 켜서 차트에 요약 설명을 붙이고, 슬라이더 위에 `aria-live`가 붙은 문구를 두어 확대할 때마다 "7일 · 전체 30건 …"을 다시 읽어 주게 했어요. 기간 버튼은 `aria-pressed`로 현재 상태를 알려요. 차트를 못 보는 사람도 같은 숫자를 얻는 게 목적이에요. 전체 날짜 표도 접어 둔 채로 남겨 뒀어요.
+차트는 그림이라 스크린리더가 읽지 못해요. 그래서 두 가지를 같이 뒀어요. ECharts의 접근성 모듈을 켜서 차트에 요약 설명을 붙이고, 슬라이더 위에 `aria-live`가 붙은 문구를 두어 확대할 때마다 "7일, 전체 30건 …"을 다시 읽어 주게 했어요. 기간 버튼은 `aria-pressed`로 현재 상태를 알려요. 차트를 못 보는 사람도 같은 숫자를 얻는 게 목적이에요. 전체 날짜 표도 접어 둔 채로 남겨 뒀어요.
 
 애니메이션은 `prefers-reduced-motion`을 존중해요. 차트가 커지면서 그려지는 효과가 불편한 사람에게는 처음부터 완성된 그림을 보여 줘요.
 
 ## 테스트는 그림이 아니라 문구를 봐요
 
-차트 픽셀이 맞는지 검사하는 건 오히려 의미가 적어서, 브라우저 테스트는 문구와 상태를 봐요. 대시보드를 열면 "14일"이 보이고, 7일 버튼을 누르면 문구가 "7일 · 못 찾음 3건"으로 바뀌고, 그 버튼에 `aria-pressed="true"`가 붙는지 확인해요.
+차트 픽셀이 맞는지 검사하는 건 오히려 의미가 적어서, 브라우저 테스트는 문구와 상태를 봐요. 대시보드를 열면 "14일"이 보이고, 7일 버튼을 누르면 문구가 "7일, 못 찾음 3건"으로 바뀌고, 그 버튼에 `aria-pressed="true"`가 붙는지 확인해요.
 
 이 검사는 차트가 실제로 확대됐는지를 직접 보지는 않아요. 대신 슬라이더를 움직였을 때 합계를 다시 세는 경로가 살아 있는지를 봐요. 차트 라이브러리를 바꾸거나 버전을 올릴 때 이 테스트가 깨지면, 확대와 합계가 서로 어긋났다는 신호예요.
 

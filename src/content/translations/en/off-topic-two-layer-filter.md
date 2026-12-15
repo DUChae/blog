@@ -42,14 +42,14 @@ The questions in that measurement were chosen by the side that did the work, so 
 
 "Where is your office?" was caught as out of scope. The prompt listed "company hiring or office amenities" as out-of-scope examples, and the model seems to have read anything about the office as out of scope. And for "Recommend a lunch menu", it added the mark correctly, but the answer actually recommended a menu, something like "I'd recommend kimchi stew or bibimbap."
 
-I fixed two lines of the rules (the actual sentences are shortened here).
+I fixed two lines of the rules. Example: the lines below are not the actual prompt, only the direction of the change.
 
 ```diff
-- 서비스와 무관한 질문은 짧게 안내 범위를 알려 준다.
-+ 서비스와 무관한 질문에는 그 내용(추천, 정보, 조언)을 답하지 말고 짧게 안내 범위만 알려 준다.
-- 회사 채용이나 사무실 편의시설처럼 서비스와 별개인 문의도 범위 밖이다.
-+ 회사 채용이나 주차처럼 서비스와 별개인 문의도 범위 밖이다.
-+ 회사의 위치, 연락처, 상담 시간, 결제, 증빙처럼 서비스를 이용하는 데 필요한 질문은 범위 안이다.
+- 범위 밖 질문에는 안내 범위를 짧게 알린다.
++ 범위 밖 질문에는 그 내용(추천, 정보, 조언)을 답하지 말고 안내 범위만 짧게 알린다.
+- 채용이나 사무실 편의시설 같은 문의는 범위 밖이다.
++ 채용이나 주차 같은 문의는 범위 밖이다.
++ 위치, 연락처, 상담 시간, 결제처럼 서비스를 이용하는 데 필요한 질문은 범위 안이다.
 ```
 
 | Question | Before | After |

@@ -35,12 +35,14 @@ FAQ 제목이 곧 그 질문인데, 다섯 개 중 하나도 맞지 않았어요
 
 ## 원인은 매칭 규칙을 모델이 몰랐다는 것
 
-매칭 함수는 이렇게 생겼어요(일부만 줄였어요).
+매칭 함수는 이렇게 생겼어요(예시).
 
 ```ts
-for (const k of c.keywords) {
-  const nk = normalize(k); // 소문자, 글자와 숫자만 남김
-  if (nk && q.includes(nk)) score += nk.length;
+// 예시: 키워드가 질문 안에 글자 그대로 있으면 그 길이만큼 점수를 더한다
+let score = 0;
+for (const keyword of candidate.keywords) {
+  const k = normalize(keyword); // 소문자, 글자와 숫자만 남김
+  if (k && q.includes(k)) score += k.length;
 }
 ```
 
@@ -50,24 +52,23 @@ for (const k of c.keywords) {
 
 ## 모델에게 맡기지 않고 서버가 검사하게
 
-프롬프트에 매칭 규칙을 설명하고 짧은 핵심어(2~8글자) 6~8개를 쓰라고 고쳤어요. 다만 모델이 지키는지는 매번 달라서, 초안을 돌려주기 전에 서버가 같은 `match` 함수로 두 방향을 검사하게 했어요. 아래는 두 번에 나눠 넣은 변경을 한데 모아 단순화한 모양이에요.
+프롬프트에 매칭 규칙을 설명하고 짧은 핵심어(2~8글자) 6~8개를 쓰라고 고쳤어요. 다만 모델이 지키는지는 매번 달라서, 초안을 돌려주기 전에 서버가 같은 `match` 함수로 두 방향을 검사하게 했어요. 아래는 두 번에 나눠 넣은 변경을 한데 모아 예시로 옮긴 모양이에요.
 
-```diff
-  const draft = text ? parseDraft(text, ids) : null;
-  return draft && {
-    ...draft,
--   keywords: draft.keywords,
-+   keywords: ensureQuestionKeyword(
-+     files,
-+     dropHijackingKeywords(files, draft.keywords), // 시험 질문을 가져가는 키워드 빼기
-+     question,                                     // 그래도 자기 질문에 안 걸리면 질문을 키워드로
-+   ),
-  };
+```ts
+// 예시: 초안을 돌려주기 전에 키워드를 두 방향으로 검사한다
+const draft = parseDraft(text);
+return {
+  ...draft,
+  keywords: addQuestionIfMissed(
+    dropStealingKeywords(draft.keywords), // 시험 질문을 가져가는 키워드 빼기
+    question,                             // 그래도 자기 질문에 안 걸리면 질문을 키워드로
+  ),
+};
 ```
 
-`dropHijackingKeywords`는 키워드를 앞에서부터 하나씩 더해 보면서, 시험 질문 중 하나라도 초안으로 가면 그 키워드를 빼요. 점수가 더해지는 방식이라 하나씩 따로 보지 않고 쌓아 가며 봐요.
+`dropStealingKeywords`는 키워드를 앞에서부터 하나씩 더해 보면서, 시험 질문 중 하나라도 초안으로 가면 그 키워드를 빼요. 점수가 더해지는 방식이라 하나씩 따로 보지 않고 쌓아 가며 봐요.
 
-`ensureQuestionKeyword`는 남은 키워드로 원래 질문이 초안에 오는지 봐요. 안 오면 질문 자체(끝 문장부호를 빼고 40자 이하일 때만)를 키워드로 더하고, 그 키워드가 다시 시험 질문을 가져가면 더하지 않아요. 질문 전체는 가장 긴 키워드라서, 같은 질문이 들어오면 거의 항상 이겨요.
+`addQuestionIfMissed`는 남은 키워드로 원래 질문이 초안에 오는지 봐요. 안 오면 질문 자체(끝 문장부호를 빼고 40자 이하일 때만)를 키워드로 더하고, 그 키워드가 다시 시험 질문을 가져가면 더하지 않아요. 질문 전체는 가장 긴 키워드라서, 같은 질문이 들어오면 거의 항상 이겨요.
 
 ## 얻은 것과 포기한 것
 

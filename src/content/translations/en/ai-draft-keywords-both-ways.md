@@ -31,12 +31,14 @@ The FAQ title was that very question, and not one of the five matched. There was
 
 ## The cause: the model did not know the matching rule
 
-The match function looks like this (trimmed).
+The match function looks like this (example).
 
 ```ts
-for (const k of c.keywords) {
-  const nk = normalize(k); // lowercase, keep only letters and digits
-  if (nk && q.includes(nk)) score += nk.length;
+// Example: if a keyword appears verbatim in the question, add its length to the score
+let score = 0;
+for (const keyword of candidate.keywords) {
+  const k = normalize(keyword); // lowercase, keep only letters and digits
+  if (k && q.includes(k)) score += k.length;
 }
 ```
 
@@ -46,24 +48,23 @@ The draft prompt did not include this rule. After the first symptom I added a li
 
 ## Let the server check instead of trusting the model
 
-I changed the prompt to explain the matching rule and ask for 6 to 8 short core words (2 to 8 characters). Whether the model follows it varies every time, though, so before returning a draft the server now checks both directions with the same `match` function. Below is a simplified view that merges the two changes I made separately.
+I changed the prompt to explain the matching rule and ask for 6 to 8 short core words (2 to 8 characters). Whether the model follows it varies every time, though, so before returning a draft the server now checks both directions with the same `match` function. Below is an example that merges the two changes I made separately.
 
-```diff
-  const draft = text ? parseDraft(text, ids) : null;
-  return draft && {
-    ...draft,
--   keywords: draft.keywords,
-+   keywords: ensureQuestionKeyword(
-+     files,
-+     dropHijackingKeywords(files, draft.keywords), // drop keywords that take test questions
-+     question,                                     // if it still misses its own question, add the question
-+   ),
-  };
+```ts
+// Example: check the keywords both ways before returning the draft
+const draft = parseDraft(text);
+return {
+  ...draft,
+  keywords: addQuestionIfMissed(
+    dropStealingKeywords(draft.keywords), // drop keywords that take test questions
+    question,                             // if it still misses its own question, add the question
+  ),
+};
 ```
 
-`dropHijackingKeywords` adds the keywords one at a time from the front and drops any keyword that sends even one test question to the draft. Scores add up, so it checks them cumulatively instead of one by one.
+`dropStealingKeywords` adds the keywords one at a time from the front and drops any keyword that sends even one test question to the draft. Scores add up, so it checks them cumulatively instead of one by one.
 
-`ensureQuestionKeyword` checks whether the remaining keywords bring the original question to the draft. If not, it adds the question itself as a keyword (trailing punctuation removed, only when 40 characters or less), and skips that if the new keyword takes a test question. The whole question is the longest keyword, so when the same question comes in, it almost always wins.
+`addQuestionIfMissed` checks whether the remaining keywords bring the original question to the draft. If not, it adds the question itself as a keyword (trailing punctuation removed, only when 40 characters or less), and skips that if the new keyword takes a test question. The whole question is the longest keyword, so when the same question comes in, it almost always wins.
 
 ## What I got and what I gave up
 

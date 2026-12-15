@@ -48,28 +48,29 @@ The third was a config that stayed the same after being fixed. I edited the conf
 The network part was solved with a compose file that's added only on the deploy server. Local compose stays as it is, and the server's `.env` sets `COMPOSE_FILE` so the usual commands read both files together.
 
 ```yaml
-# file added only on the deploy server (simplified)
+# Example: compose file added only on the deploy server
 services:
-  chatbot:
+  app:
     networks:
       default:
-      edge:
+      proxy:
         aliases: [chatbot]
 networks:
-  edge:
+  proxy:
     external: true
-    name: ${EDGE_NETWORK:?프록시 컨테이너의 네트워크 이름}
+    name: ${PROXY_NETWORK:?프록시 컨테이너의 네트워크 이름}
 ```
 
-Because of `${EDGE_NETWORK:?...}`, if the variable is missing compose stops and shows that message (it reads "the proxy container's network name"). It never quietly creates some other network.
+Because of `${PROXY_NETWORK:?...}`, if the variable is missing compose stops and shows that message (it reads "the proxy container's network name"). It never quietly creates some other network.
 
 The proxy config now uses the container alias. Behind the CDN, the address the proxy sees is the CDN's. So I also added a line that passes on the real visitor IP header. The domain below is a made-up value.
 
 ```diff
+ # Example: Caddyfile
  chatbot.example.com {
 -	reverse_proxy 127.0.0.1:3000
 +	reverse_proxy chatbot:3000 {
-+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
++		header_up X-Forwarded-For {header.CF-Connecting-IP}
 +	}
  }
 ```

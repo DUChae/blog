@@ -26,9 +26,10 @@ There was no key linking the two records. So the admin screen could not know "wh
 The server needs to know whether the AI "answered from the material" to split the tabs. I considered scanning the answer for phrases like "can't be confirmed", but a slight change in wording would slip through. So I added one rule to the system prompt.
 
 ```text
-- 답의 맨 마지막 줄에는 표시 하나만 쓴다.
-  질문의 핵심을 자료로 답했으면 [근거:있음],
-  자료로 확인되지 않는 부분이 하나라도 있거나 답하지 못했으면 [근거:없음].
+Example: rule added to the system prompt
+- 마지막 줄에는 표시 하나만 둔다.
+  질문의 핵심에 자료로 답했으면 [근거:있음],
+  자료로 확인할 수 없는 부분이 하나라도 있거나 답하지 못했으면 [근거:없음].
 ```
 
 (The last line of the answer holds a single marker: `[근거:있음]` (grounded) if the core of the question was answered from the material, `[근거:없음]` (not grounded) if any part couldn't be confirmed or no answer was given.)
@@ -36,12 +37,14 @@ The server needs to know whether the AI "answered from the material" to split th
 The server treats an answer as grounded only when the last line is exactly `[근거:있음]`. A missing marker or any other text counts as not grounded. If the model breaks the rule, the mistake falls on the side of sending the question to an admin. The markers are removed wherever they appear before the answer goes to the visitor.
 
 ```ts
-// Simplified from the real code
-export function splitGrounded(answer: string) {
-  const lines = answer.trimEnd().split("\n");
-  const grounded = lines.at(-1)?.trim() === GROUNDED;
-  const text = answer.replaceAll(GROUNDED, "").replaceAll(UNGROUNDED, "").trim();
-  return { answer: text, grounded };
+// Example: decide grounding from the last-line marker, and remove the markers wherever they are
+const YES = "[근거:있음]";
+const NO = "[근거:없음]";
+
+function readMarker(reply: string) {
+  const last = reply.trimEnd().split("\n").at(-1)?.trim();
+  const text = reply.split(YES).join("").split(NO).join("").trim();
+  return { text, grounded: last === YES };
 }
 ```
 
@@ -78,12 +81,12 @@ Once the tabs were split, the admin's next job was writing a new FAQ. I handled 
 The draft prompt includes the rule "do not invent facts that can't be confirmed from the material; write `[확인 필요: what to check]` in their place". At first I planned only an on-screen warning, but a warning can be ignored on the way to saving. So I put this marker into the repository's content check. If `[확인 필요` remains in a title or body, the check fails, and neither saving nor CI passes.
 
 ```diff
-  for (const d of c.docs) {
-    ...
-+   if (`${d.title}\n${d.body}`.includes(NEEDS_CHECK))
-+     problems.push(`${d.file} (${d.id}): 확인하지 않은 곳이 남아 있다. 확인해 채우거나 지운다`);
-    if (/\d[\d,]*\s*원/.test(d.body))
-      problems.push(`${d.file} (${d.id}): 본문에 금액이 있다. ...`);
+  // Example: add a needs-check marker test to the document check
+  for (const doc of docs) {
++   if ((doc.title + "\n" + doc.body).includes("[확인 필요"))
++     errors.push(`${doc.id}: 확인하지 않은 곳이 남아 있다. 확인해 채우거나 지운다`);
+    if (/\d[\d,]*\s*원/.test(doc.body))
+      errors.push(`${doc.id}: 본문에 금액이 있다`);
   }
 ```
 

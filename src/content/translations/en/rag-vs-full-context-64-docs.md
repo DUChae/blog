@@ -65,27 +65,44 @@ The one RAG got wrong was the question whose document it had missed above. It an
 
 I went with RAG after seeing the numbers. The quality difference was one question, and input tokens were about one fifth. But top 5 missed a question like the domain one, which will come in often. So I raised it to 8. With these questions, 8 missed no documents.
 
-The answer still has to go out when embedding fails, so in that case it sends all documents as before. After a failure it does not call the embedding API for 5 minutes. Simplified from the real code, it looks like this.
+The answer still has to go out when embedding fails, so in that case it sends all documents as before. After a failure it does not call the embedding API for 5 minutes. As an example, it looks like this.
 
-```diff
- export function createAsker(o: AiOptions, embed?: Embed) {
--  const system = systemPrompt(o.contentDir);
--  return (question) => chat(o, system, question);
-+  const full = buildPrompt(RULES, files, docs);
-+  const promptFor = async (question: string) => {
-+    if (!embed || Date.now() < offUntil) return full;
-+    try {
-+      const vectors = await loadDocs(embed); // document vectors built at server start
-+      const [q] = await embed([question]);
-+      const near = topByCosine(q, vectors, docs, 8);
-+      return buildPrompt(RULES, files, near);
-+    } catch {
-+      offUntil = Date.now() + 5 * 60 * 1000; // on failure, use all documents for 5 minutes
-+      return full;
-+    }
-+  };
-+  return async (question) => chat(o, await promptFor(question), question);
- }
+```ts
+// Example: send only the 8 documents closest to the question; if embedding fails, send all documents for 5 minutes
+const TOP_K = 8;
+const RETRY_MS = 5 * 60 * 1000;
+
+function makeAsk(docs: Doc[], embed: Embed, chat: Chat) {
+  const fullPrompt = promptFrom(docs);
+  // build document vectors at server start; if that fails, build them again on the next question
+  let docVectors: Promise<number[][]> | null = null;
+  const loadVectors = () =>
+    (docVectors ??= embed(docs.map((d) => d.text)).catch((err) => {
+      docVectors = null;
+      throw err;
+    }));
+  loadVectors().catch(() => {});
+  let pausedUntil = 0;
+
+  async function pickPrompt(question: string) {
+    if (Date.now() < pausedUntil) return fullPrompt;
+    try {
+      const vectors = await loadVectors();
+      const [q] = await embed([question]);
+      const near = docs
+        .map((doc, i) => ({ doc, score: cosine(q, vectors[i]) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, TOP_K)
+        .map((x) => x.doc);
+      return promptFrom(near);
+    } catch {
+      pausedUntil = Date.now() + RETRY_MS; // on failure, use all documents for 5 minutes
+      return fullPrompt;
+    }
+  }
+
+  return async (question: string) => chat(await pickPrompt(question), question);
+}
 ```
 
 After the change I asked the local server again, and "How do I change my homepage address to my own?", the question it had missed, was answered with the domain connection steps.

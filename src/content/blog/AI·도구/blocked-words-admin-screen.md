@@ -18,9 +18,9 @@ source: obsidian
 
 ## 목록 한 줄이 배포를 기다리던 때
 
-필터는 이렇게 동작해요. 위젯이 질문을 받으면, 대소문자와 띄어쓰기·기호를 지운 글자 안에 막는 단어가 있는지 먼저 봐요. 걸리면 고정 안내 한 줄만 보여 주고 미매칭 로그도, AI 요청도 보내지 않아요. 위젯을 믿을 수 없으니 서버도 같은 함수로 한 번 더 검사해서, 로그는 받은 것처럼 204로 답하고 저장하지 않아요.
+필터는 이렇게 동작해요. 위젯이 질문을 받으면, 대소문자와 띄어쓰기와 기호를 지운 글자 안에 막는 단어가 있는지 먼저 봐요. 걸리면 고정 안내 한 줄만 보여 주고 미매칭 로그도, AI 요청도 보내지 않아요. 위젯을 믿을 수 없으니 서버도 같은 함수로 한 번 더 검사해서, 로그는 받은 것처럼 204로 답하고 저장하지 않아요.
 
-문제는 그 목록이 `src/blocked.ts`의 배열 하나였다는 점이에요. 새 단어를 넣으려면 그 파일을 고치고, 타입·린트·테스트를 돌리고, 위젯과 서버를 다시 빌드해 컨테이너를 새로 올려야 했어요. 위젯 스크립트는 `no-cache`로 내보내니 방문자는 다음 방문에 새 목록을 받지만, 그 전에 배포라는 관문을 지나야 했어요.
+문제는 그 목록이 `src/blocked.ts`의 배열 하나였다는 점이에요. 새 단어를 넣으려면 그 파일을 고치고, 타입, 린트, 테스트를 돌리고, 위젯과 서버를 다시 빌드해 컨테이너를 새로 올려야 했어요. 위젯 스크립트는 `no-cache`로 내보내니 방문자는 다음 방문에 새 목록을 받지만, 그 전에 배포라는 관문을 지나야 했어요.
 
 운영 중에 새 광고 문구를 발견하면 선택지가 둘이었어요. 다음 배포까지 그대로 두거나, 급하면 문구 하나 때문에 배포를 당기거나. 둘 다 마음에 들지 않았어요.
 
@@ -40,40 +40,40 @@ source: obsidian
 | 전부 DB로 옮기기 | 배포가 필요 없어요 | 위젯이 목록을 서버에서 받아야 해서, 받기 전이나 실패 때 막지 못해요 |
 | 기본은 번들, 추가는 DB | 서버 없이도 기본은 막고, 추가 단어는 배포 없이 바뀌어요 | 검사가 두 곳에 나뉘고, 추가 단어는 서버 응답에 기대요 |
 
-세 번째를 골랐어요. "무조건 막아야 하는 기본 목록"은 번들에 두고, "운영하면서 늘어나는 목록"은 서버에 두는 거예요. 기준은 질문 하나였어요. 이 단어가 사라지면 서비스가 망가지는가. 욕설과 도박·성인 광고처럼 사이트에서 정상 질문으로 나올 일이 없는 말은 기본에, 새로 나타나는 광고 문구는 추가 목록에 넣기로 했어요.
+세 번째를 골랐어요. "무조건 막아야 하는 기본 목록"은 번들에 두고, "운영하면서 늘어나는 목록"은 서버에 두는 거예요. 기준은 질문 하나였어요. 이 단어가 사라지면 서비스가 망가지는가. 욕설과 도박, 성인 광고처럼 사이트에서 정상 질문으로 나올 일이 없는 말은 기본에, 새로 나타나는 광고 문구는 추가 목록에 넣기로 했어요.
 
 ## 표 하나와 정규화 하나
 
 서버의 SQLite에 표를 하나 더했어요.
 
 ```sql
-CREATE TABLE IF NOT EXISTS blocked_word (
+-- 예시: 관리자가 더한 단어를 담는 표
+CREATE TABLE IF NOT EXISTS extra_words (
   word TEXT PRIMARY KEY,       -- 정규화한 형태로만 저장
-  created_at TEXT NOT NULL
+  added_at TEXT NOT NULL
 );
 ```
 
 단어를 저장하기 전에 질문과 같은 방식으로 정규화해요. 소문자로 바꾸고 글자와 숫자만 남겨요. 그래야 "코인 리딩!"을 넣어도 "코인리딩"으로 저장되고, 질문 쪽도 같은 형태로 바뀌어 서로 맞아떨어져요.
 
 ```ts
-/** 막는 단어를 비교할 형태. 질문 쪽 정규화와 같은 규칙이다 */
-export function blockKey(text: string): string {
+// 예시: 질문과 같은 규칙으로 정규화하고, 기본 목록과 추가 단어를 같은 방식으로 본다
+export function normalize(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** 기본 목록과 관리자가 추가한 단어를 같은 방식으로 본다 */
 export function isBlocked(question: string, extra: readonly string[] = []): boolean {
-  const text = blockKey(question);
-  return WORDS.some((w) => text.includes(w)) || extra.some((w) => text.includes(w));
+  const text = normalize(question);
+  return [...BASE_WORDS, ...extra].some((w) => text.includes(w));
 }
 ```
 
 `extra`가 관리자가 추가한 단어예요. 서버는 요청마다 표에서 단어를 읽어 넘겨요.
 
 ```ts
-const selectWords = db.prepare("SELECT word FROM blocked_word");
-const blocked = (question: string) =>
-  isBlocked(question, (selectWords.all() as { word: string }[]).map((r) => r.word));
+// 예시: 요청마다 표에서 추가 단어를 읽어 넘긴다
+const readExtra = () => db.prepare("SELECT word FROM extra_words").all().map((r) => r.word);
+const blocked = (question: string) => isBlocked(question, readExtra());
 ```
 
 표는 작아요. 관리자가 하루에 몇 개를 넣는 정도라 수백 개가 되기 어렵고, 그 정도면 매 요청 조회가 부담되지 않아요. 여기에 캐시를 두면 "넣었는데 다음 요청에 안 걸린다"는 혼란만 생겨서 두지 않았어요.
@@ -92,14 +92,13 @@ const blocked = (question: string) =>
 검증은 짧아요. 정규화한 값이 비었거나 30자를 넘으면 400이에요. 그리고 저장 전에 이미 막고 있는 단어인지 봐요. 이 검사는 새 단어를 `isBlocked`에 그대로 넣어서 해요.
 
 ```ts
-const word = blockKey(body.word);
-if (!word || word.length > 30)
-  return json(res, 400, { error: "글자·숫자 1~30자로 넣으세요" });
-const saved = db.prepare("SELECT word FROM blocked_word").all().map((r) => r.word);
-if (isBlocked(word, saved))
-  return json(res, 409, { error: "이미 막고 있는 단어입니다" });
-db.prepare("INSERT INTO blocked_word (word, created_at) VALUES (?, ?)")
-  .run(word, new Date().toISOString());
+// 예시: 정규화한 값의 길이를 보고, 이미 걸리는 단어면 거부한다
+const word = normalize(body.word);
+if (!word || word.length > 30) return reply(400, { error: "1 to 30 letters or digits" });
+const saved = readExtra();
+if (isBlocked(word, saved)) return reply(409, { error: "already blocked" });
+db.prepare("INSERT INTO extra_words (word, added_at) VALUES (?, ?)").run(word, new Date().toISOString());
+return reply(201, { word });
 ```
 
 ## 중복 검사가 부분 문자열인 이유
@@ -109,11 +108,11 @@ db.prepare("INSERT INTO blocked_word (word, created_at) VALUES (?, ?)")
 반대 방향은 열어 뒀어요. `코인리딩`을 `코인리딩방`으로 고치는 건 200이에요. 그때는 `from` 자신을 비교 대상에서 빼고 보기 때문이에요.
 
 ```ts
-const from = route === "PATCH /admin/api/blocked-words" ? body.from : null;
-if (route === "PATCH /admin/api/blocked-words" && !saved.includes(from ?? ""))
-  return json(res, 404);
-const words = saved.filter((w) => w !== from);   // 자기 자신은 빼고 비교
-if (isBlocked(word, words)) return json(res, 409);
+// 예시: 고치기(PATCH)는 원래 단어 from을 비교 대상에서 빼고 본다
+const from = req.method === "PATCH" ? body.from : null;
+if (req.method === "PATCH" && !saved.includes(from)) return reply(404);
+const others = saved.filter((w) => w !== from); // 자기 자신은 빼고 비교
+if (isBlocked(word, others)) return reply(409);
 ```
 
 테스트로 이 경계를 고정했어요. 없는 단어를 고치면 404, 다른 단어를 품는 값으로 고치면 409, 자기 자신을 넓히는 값으로 고치면 200이에요. 더해서 기본 목록의 단어(`바카라`)를 추가하려 해도 409가 나와요.
@@ -122,7 +121,7 @@ if (isBlocked(word, words)) return json(res, 409);
 
 화면은 목록 하나예요. 입력칸에 단어를 넣으면 바로 저장되고, 각 줄의 "고치기"를 누르면 그 자리에서 입력칸으로 바뀌고, "지우기"는 확인 없이 바로 지워요. 지우면 다음 질문부터 다시 들어와요.
 
-목록 아래에는 접을 수 있는 "기본 목록 43개"가 있어요. 지금 기본 목록은 욕설·비방 35개, 도박·성인 광고 8개예요. 여기서는 볼 수만 있고 고칠 수 없어요. 화면에도 "위젯 코드에 들어 있어 여기서 바꿀 수 없습니다"라고 적어 뒀어요.
+목록 아래에는 접을 수 있는 "기본 목록 43개"가 있어요. 지금 기본 목록은 욕설과 비방 35개, 도박과 성인 광고 8개예요. 여기서는 볼 수만 있고 고칠 수 없어요. 화면에도 "위젯 코드에 들어 있어 여기서 바꿀 수 없습니다"라고 적어 뒀어요.
 
 입력칸은 50자까지 받아요. 서버는 정규화한 뒤 30자로 막는데, 기호가 빠져 길이가 줄어들 수 있어서 화면 쪽을 조금 여유 있게 둔 거예요. 30자를 넘으면 저장되지 않고 서버가 돌려준 이유가 입력칸 아래에 보여요.
 

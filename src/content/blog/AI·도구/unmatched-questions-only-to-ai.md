@@ -39,29 +39,36 @@ source: obsidian
 
 ## 못 찾은 질문만 서버를 거쳐 AI로
 
-그래서 세 번째로 정했어요. 위젯 쪽 변화는 거의 한 줄이에요. 아래는 실제 코드를 줄인 거예요.
+그래서 세 번째로 정했어요. 위젯 쪽 변화는 거의 한 줄이에요. 아래는 같은 구조를 보여 주는 예시예요.
 
 ```diff
-  const answer = chosen ?? respond(question); // 브라우저 키워드 매칭
-+ const ai = answer || !askAi ? null : askAi(question); // 못 찾았을 때만 서버로
-  ...
-  if (answer) renderAnswer(answer);
-+ else if (aiText) renderAi(aiText);
-  else renderUnmatched();
+  // 예시: 키워드로 못 찾은 질문만 서버에 묻는다
+  const match = findByKeyword(question); // 브라우저 키워드 매칭
++ const pending = match ? null : askModel(question); // 못 찾았을 때만 서버로
+  await showTyping();
++ const reply = pending ? await pending : null;
+  if (match) showAnswer(match);
++ else if (reply) showAiReply(reply);
+  else showFallback();
 ```
 
-AI가 실패하거나 시간이 지나면 `askAi`가 `null`을 돌려주고, 위젯은 예전처럼 문의 안내를 보여 줘요. AI가 없어도 원래 화면은 그대로 남는 거예요.
+AI가 실패하거나 시간이 지나면 `askModel`이 `null`을 돌려주고, 위젯은 예전처럼 문의 안내를 보여 줘요. AI가 없어도 원래 화면은 그대로 남는 거예요.
 
 요청은 `Content-Type: text/plain`으로 보내요. 이렇게 하면 다른 도메인으로 가는 POST라도 CORS 사전 요청이 생기지 않아요. 대신 서버가 본문을 직접 JSON으로 읽고 형식을 검사해요.
 
 서버의 `/api/ask`는 미매칭 로그 API와 같은 관문을 그대로 써요. 허용한 출처가 아니면 403, 본문이 4KB를 넘으면 413이에요. 질문은 서버에서 한 번 더 가려요. IP별 횟수 제한은 로그와 따로 세서, AI는 10분에 10번으로 더 좁게 걸었어요.
 
 ```ts
-// 로그와 AI는 같은 관문을 지나고, 횟수만 따로 센다 (단순화)
-const key = ai ? "ask:" : "";
-if (limited(key + clientIp(req), Date.now(), ai?.max)) return send(res, 429);
-const answer = await ai.ask(maskQuestion(question)).catch(() => null);
-if (!answer) return send(res, 502);
+// 예시: 로그와 AI는 같은 관문을 지나고, 횟수만 따로 센다
+if (!allowedOrigins.has(origin)) return reply(res, 403);
+const limitKey = isAiRoute ? `ai:${ip}` : ip; // AI는 따로, 더 적게 센다
+if (overLimit(limitKey, isAiRoute ? AI_MAX : LOG_MAX)) return reply(res, 429);
+const body = await readBody(req, 4096).catch(() => null);
+if (body === null) return reply(res, 413);
+const question = parseQuestion(body);
+if (!question) return reply(res, 400);
+const answer = await model.ask(mask(question)).catch(() => null);
+if (!answer) return reply(res, 502);
 ```
 
 ## 근거는 자료 전체, 대신 지어내지 않기
@@ -71,10 +78,11 @@ AI에게는 답변 원본 전체를 시스템 프롬프트로 넣었어요. 서�
 처음 규칙에는 "관련 자료를 모아서 답하라"는 줄이 없었어요. 딱 맞는 자료가 없어도 가까운 자료로 말할 수 있는 건 말하게 하고 싶어서 그 줄을 넣었어요. 대신 선을 하나 그었어요.
 
 ```text
-- 질문에 딱 맞는 자료가 없어도 관련된 여러 자료를 모아 말할 수 있는 만큼 답한다.
-- 자료에서 이끌어 낼 수 없는 사실(되는지 안 되는지, 금액, 기간, 절차)은 지어내지 않는다.
-  그 부분만 "자료로는 확인되지 않는다"고 밝히고 문의하기 버튼으로 안내한다.
-- 주소(URL)나 전화번호를 지어내지 않는다.
+예시: 시스템 프롬프트에 넣은 규칙
+- 꼭 맞는 자료가 없으면 가까운 자료 여러 개를 묶어 말할 수 있는 데까지 답한다.
+- 자료로 뒷받침되지 않는 사실(가능 여부, 금액, 기간, 절차)은 만들어 내지 않는다.
+  그런 부분은 "자료로는 확인되지 않는다"고 말하고 문의 버튼을 안내한다.
+- URL이나 전화번호는 만들어 내지 않는다.
 ```
 
 바꾼 뒤 자료에 없는 질문 4개(특정 CMS로 만들어 주는지, 특정 업종 기능, 외국어 사이트, 제작 기간)를 실제로 보내 답을 직접 읽어 봤어요. 관련 자료를 모아 답했고, 자료에 없는 사실을 지어낸 답은 없었어요. 4개를 사람이 읽은 확인이라 정확도라고 부를 수는 없어요.

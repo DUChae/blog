@@ -47,14 +47,20 @@ source: obsidian
 
 다른 하나는 띄어쓰기만 다른 키워드예요. "기간 연장"과 "기간연장"은 공백을 지우면 같은 말이라 둘 다 맞고 점수가 두 번 붙어요. 33개 문서에서 이런 중복을 하나씩만 남겼어요.
 
-```diff
- // 정규화한 질문에 들어 있는 키워드 길이를 더한다(단순화)
- for (const keyword of keywords) {
-   const k = normalize(keyword); // 소문자로 바꾸고 공백과 문장부호를 지움
-   if (k && question.includes(k)) score += k.length;
- }
--keywords: [기간 연장, 기간연장, 만료, 입금 확인]
-+keywords: [기간 연장, 만료, 입금 확인]
+```ts
+// 예시: 공백과 문장부호를 지운 질문에 키워드가 통째로 있으면 그 길이만큼 더한다
+const clean = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+function keywordPoints(question: string, keywords: string[]): number {
+  const q = clean(question);
+  let score = 0;
+  for (const k of keywords.map(clean)) if (k && q.includes(k)) score += k.length;
+  return score;
+}
+
+// 띄어쓰기만 다른 두 키워드는 정규화하면 같아져 점수가 두 번 붙는다
+keywordPoints("배송 조회 어떻게 해요", ["배송 조회", "배송조회"]); // 8
+keywordPoints("배송 조회 어떻게 해요", ["배송 조회"]); // 4
 ```
 
 ## 다시 잰 결과

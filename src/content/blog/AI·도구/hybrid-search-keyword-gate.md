@@ -38,15 +38,19 @@ source: obsidian
 
 ## 결정은 하이브리드 B였어요
 
-A는 기준을 못 넘으면 무조건 보류해요. 그래서 "의미로 확신은 없지만 키워드 1등도 같은 문서를 가리키면 답한다"는 규칙을 더했어요. 두 신호가 같은 답을 가리킬 때만 믿는 거예요. 메뉴(문서 목록을 보여 주는 답)는 의미 벡터가 없어서, 키워드가 메뉴를 가리키면 메뉴로 답해요. 아래는 판단 함수를 조금 줄인 모양이에요.
+A는 기준을 못 넘으면 무조건 보류해요. 그래서 "의미로 확신은 없지만 키워드 1등도 같은 문서를 가리키면 답한다"는 규칙을 더했어요. 두 신호가 같은 답을 가리킬 때만 믿는 거예요. 메뉴(문서 목록을 보여 주는 답)는 의미 벡터가 없어서, 키워드가 메뉴를 가리키면 메뉴로 답해요. 아래는 판단 규칙을 일반화한 예시예요.
 
-```diff
-  if (score >= minScore && (!second || score - second.score >= minGap))
-    return { doc: id, score, via: "hybrid" };
-+ if (keyword && "label" in keyword)
-+   return { doc: keyword.id, score, via: "menu" };
-+ return keyword?.id === id ? { doc: id, score, via: "keyword" } : null;
-- return null; // 보류하면 AI 생성으로
+```ts
+// 예시: 의미로 확신이 없을 때는 키워드 1등이 같은 문서를 가리켜야 답한다
+function decide(ranked, keywordTop, minScore = 0.74, minGap = 0.06) {
+  const [top, next] = ranked; // 의미 점수 + 키워드 보너스로 정렬한 문서
+  if (!top) return null;
+  if (top.score >= minScore && (!next || top.score - next.score >= minGap))
+    return { doc: top.id, reason: "hybrid" };
+  if (keywordTop?.isMenu) return { doc: keywordTop.id, reason: "menu" }; // 메뉴는 의미 벡터가 없다
+  if (keywordTop?.id === top.id) return { doc: top.id, reason: "keyword" };
+  return null; // 보류하면 AI 생성으로
+}
 ```
 
 점수 계산은 이래요. 문서마다 제목, 본문, 예시 질문 중 질문과 가장 가까운 코사인 점수를 의미 점수로 써요. 여기에 "일치한 키워드 길이 합 ÷ 질문 길이"(1을 넘지 않게)에 0.3을 곱해 더해요. 키워드가 여러 개 겹쳐도 보너스는 0.3을 넘지 않아요.

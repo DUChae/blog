@@ -18,7 +18,7 @@ source: obsidian
 
 ## 문서가 적으면 전부 넣어도 됐어요
 
-이 챗봇은 자주 묻는 질문을 브라우저에서 키워드로 먼저 답해요. 키워드가 못 찾은 질문만 서버가 AI에 넘기고, 이때 근거로 문서 64개와 요금, 연락처를 전부 넣었어요. 문서 본문과 요금·연락처를 합친 시스템 프롬프트는 글자 22,079자, UTF-8로 45,166바이트(약 44KB)였어요. 글자 수로 약 2만 2천 자라고 잡으면 돼요.
+이 챗봇은 자주 묻는 질문을 브라우저에서 키워드로 먼저 답해요. 키워드가 못 찾은 질문만 서버가 AI에 넘기고, 이때 근거로 문서 64개와 요금, 연락처를 전부 넣었어요. 문서 본문과 요금과 연락처를 합친 시스템 프롬프트는 글자 22,079자, UTF-8로 45,166바이트(약 44KB)였어요. 글자 수로 약 2만 2천 자라고 잡으면 돼요.
 
 RAG는 질문과 뜻이 가까운 문서 몇 개만 골라 넣는 방식이에요. 넣는 양이 줄어 비용이 싸지는 대신, 고르기를 틀리면 답에 필요한 문서가 아예 빠져요. 문서가 64개뿐이면 전부 넣는 쪽이 오히려 정확할 수 있어서, 감으로 정하지 않고 재 보기로 했어요.
 
@@ -69,27 +69,44 @@ RAG가 틀린 1개는 앞에서 문서를 놓친 그 질문이었어요. "구체
 
 숫자를 보고 RAG로 정했어요. 품질 차이는 한 문제였고, 입력 토큰은 5분의 1 수준이었거든요. 다만 상위 5개는 도메인 질문처럼 자주 들어올 질문을 놓쳤어요. 그래서 8개로 늘렸어요. 이번 질문들에서 8개는 놓친 문서가 없었어요.
 
-임베딩이 실패할 때도 답은 나가야 해서, 그때는 예전처럼 문서 전체를 넣어요. 실패한 뒤 5분 동안은 임베딩을 다시 부르지 않아요. 실제 코드를 단순화하면 이래요.
+임베딩이 실패할 때도 답은 나가야 해서, 그때는 예전처럼 문서 전체를 넣어요. 실패한 뒤 5분 동안은 임베딩을 다시 부르지 않아요. 예시로 옮기면 이래요.
 
-```diff
- export function createAsker(o: AiOptions, embed?: Embed) {
--  const system = systemPrompt(o.contentDir);
--  return (question) => chat(o, system, question);
-+  const full = buildPrompt(RULES, files, docs);
-+  const promptFor = async (question: string) => {
-+    if (!embed || Date.now() < offUntil) return full;
-+    try {
-+      const vectors = await loadDocs(embed); // 서버 시작 때 미리 만든 문서 벡터
-+      const [q] = await embed([question]);
-+      const near = topByCosine(q, vectors, docs, 8);
-+      return buildPrompt(RULES, files, near);
-+    } catch {
-+      offUntil = Date.now() + 5 * 60 * 1000; // 실패하면 5분 동안 전체 문서로
-+      return full;
-+    }
-+  };
-+  return async (question) => chat(o, await promptFor(question), question);
- }
+```ts
+// 예시: 질문과 가까운 문서 8개만 넣고, 임베딩이 실패하면 5분 동안 전체 문서를 넣는다
+const TOP_K = 8;
+const RETRY_MS = 5 * 60 * 1000;
+
+function makeAsk(docs: Doc[], embed: Embed, chat: Chat) {
+  const fullPrompt = promptFrom(docs);
+  // 문서 벡터는 서버 시작 때 만든다. 실패하면 다음 질문 때 다시 만든다
+  let docVectors: Promise<number[][]> | null = null;
+  const loadVectors = () =>
+    (docVectors ??= embed(docs.map((d) => d.text)).catch((err) => {
+      docVectors = null;
+      throw err;
+    }));
+  loadVectors().catch(() => {});
+  let pausedUntil = 0;
+
+  async function pickPrompt(question: string) {
+    if (Date.now() < pausedUntil) return fullPrompt;
+    try {
+      const vectors = await loadVectors();
+      const [q] = await embed([question]);
+      const near = docs
+        .map((doc, i) => ({ doc, score: cosine(q, vectors[i]) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, TOP_K)
+        .map((x) => x.doc);
+      return promptFrom(near);
+    } catch {
+      pausedUntil = Date.now() + RETRY_MS; // 실패하면 5분 동안 전체 문서로
+      return fullPrompt;
+    }
+  }
+
+  return async (question: string) => chat(await pickPrompt(question), question);
+}
 ```
 
 바꾼 뒤 로컬 서버로 다시 물어보니, 놓쳤던 "홈페이지 주소를 제 걸로 바꾸려면요"에 도메인 연결 절차로 답했어요.

@@ -31,17 +31,19 @@ There were three options for keeping the repository files: use them only as a on
 
 Someone also suggested pushing the whole DB file to GitHub. But the DB also holds logs of questions visitors typed, and once pushed they are hard to remove from git history. So answers are kept by the export commit, and everything else, logs included, is kept only by 7 nightly snapshots on the same volume. If the whole server disk is lost, we accepted losing the logs.
 
-One thing came up while building the export. If an admin creates a new document and deletes it the same day, the export would ask GitHub to delete a file that is not in the repository. That commit fails, and the next day it sends the same batch again, so it could fail every day. So documents whose current content equals what is in the repository are left out (simplified).
+One thing came up while building the export. If an admin creates a new document and deletes it the same day, the export would ask GitHub to delete a file that is not in the repository. That commit fails, and the next day it sends the same batch again, so it could fail every day. So documents whose current content equals what is in the repository are left out (example).
 
-```diff
-  const inRepo = new Map(); // the first revision's before for each document in this batch = repository content
-  for (const r of revisions) if (!inRepo.has(r.target)) inRepo.set(r.target, r.before);
-  const files = new Map(
-    [...inRepo]
-      .map(([path, repo]) => [path, repo, docs.get(path) ?? null])
-+     .filter(([, repo, now]) => repo !== now) // created then deleted, edited then reverted: not sent
-      .map(([path, , now]) => [path, now]),
-  );
+```ts
+// Example: skip documents whose current content equals what is in the repository
+const repoVersion = new Map<string, string | null>(); // the first change's before for each document in this batch = repository content
+for (const change of changes)
+  if (!repoVersion.has(change.path)) repoVersion.set(change.path, change.before);
+const toCommit = new Map(
+  [...repoVersion]
+    .map(([path, before]) => [path, before, currentDocs.get(path) ?? null] as const)
+    .filter(([, before, now]) => before !== now) // created then deleted, edited then reverted: not sent
+    .map(([path, , now]) => [path, now]),
+);
 ```
 
 ## The checks CI used to run now run on the server at save time
@@ -50,22 +52,30 @@ When a save request comes in, the server runs the same content checks as the wid
 
 So the save now runs the test questions too. Adding the keyword "견적" (quote) is rejected with the reason "시험 질문 '…'의 답이 …에서 …(으)로 바뀝니다" (the answer to test question '…' changes from … to …).
 
-```diff
-  const problems = checkContent(parts);
-- return problems;
-+ return problems.length ? problems : evalProblems(parts.docs, parts.flows);
+```ts
+// Example: once the format checks pass, run the test questions too
+function validateSave(content: Content): string[] {
+  const problems = checkFormat(content);
+  return problems.length ? problems : checkTestQuestions(content);
+}
 ```
 
 The revision table keeps one row per document with the text before and after the change, and rows are never deleted. A revert is also a new row. Save requests send the data version from when the screen was opened, and if another admin saved in between, the server rejects it with 409 instead of overwriting.
 
 ## The widget does not trust the server first
 
-Once the widget gets its data from the server, the original rule that matching happens in the browser becomes tied to server outages. So the first render does not wait; it draws with the data it has, and the first time the window opens it fetches server data once and swaps it in (simplified).
+Once the widget gets its data from the server, the original rule that matching happens in the browser becomes tied to server outages. So the first render does not wait; it draws with the data it has, and the first time the window opens it fetches server data once and swaps it in (example).
 
 ```ts
-const content = savedContent() ?? loadContent(); // saved copy in the browser, otherwise the bundle
-// fetch server data once when the window first opens; keep answering with the current data meanwhile
-void fetchContent().then((next) => { if (next) api.setContent(next); });
+// Example: draw the first screen with the data at hand, then swap in server data once when the window first opens
+const widget = render(readSavedCopy() ?? bundledData); // saved copy in the browser, otherwise the bundle
+let fetched = false;
+widget.onFirstOpen(() => {
+  if (fetched) return;
+  fetched = true;
+  // keep answering with the current data while fetching
+  void fetchServerData().then((next) => { if (next) widget.setData(next); });
+});
 ```
 
 The widget checks the received data again, and only uses and saves data that passes. Even if the server sends bad data, the last good data stays.

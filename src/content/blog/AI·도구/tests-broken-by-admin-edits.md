@@ -33,19 +33,22 @@ source: obsidian
 
 테스트 전용 자료를 `tests/fixtures/`에 두었어요. 운영 자료 중 테스트에 필요한 문서 52개와 데이터 파일 5개를 복사했고, 운영 자료가 바뀌어도 따라 고치지 않는다는 규칙을 README에 적었어요.
 
-위젯은 빌드할 때 답변 자료를 번들에 넣어요. 그래서 자료를 읽는 부분을 `src/bundled-raw.ts` 하나로 모으고, 브라우저 테스트용 Vite 설정에서만 이 모듈을 고정본으로 바꿔 끼웠어요. 아래는 단순화한 설정이에요.
+위젯은 빌드할 때 답변 자료를 번들에 넣어요. 그래서 자료를 읽는 부분을 `src/bundled-raw.ts` 하나로 모으고, 브라우저 테스트용 Vite 설정에서만 이 모듈을 고정본으로 바꿔 끼웠어요. 아래는 같은 방식을 보여 주는 예시 설정이에요.
 
-```diff
-+// 브라우저 검사에서 위젯의 번들 자료를 고정본으로 연결한다
-+export default defineConfig({
-+  resolve: {
-+    alias: {
-+      "./bundled-raw": fileURLToPath(
-+        new URL("./fixtures/bundled-raw.ts", import.meta.url),
-+      ),
-+    },
-+  },
-+});
+```ts
+// 예시: 테스트용 Vite 설정에서 자료 모듈만 고정본으로 바꿔 끼운다
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "./content-data": fileURLToPath(
+        new URL("./fixtures/content-data.ts", import.meta.url),
+      ),
+    },
+  },
+});
 ```
 
 관리자 서버는 원래 `CONTENT_DIR` 환경 변수로 자료 폴더를 받아요. Playwright가 띄우는 서버에는 이 값을 `tests/fixtures`로 넘겼어요. 운영 번들이 그대로인지는 분리 전후 번들의 해시가 같은지로 확인했어요.
@@ -58,11 +61,14 @@ source: obsidian
 
 관리자 서버는 저장하기 전에 시험 질문을 다시 돌려서, 새로 틀리는 질문이 생기면 저장을 거절해요. 그런데 이 검사가 시험 질문 파일을 코드에서 직접 import하고 있었어요.
 
-```diff
--import questions from "../eval/questions.json" with { type: "json" };
-+// CONTENT_DIR 기준 eval/questions.json을 읽어 형식을 검사한다
-+export function readEvalQuestions(rootDir: string): EvalQuestion[] {
-+  const path = join(rootDir, "eval/questions.json");
+```ts
+// 예시: 전에는 검사 코드가 시험 질문 파일을 직접 import했다
+// import cases from "../content/cases.json" with { type: "json" };
+
+// 이제는 자료 폴더를 받아 그 아래의 파일을 읽는다
+export function readCases(rootDir: string): Case[] {
+  return JSON.parse(readFileSync(join(rootDir, "cases.json"), "utf8"));
+}
 ```
 
 자료는 고정본인데 시험 질문만 실제 파일이었던 거예요. 실제 시험 질문은 새 문서 4개를 기대하는데 고정 자료에는 그 문서가 없으니, 테스트 안의 모든 저장이 "새 오답이 생긴다"며 거절됐어요. 그래서 시험 질문도 `CONTENT_DIR` 아래에서 읽게 바꾸고, 고정 자료 폴더에 고정 자료로 통과하는 시험 질문을 따로 두었어요.

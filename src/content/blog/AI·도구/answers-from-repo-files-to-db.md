@@ -35,17 +35,19 @@ DB로 옮기면 이 넷을 모두 잃어요. 그래서 옮기기 전에 위험�
 
 DB 파일을 통째로 GitHub에 올리자는 이야기도 나왔어요. 하지만 DB에는 방문자가 입력한 질문 로그도 들어 있어서, 한 번 올리면 git 이력에서 지우기 어려워요. 그래서 답변은 내보내기 커밋으로, 로그를 포함한 나머지는 같은 볼륨에 매일 새벽 스냅샷 7개로만 지켜요. 서버 디스크를 통째로 잃으면 로그는 잃는 것을 받아들였어요.
 
-내보내기를 만들다 하나 걸렸어요. 관리자가 새 문서를 만들었다가 같은 날 지우면, 저장소에 없는 파일을 지우라고 GitHub에 보내게 돼요. 그러면 그 커밋이 실패하고, 다음 날도 같은 묶음을 다시 보내 매일 실패할 수 있었어요. 그래서 저장소에 있던 내용과 지금 내용이 같은 문서는 빼고 보내요(단순화).
+내보내기를 만들다 하나 걸렸어요. 관리자가 새 문서를 만들었다가 같은 날 지우면, 저장소에 없는 파일을 지우라고 GitHub에 보내게 돼요. 그러면 그 커밋이 실패하고, 다음 날도 같은 묶음을 다시 보내 매일 실패할 수 있었어요. 그래서 저장소에 있던 내용과 지금 내용이 같은 문서는 빼고 보내요(예시).
 
-```diff
-  const inRepo = new Map(); // 이번 묶음에서 문서별 첫 이력의 before = 저장소 내용
-  for (const r of revisions) if (!inRepo.has(r.target)) inRepo.set(r.target, r.before);
-  const files = new Map(
-    [...inRepo]
-      .map(([path, repo]) => [path, repo, docs.get(path) ?? null])
-+     .filter(([, repo, now]) => repo !== now) // 만들고 지움, 고치고 되돌림은 보내지 않음
-      .map(([path, , now]) => [path, now]),
-  );
+```ts
+// 예시: 저장소에 있던 내용과 지금 내용이 같은 문서는 보내지 않는다
+const repoVersion = new Map<string, string | null>(); // 문서별로 이번 묶음 첫 변경의 before = 저장소 내용
+for (const change of changes)
+  if (!repoVersion.has(change.path)) repoVersion.set(change.path, change.before);
+const toCommit = new Map(
+  [...repoVersion]
+    .map(([path, before]) => [path, before, currentDocs.get(path) ?? null] as const)
+    .filter(([, before, now]) => before !== now) // 만들고 지움, 고치고 되돌림은 보내지 않음
+    .map(([path, , now]) => [path, now]),
+);
 ```
 
 ## CI가 하던 검사는 저장할 때 서버가 해요
@@ -54,22 +56,30 @@ DB 파일을 통째로 GitHub에 올리자는 이야기도 나왔어요. 하지�
 
 그래서 저장할 때 시험 질문도 같이 돌려요. 키워드 '견적'을 더하면 "시험 질문 '…'의 답이 …에서 …(으)로 바뀝니다"라는 이유와 함께 저장이 거부돼요.
 
-```diff
-  const problems = checkContent(parts);
-- return problems;
-+ return problems.length ? problems : evalProblems(parts.docs, parts.flows);
+```ts
+// 예시: 형식 검사를 통과하면 시험 질문도 돌린다
+function validateSave(content: Content): string[] {
+  const problems = checkFormat(content);
+  return problems.length ? problems : checkTestQuestions(content);
+}
 ```
 
 변경 이력은 문서마다 바뀌기 전과 뒤의 원문을 한 줄씩 남기고 지우지 않아요. 되돌리기도 새 줄이에요. 저장 요청은 화면을 연 때의 자료 version을 보내고, 그사이 다른 관리자가 저장했으면 409로 거부해서 덮어쓰지 않아요.
 
 ## 위젯은 서버를 먼저 믿지 않아요
 
-위젯이 서버에서 자료를 받게 되면, 매칭은 브라우저에서 한다는 원래 원칙이 서버 장애에 묶여요. 그래서 처음 그릴 때는 기다리지 않고 가진 자료로 그리고, 창을 처음 열 때 한 번 서버 자료를 받아 바꿔 끼워요(단순화).
+위젯이 서버에서 자료를 받게 되면, 매칭은 브라우저에서 한다는 원래 원칙이 서버 장애에 묶여요. 그래서 처음 그릴 때는 기다리지 않고 가진 자료로 그리고, 창을 처음 열 때 한 번 서버 자료를 받아 바꿔 끼워요(예시).
 
 ```ts
-const content = savedContent() ?? loadContent(); // 브라우저 저장본, 없으면 번들
-// 처음 창을 열 때 한 번 서버 자료를 받는다. 받는 동안에도 지금 자료로 답한다
-void fetchContent().then((next) => { if (next) api.setContent(next); });
+// 예시: 첫 화면은 가진 자료로 그리고, 창을 처음 열 때 한 번 서버 자료로 바꾼다
+const widget = render(readSavedCopy() ?? bundledData); // 브라우저 저장본, 없으면 번들
+let fetched = false;
+widget.onFirstOpen(() => {
+  if (fetched) return;
+  fetched = true;
+  // 받는 동안에도 지금 자료로 답한다
+  void fetchServerData().then((next) => { if (next) widget.setData(next); });
+});
 ```
 
 받은 자료도 위젯이 다시 검사하고, 통과한 것만 쓰고 브라우저에 저장해요. 서버가 이상한 자료를 보내도 마지막으로 멀쩡했던 자료가 남아요.

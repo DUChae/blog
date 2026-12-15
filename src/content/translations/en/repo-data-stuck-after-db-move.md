@@ -34,17 +34,24 @@ The problem was that this rule applied the same way to every file in `data/`. Th
 
 I decided the source of truth per file. Documents and link buttons, which admins edit, live in the DB. The four files admins cannot edit live in the repository. Then the server only has to sync those four files from the repository at startup.
 
-```diff
-+// Data the admin cannot edit. The repository is always the source, so sync it on every start
-+const REPO_DATA = ["flows", "contact", "pricing", "related"];
- ...
-+// A new category may point to a new document, so sync after documents are added (simplified)
-+const stale = REPO_DATA.filter((name) => repoJson(name) !== dbJson(name));
-+if (stale.length > 0) {
-+  const problems = validate({ ...current, json: repo.json });
-+  if (problems.length > 0) console.warn(`저장소의 ${stale} 자료로 바꾸지 못했습니다`);
-+  else tx(() => { updateData(stale); bumpVersion(); });
-+}
+```ts
+// Example: data the admin cannot edit has the repository as its source, so sync it on every start
+const REPO_OWNED = ["categories", "contact", "prices", "related"];
+
+// A new category may point to a new document, so call this after documents are added
+function syncRepoOwned(db, repo) {
+  const stale = REPO_OWNED.filter((name) => !sameJson(repo.read(name), db.read(name)));
+  if (stale.length === 0) return; // if it matches the repository, the version stays the same
+  const problems = checkAll({ ...db.readAll(), ...repo.pick(stale) });
+  if (problems.length > 0) {
+    console.warn("repo data not applied:", stale, problems);
+    return; // replace nothing and keep the current data
+  }
+  db.transaction(() => {
+    for (const name of stale) db.write(name, repo.read(name));
+    db.bumpVersion(); // so the widget picks up the new data
+  });
+}
 ```
 
 Ordering and failure handling follow the existing rules. The sync runs after new documents are added, because a new category can point to a document that just came in. Before replacing anything, the full content check runs, and if it fails nothing is replaced: the current data is kept and only a warning is logged. If the files already match the repository, nothing happens and the version stays the same.

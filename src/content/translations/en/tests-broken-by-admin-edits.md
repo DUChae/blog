@@ -29,20 +29,22 @@ I blocked the duplicate button separately. The server now rejects a button whose
 
 I put test-only content in `tests/fixtures/`. I copied the 52 documents and 5 data files the tests need, and wrote in the README that the fixtures are not updated when production content changes.
 
-The widget bundles the answer content at build time. So I gathered the code that reads that content into one module, `src/bundled-raw.ts`, and swapped it for the fixture only in the Vite config used by browser tests. Below is the simplified config.
+The widget bundles the answer content at build time. So I gathered the code that reads that content into one module, `src/bundled-raw.ts`, and swapped it for the fixture only in the Vite config used by browser tests. Below is an example config showing the same approach.
 
-```diff
-+// 브라우저 검사에서 위젯의 번들 자료를 고정본으로 연결한다
-+// (In browser tests, wire the widget's bundled content to the fixture)
-+export default defineConfig({
-+  resolve: {
-+    alias: {
-+      "./bundled-raw": fileURLToPath(
-+        new URL("./fixtures/bundled-raw.ts", import.meta.url),
-+      ),
-+    },
-+  },
-+});
+```ts
+// Example: in the test Vite config, swap only the content module for the fixture
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "./content-data": fileURLToPath(
+        new URL("./fixtures/content-data.ts", import.meta.url),
+      ),
+    },
+  },
+});
 ```
 
 The admin server already takes its content folder from the `CONTENT_DIR` environment variable. I passed `tests/fixtures` to the server that Playwright starts. I confirmed the production bundle was unchanged by checking that the bundle hash was the same before and after the split.
@@ -55,12 +57,14 @@ After merging the split, I merged main into a content branch I had been working 
 
 Before saving, the admin server reruns the eval questions and rejects the save if any question newly gets a wrong answer. But that check imported the eval question file directly in code.
 
-```diff
--import questions from "../eval/questions.json" with { type: "json" };
-+// CONTENT_DIR 기준 eval/questions.json을 읽어 형식을 검사한다
-+// (Read eval/questions.json under CONTENT_DIR and validate its shape)
-+export function readEvalQuestions(rootDir: string): EvalQuestion[] {
-+  const path = join(rootDir, "eval/questions.json");
+```ts
+// Example: before, the check imported the eval question file directly
+// import cases from "../content/cases.json" with { type: "json" };
+
+// Now it takes the content folder and reads the file under it
+export function readCases(rootDir: string): Case[] {
+  return JSON.parse(readFileSync(join(rootDir, "cases.json"), "utf8"));
+}
 ```
 
 The content was the fixture, but the eval questions were still the real file. The real eval questions expected the 4 new documents, which the fixtures did not have, so every save inside the tests was rejected as "this creates a new wrong answer." I changed the check to read the eval questions under `CONTENT_DIR` too, and put a separate set of eval questions that pass on the fixtures into the fixture folder.

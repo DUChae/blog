@@ -52,28 +52,29 @@ flowchart LR
 네트워크는 배포 서버에서만 덧붙이는 compose 파일로 풀었어요. 로컬 compose는 그대로 두고, 서버의 `.env`에 `COMPOSE_FILE`을 적어 평소 명령 그대로 두 파일을 함께 읽게 했어요.
 
 ```yaml
-# 배포 서버에서만 덧붙이는 파일 (단순화)
+# 예시: 배포 서버에서만 덧붙이는 compose 파일
 services:
-  chatbot:
+  app:
     networks:
       default:
-      edge:
+      proxy:
         aliases: [chatbot]
 networks:
-  edge:
+  proxy:
     external: true
-    name: ${EDGE_NETWORK:?프록시 컨테이너의 네트워크 이름}
+    name: ${PROXY_NETWORK:?프록시 컨테이너의 네트워크 이름}
 ```
 
-`${EDGE_NETWORK:?...}`라서 변수를 빠뜨리면 compose가 그 문구를 보여 주며 멈춰요. 조용히 엉뚱한 네트워크를 만드는 일은 없어요.
+`${PROXY_NETWORK:?...}`라서 변수를 빠뜨리면 compose가 그 문구를 보여 주며 멈춰요. 조용히 엉뚱한 네트워크를 만드는 일은 없어요.
 
 프록시 설정은 컨테이너 별칭으로 바꿨어요. CDN 뒤라서 프록시가 보는 주소는 CDN 주소예요. 그래서 실제 방문자 IP 머리글을 넘기는 줄도 같이 넣었어요. 아래 도메인은 가상 값이에요.
 
 ```diff
+ # 예시: Caddyfile
  chatbot.example.com {
 -	reverse_proxy 127.0.0.1:3000
 +	reverse_proxy chatbot:3000 {
-+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
++		header_up X-Forwarded-For {header.CF-Connecting-IP}
 +	}
  }
 ```

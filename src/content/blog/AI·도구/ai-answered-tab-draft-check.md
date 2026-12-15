@@ -30,20 +30,23 @@ source: obsidian
 AI가 "자료로 답했는지"를 서버가 알아야 탭을 나눌 수 있어요. 답 글을 분석해 "확인되지 않는다" 같은 문구를 찾는 방법도 생각했는데, 말투가 조금만 달라져도 빠져요. 그래서 시스템 프롬프트에 규칙을 하나 넣었어요.
 
 ```text
-- 답의 맨 마지막 줄에는 표시 하나만 쓴다.
-  질문의 핵심을 자료로 답했으면 [근거:있음],
-  자료로 확인되지 않는 부분이 하나라도 있거나 답하지 못했으면 [근거:없음].
+예시: 시스템 프롬프트에 더한 규칙
+- 마지막 줄에는 표시 하나만 둔다.
+  질문의 핵심에 자료로 답했으면 [근거:있음],
+  자료로 확인할 수 없는 부분이 하나라도 있거나 답하지 못했으면 [근거:없음].
 ```
 
 서버는 마지막 줄이 정확히 `[근거:있음]`일 때만 근거가 있다고 봐요. 표시를 빠뜨리거나 다른 글자를 쓰면 근거 없음으로 쳐요. 모델이 규칙을 어기면 질문이 관리자에게 가는 쪽으로 틀리게 한 거예요. 표시는 본문 어디에 있든 지우고 방문자에게 보내요.
 
 ```ts
-// 실제 코드를 줄인 것
-export function splitGrounded(answer: string) {
-  const lines = answer.trimEnd().split("\n");
-  const grounded = lines.at(-1)?.trim() === GROUNDED;
-  const text = answer.replaceAll(GROUNDED, "").replaceAll(UNGROUNDED, "").trim();
-  return { answer: text, grounded };
+// 예시: 마지막 줄의 표시로 근거 여부를 정하고, 표시는 어디에 있든 지운다
+const YES = "[근거:있음]";
+const NO = "[근거:없음]";
+
+function readMarker(reply: string) {
+  const last = reply.trimEnd().split("\n").at(-1)?.trim();
+  const text = reply.split(YES).join("").split(NO).join("").trim();
+  return { text, grounded: last === YES };
 }
 ```
 
@@ -80,12 +83,12 @@ ref는 질문 하나마다 새로 만드는 무작위 24자예요. 같은 방문
 초안 프롬프트에는 "자료로 확인할 수 없는 사실은 지어내지 말고 그 자리에 `[확인 필요: 무엇을 확인할지]`를 쓴다"는 규칙을 넣었어요. 처음엔 화면 경고만 두려 했는데, 경고는 읽지 않고 저장하면 그만이에요. 그래서 이 표시를 저장소의 콘텐츠 검사에 넣었어요. 제목이나 본문에 `[확인 필요`가 남아 있으면 검사가 실패해서 저장도, CI도 통과하지 못해요.
 
 ```diff
-  for (const d of c.docs) {
-    ...
-+   if (`${d.title}\n${d.body}`.includes(NEEDS_CHECK))
-+     problems.push(`${d.file} (${d.id}): 확인하지 않은 곳이 남아 있다. 확인해 채우거나 지운다`);
-    if (/\d[\d,]*\s*원/.test(d.body))
-      problems.push(`${d.file} (${d.id}): 본문에 금액이 있다. ...`);
+  // 예시: 문서 검사에 확인 필요 표시 검사를 더한다
+  for (const doc of docs) {
++   if ((doc.title + "\n" + doc.body).includes("[확인 필요"))
++     errors.push(`${doc.id}: 확인하지 않은 곳이 남아 있다. 확인해 채우거나 지운다`);
+    if (/\d[\d,]*\s*원/.test(doc.body))
+      errors.push(`${doc.id}: 본문에 금액이 있다`);
   }
 ```
 
