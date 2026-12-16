@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-16T06:40:21.908Z",
+  "syncedAt": "2026-12-16T08:40:23.262Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -51,6 +51,7 @@
     "src/content/blog/프론트엔드/editor-ui-leaking-into-saved-html.md",
     "src/content/blog/프론트엔드/image-crop-compress-and-draft-history.md",
     "src/content/blog/프론트엔드/last-keystroke-lost-on-save.md",
+    "src/content/blog/프론트엔드/lazy-import-did-not-shrink-bundle.md",
     "src/content/blog/프론트엔드/legacy-editor-operations-and-retrospective.md",
     "src/content/blog/프론트엔드/menu-links-by-number.md",
     "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md",
@@ -109,6 +110,7 @@
     "src/content/translations/en/editor-ui-leaking-into-saved-html.md",
     "src/content/translations/en/image-crop-compress-and-draft-history.md",
     "src/content/translations/en/last-keystroke-lost-on-save.md",
+    "src/content/translations/en/lazy-import-did-not-shrink-bundle.md",
     "src/content/translations/en/legacy-editor-operations-and-retrospective.md",
     "src/content/translations/en/menu-links-by-number.md",
     "src/content/translations/en/mobile-editing-as-media-rules.md",
