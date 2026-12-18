@@ -1,10 +1,11 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-18T00:10:23.853Z",
+  "syncedAt": "2026-12-18T01:10:25.885Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
     "src/content/blog/AI·도구/ai-draft-keywords-both-ways.md",
+    "src/content/blog/AI·도구/answer-improvement-ai-drafts.md",
     "src/content/blog/AI·도구/answers-from-repo-files-to-db.md",
     "src/content/blog/AI·도구/blocked-words-admin-screen.md",
     "src/content/blog/AI·도구/blocks-generated-by-server-every-dawn.md",
@@ -65,6 +66,7 @@
     "src/content/translations/en/admin-inbox-filter-not-delete.md",
     "src/content/translations/en/ai-answered-tab-draft-check.md",
     "src/content/translations/en/ai-draft-keywords-both-ways.md",
+    "src/content/translations/en/answer-improvement-ai-drafts.md",
     "src/content/translations/en/answers-from-repo-files-to-db.md",
     "src/content/translations/en/blocked-words-admin-screen.md",
     "src/content/translations/en/blocks-generated-by-server-every-dawn.md",
