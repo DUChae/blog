@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-16T08:40:23.262Z",
+  "syncedAt": "2026-12-18T00:10:23.853Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -58,6 +58,7 @@
     "src/content/blog/프론트엔드/own-effect-engine-design-and-code-mode.md",
     "src/content/blog/프론트엔드/style-values-as-json-not-css.md",
     "src/content/blog/프론트엔드/text-lost-before-editor-loads.md",
+    "src/content/blog/프론트엔드/theme-changed-only-one-menu-item.md",
     "src/content/blog/프론트엔드/why-rebuild-the-page-editor.md"
   ],
   "translations": [
@@ -117,11 +118,13 @@
     "src/content/translations/en/own-effect-engine-design-and-code-mode.md",
     "src/content/translations/en/style-values-as-json-not-css.md",
     "src/content/translations/en/text-lost-before-editor-loads.md",
+    "src/content/translations/en/theme-changed-only-one-menu-item.md",
     "src/content/translations/en/why-rebuild-the-page-editor.md"
   ],
   "images": [
     "page-editor-drag-insert-line-5e802d57.png",
     "page-editor-block-compare-1280-8d4842af.png",
-    "page-editor-block-compare-375-9eb1c683.png"
+    "page-editor-block-compare-375-9eb1c683.png",
+    "page-editor-theme-before-after-691f9a76.png"
   ]
 }
