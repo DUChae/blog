@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-19T04:40:46.621Z",
+  "syncedAt": "2026-12-19T07:10:41.961Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/ai-answered-tab-draft-check.md",
@@ -44,6 +44,7 @@
     "src/content/blog/트러블슈팅·회고/healthy-container-502-three-causes.md",
     "src/content/blog/트러블슈팅·회고/pagefind-sigill-no-avx.md",
     "src/content/blog/트러블슈팅·회고/unused-files-two-pass-isolation.md",
+    "src/content/blog/프론트엔드/a11y-check-passed-by-hiding-text.md",
     "src/content/blog/프론트엔드/builder-editor-on-legacy-editor.md",
     "src/content/blog/프론트엔드/choosing-puck-with-nine-checks.md",
     "src/content/blog/프론트엔드/click-stripped-text-align.md",
@@ -106,6 +107,7 @@
     "src/content/translations/en/healthy-container-502-three-causes.md",
     "src/content/translations/en/pagefind-sigill-no-avx.md",
     "src/content/translations/en/unused-files-two-pass-isolation.md",
+    "src/content/translations/en/a11y-check-passed-by-hiding-text.md",
     "src/content/translations/en/builder-editor-on-legacy-editor.md",
     "src/content/translations/en/choosing-puck-with-nine-checks.md",
     "src/content/translations/en/click-stripped-text-align.md",
