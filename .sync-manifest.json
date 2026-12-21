@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-21T00:10:29.120Z",
+  "syncedAt": "2026-12-21T03:40:43.363Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -26,6 +26,7 @@
     "src/content/blog/트러블슈팅·회고/test-cleanup-deleted-password.md",
     "src/content/blog/AI·도구/tests-broken-by-admin-edits.md",
     "src/content/blog/AI·도구/unmatched-questions-only-to-ai.md",
+    "src/content/blog/AI·도구/visitor-needs-server-counts.md",
     "src/content/blog/AI·도구/why-i-built-a-desktop-pet.md",
     "src/content/blog/트러블슈팅·회고/admin-console-add-only-after-manual.md",
     "src/content/blog/백엔드/cache-history-and-security-tradeoffs.md",
@@ -40,6 +41,7 @@
     "src/content/blog/백엔드/settlement-bigint-decimal-no-rounding.md",
     "src/content/blog/백엔드/shared-server-bind-mount-pitfalls.md",
     "src/content/blog/백엔드/shorts-custom-id-asset-report-join.md",
+    "src/content/blog/백엔드/signed-link-sso-error-log.md",
     "src/content/blog/백엔드/sync-capture-api-on-async-queue.md",
     "src/content/blog/트러블슈팅·회고/youtube-embed-store-url-not-iframe.md",
     "src/content/blog/트러블슈팅·회고/healthy-container-502-three-causes.md",
@@ -94,6 +96,7 @@
     "src/content/translations/en/test-cleanup-deleted-password.md",
     "src/content/translations/en/tests-broken-by-admin-edits.md",
     "src/content/translations/en/unmatched-questions-only-to-ai.md",
+    "src/content/translations/en/visitor-needs-server-counts.md",
     "src/content/translations/en/why-i-built-a-desktop-pet.md",
     "src/content/translations/en/admin-console-add-only-after-manual.md",
     "src/content/translations/en/cache-history-and-security-tradeoffs.md",
@@ -108,6 +111,7 @@
     "src/content/translations/en/settlement-bigint-decimal-no-rounding.md",
     "src/content/translations/en/shared-server-bind-mount-pitfalls.md",
     "src/content/translations/en/shorts-custom-id-asset-report-join.md",
+    "src/content/translations/en/signed-link-sso-error-log.md",
     "src/content/translations/en/sync-capture-api-on-async-queue.md",
     "src/content/translations/en/youtube-embed-store-url-not-iframe.md",
     "src/content/translations/en/healthy-container-502-three-causes.md",
@@ -138,6 +142,7 @@
     "src/content/translations/en/why-rebuild-the-page-editor.md"
   ],
   "images": [
+    "admin-needs-panel-09b7383a.png",
     "page-editor-drag-insert-line-5e802d57.png",
     "page-editor-bg-photo-before-002e65f0.png",
     "page-editor-bg-photo-after-a24e7f9f.png",
