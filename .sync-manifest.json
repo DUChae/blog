@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-21T06:10:27.446Z",
+  "syncedAt": "2026-12-21T07:10:27.416Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -67,6 +67,7 @@
     "src/content/blog/프론트엔드/mobile-editing-as-media-rules.md",
     "src/content/blog/프론트엔드/own-effect-engine-design-and-code-mode.md",
     "src/content/blog/프론트엔드/preview-share-link-design.md",
+    "src/content/blog/프론트엔드/staff-only-section-css.md",
     "src/content/blog/프론트엔드/style-values-as-json-not-css.md",
     "src/content/blog/프론트엔드/text-lost-before-editor-loads.md",
     "src/content/blog/프론트엔드/theme-changed-only-one-menu-item.md",
@@ -138,6 +139,7 @@
     "src/content/translations/en/mobile-editing-as-media-rules.md",
     "src/content/translations/en/own-effect-engine-design-and-code-mode.md",
     "src/content/translations/en/preview-share-link-design.md",
+    "src/content/translations/en/staff-only-section-css.md",
     "src/content/translations/en/style-values-as-json-not-css.md",
     "src/content/translations/en/text-lost-before-editor-loads.md",
     "src/content/translations/en/theme-changed-only-one-menu-item.md",
@@ -150,6 +152,8 @@
     "page-editor-bg-photo-before-002e65f0.png",
     "page-editor-bg-photo-after-a24e7f9f.png",
     "page-editor-text-link-dialog-989f703b.png",
+    "page-editor-section-json-dialog-1b52f05c.png",
+    "page-editor-site-width-setting-44ec0dd0.png",
     "page-editor-block-compare-1280-8d4842af.png",
     "page-editor-block-compare-375-9eb1c683.png",
     "page-editor-theme-before-after-691f9a76.png"
