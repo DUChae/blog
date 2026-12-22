@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-22T08:40:25.377Z",
+  "syncedAt": "2026-12-22T09:10:28.054Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -28,6 +28,8 @@
     "src/content/blog/AI·도구/rag-vs-full-context-64-docs.md",
     "src/content/blog/AI·도구/related-questions-embedding.md",
     "src/content/blog/AI·도구/repo-data-stuck-after-db-move.md",
+    "src/content/blog/AI·도구/stream-answer-hide-markers.md",
+    "src/content/blog/AI·도구/summary-none-means-answer-again.md",
     "src/content/blog/트러블슈팅·회고/test-cleanup-deleted-password.md",
     "src/content/blog/AI·도구/tests-broken-by-admin-edits.md",
     "src/content/blog/AI·도구/unmatched-questions-only-to-ai.md",
@@ -106,6 +108,8 @@
     "src/content/translations/en/rag-vs-full-context-64-docs.md",
     "src/content/translations/en/related-questions-embedding.md",
     "src/content/translations/en/repo-data-stuck-after-db-move.md",
+    "src/content/translations/en/stream-answer-hide-markers.md",
+    "src/content/translations/en/summary-none-means-answer-again.md",
     "src/content/translations/en/test-cleanup-deleted-password.md",
     "src/content/translations/en/tests-broken-by-admin-edits.md",
     "src/content/translations/en/unmatched-questions-only-to-ai.md",
