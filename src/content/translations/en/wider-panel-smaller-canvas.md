@@ -93,7 +93,7 @@ The cause was the left panel. I had set the left parts list to start open in win
 + const NARROW = "(max-width: 1919px)";
 ```
 
-Now the left panel starts closed up to 1919px. The left tab bar remains, and clicking it opens the panel. I haven't measured the 1600 to 1919px zoom again after this change. Since 1536px with the left panel closed is 82%, I expect it to be no lower than that, but that is not a measured value.
+Now the left panel starts closed up to 1919px. The left tab bar remains, and clicking it opens the panel. Measuring again after the change gave 83% at 1600px, 99% at 1800px, and 100% at 1919px. But 1920px, where the left panel opens, is 83%, so the step where a wider window gets a smaller canvas moved to 1920px. Removing it would mean touching the left panel width too, so I left it for now.
 
 ## Other fixes in the same batch
 
@@ -115,4 +115,4 @@ Gained
 Gave up
 - 5 to 7 points of canvas zoom. At 1440px, 80% became 74%.
 - The time picker icon in narrow panels.
-- I haven't measured the 1600 to 1919px zoom yet. I also haven't checked tapping the floating buttons on a real phone, or time fields growing longer like "오전 09:00" in a browser set to Korean.
+- A step remains where zoom drops from 100% at 1919px to 83% at 1920px. I also haven't checked tapping the floating buttons on a real phone, or time fields growing longer like "오전 09:00" in a browser set to Korean.
