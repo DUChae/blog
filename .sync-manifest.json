@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-22T04:40:27.706Z",
+  "syncedAt": "2026-12-22T08:40:25.377Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -20,6 +20,7 @@
     "src/content/blog/AI·도구/generated-blocks-all-looked-alike.md",
     "src/content/blog/AI·도구/graceful-shutdown-hung-ci.md",
     "src/content/blog/AI·도구/host-tab-rule-stacked-block-tabs.md",
+    "src/content/blog/프론트엔드/html-to-json-gsap-aos.md",
     "src/content/blog/AI·도구/hybrid-search-keyword-gate.md",
     "src/content/blog/AI·도구/idle-pet-cpu-60fps.md",
     "src/content/blog/AI·도구/off-topic-two-layer-filter.md",
@@ -97,6 +98,7 @@
     "src/content/translations/en/generated-blocks-all-looked-alike.md",
     "src/content/translations/en/graceful-shutdown-hung-ci.md",
     "src/content/translations/en/host-tab-rule-stacked-block-tabs.md",
+    "src/content/translations/en/html-to-json-gsap-aos.md",
     "src/content/translations/en/hybrid-search-keyword-gate.md",
     "src/content/translations/en/idle-pet-cpu-60fps.md",
     "src/content/translations/en/off-topic-two-layer-filter.md",
@@ -161,6 +163,7 @@
     "ui-cleanup-card-before-5f6e040d.png",
     "ui-cleanup-card-after-a7801ab0.png",
     "ui-cleanup-top-after-1c6843d4.png",
+    "html-to-json-motion-notice-5043d9c2.png",
     "admin-needs-panel-09b7383a.png",
     "page-editor-drag-insert-line-5e802d57.png",
     "page-editor-bg-photo-before-002e65f0.png",
