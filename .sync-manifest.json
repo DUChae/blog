@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-21T07:10:27.416Z",
+  "syncedAt": "2026-12-22T00:40:26.832Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -58,6 +58,7 @@
     "src/content/blog/프론트엔드/editor-features-for-non-developers.md",
     "src/content/blog/프론트엔드/editor-shell-and-canvas-iframe.md",
     "src/content/blog/프론트엔드/editor-ui-leaking-into-saved-html.md",
+    "src/content/blog/프론트엔드/hours-table-and-floating-buttons.md",
     "src/content/blog/프론트엔드/image-crop-compress-and-draft-history.md",
     "src/content/blog/프론트엔드/last-keystroke-lost-on-save.md",
     "src/content/blog/프론트엔드/lazy-import-did-not-shrink-bundle.md",
@@ -130,6 +131,7 @@
     "src/content/translations/en/editor-features-for-non-developers.md",
     "src/content/translations/en/editor-shell-and-canvas-iframe.md",
     "src/content/translations/en/editor-ui-leaking-into-saved-html.md",
+    "src/content/translations/en/hours-table-and-floating-buttons.md",
     "src/content/translations/en/image-crop-compress-and-draft-history.md",
     "src/content/translations/en/last-keystroke-lost-on-save.md",
     "src/content/translations/en/lazy-import-did-not-shrink-bundle.md",
@@ -152,6 +154,9 @@
     "page-editor-bg-photo-before-002e65f0.png",
     "page-editor-bg-photo-after-a24e7f9f.png",
     "page-editor-text-link-dialog-989f703b.png",
+    "page-editor-faq-fold-2b545583.png",
+    "page-editor-hours-floating-public-f25c22f2.png",
+    "page-editor-floating-settings-52ffaa0e.png",
     "page-editor-section-json-dialog-1b52f05c.png",
     "page-editor-site-width-setting-44ec0dd0.png",
     "page-editor-block-compare-1280-8d4842af.png",
