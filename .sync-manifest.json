@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-22T09:10:28.054Z",
+  "syncedAt": "2026-12-23T03:40:27.031Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -16,6 +16,7 @@
     "src/content/blog/AI·도구/echarts-dashboard-bundle-size.md",
     "src/content/blog/AI·도구/example-questions-64-docs.md",
     "src/content/blog/AI·도구/export-skip-repo-edits.md",
+    "src/content/blog/AI·도구/faq-candidates-from-all-questions.md",
     "src/content/blog/프론트엔드/fewer-buttons-by-asking-what-staff-use.md",
     "src/content/blog/AI·도구/generated-blocks-all-looked-alike.md",
     "src/content/blog/AI·도구/graceful-shutdown-hung-ci.md",
@@ -96,6 +97,7 @@
     "src/content/translations/en/echarts-dashboard-bundle-size.md",
     "src/content/translations/en/example-questions-64-docs.md",
     "src/content/translations/en/export-skip-repo-edits.md",
+    "src/content/translations/en/faq-candidates-from-all-questions.md",
     "src/content/translations/en/fewer-buttons-by-asking-what-staff-use.md",
     "src/content/translations/en/generated-blocks-all-looked-alike.md",
     "src/content/translations/en/graceful-shutdown-hung-ci.md",
@@ -163,6 +165,7 @@
   ],
   "images": [
     "block-library-activity-log-98f99f7e.png",
+    "admin-faq-candidates-f3e4e8d5.png",
     "ui-cleanup-top-before-5f87cc37.png",
     "ui-cleanup-card-before-5f6e040d.png",
     "ui-cleanup-card-after-a7801ab0.png",
