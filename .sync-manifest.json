@@ -1,6 +1,6 @@
 {
   "note": "scripts/sync-from-obsidian.mjs 가 자동으로 관리합니다. 직접 고치지 마세요.",
-  "syncedAt": "2026-12-28T08:40:41.903Z",
+  "syncedAt": "2026-12-29T05:40:26.052Z",
   "posts": [
     "src/content/blog/AI·도구/admin-inbox-filter-not-delete.md",
     "src/content/blog/AI·도구/agent-workers-guardrails.md",
@@ -91,6 +91,7 @@
     "src/content/blog/프론트엔드/style-values-as-json-not-css.md",
     "src/content/blog/프론트엔드/text-lost-before-editor-loads.md",
     "src/content/blog/프론트엔드/theme-changed-only-one-menu-item.md",
+    "src/content/blog/트러블슈팅·회고/webgl-caveat-let-software-through.md",
     "src/content/blog/프론트엔드/why-rebuild-the-page-editor.md",
     "src/content/blog/프론트엔드/wider-panel-smaller-canvas.md"
   ],
@@ -184,6 +185,7 @@
     "src/content/translations/en/style-values-as-json-not-css.md",
     "src/content/translations/en/text-lost-before-editor-loads.md",
     "src/content/translations/en/theme-changed-only-one-menu-item.md",
+    "src/content/translations/en/webgl-caveat-let-software-through.md",
     "src/content/translations/en/why-rebuild-the-page-editor.md",
     "src/content/translations/en/wider-panel-smaller-canvas.md"
   ],
