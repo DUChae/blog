@@ -10,7 +10,7 @@ The editor saves pages as JSON. That left no good way to add things like a wave-
 > **Summary**
 > Problem: Customers don't know CSS, and once code goes into the JSON, nobody can edit it safely.
 > Solution: The document stores only the effect name and its strength. The CSS and scripts stay in our code.
-> Result: Customers and the AI pick from the same 89 effects. Customers also get 11 ready-made sets. It is not deployed to production yet.
+> Result: Customers and the AI pick from the same 89 effects. Customers also get 11 ready-made sets. It is deployed to production.
 
 I set the direction and scope of the feature, and left the implementation to an AI coding agent.
 
